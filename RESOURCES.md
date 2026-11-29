@@ -1,0 +1,18 @@
+# Ressourcen und Lizenzen
+
+Kursfolie 01 S. 8: Alle verwendeten Ressourcen mit Herkunft und Lizenz auflisten.
+
+| Ressource | Verwendung | Quelle | Lizenz |
+| --- | --- | --- | --- |
+| Expo SDK 58 (expo, expo-dev-client, expo-status-bar) | App-Framework, Development Build | https://expo.dev | MIT |
+| React 19 / React Native 0.88 | UI | https://reactnative.dev | MIT |
+| React Navigation 7 (native, bottom-tabs, native-stack) | Tabs, Stacks, Modals | https://reactnavigation.org | MIT |
+| react-native-screens, react-native-safe-area-context | Native Screens, Safe Area | https://github.com/software-mansion/react-native-screens, https://github.com/AppAndFlow/react-native-safe-area-context | MIT |
+| @expo/vector-icons (Feather Icons) | Icons in Tab-Leiste und Karten | https://icons.expo.fyi, https://feathericons.com | MIT |
+| @expo/vector-icons (Material Design Icons) | Kategorie-Icons der Ausgaben (Besteck, Einkaufswagen, Auto, Bett, Ticket) | https://pictogrammers.com/library/mdi/ | Apache 2.0 |
+| react-native-svg 15 | Tortendiagramm im Pie-Split (Figma 17) | https://github.com/software-mansion/react-native-svg | MIT |
+| Farben und Layout | Design | Figma „SplitSmart – Prototype“, eigenes Team-Design | eigenes Werk |
+| Testing Library (React Native) | Navigationstests | https://callstack.github.io/react-native-testing-library | MIT |
+| Jest, jest-expo | Tests | https://jestjs.io | MIT |
+| OpenSpec | Spec-Driven Development | https://openspec.dev | MIT |
+| Platzhalter-Icons in `assets/` | App-Icon, Splash (werden in release-polish ersetzt) | Expo Blank-Template | MIT |

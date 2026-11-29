@@ -1,0 +1,306 @@
+/**
+ * SplitExpenseScreen.js
+ * Neue Ausgabe, Schritt 2 von 2 „Split it“ mit drei Reitern:
+ * - Equal (Figma 16): Häkchen pro Person, der Rest teilt gleichmäßig
+ * - Pie (Figma 17): Tortendiagramm mit ziehbaren Anteilen (components/PieSplit.js)
+ * - Items (Figma 18): Posten den Personen zuordnen (components/ItemsSplit.js)
+ * „Save expense“ speichert im ExpenseStore und zeigt „Split done!“ (Figma 19);
+ * beim Bearbeiten geht es direkt zurück zum Detail.
+ * Specs: openspec/specs/expense-splitting/spec.md,
+ * openspec/changes/add-unequal-splits/specs/expense-splitting/spec.md
+ */
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Feather } from '@expo/vector-icons';
+import ItemsSplit from '../components/ItemsSplit';
+import MemberAvatar from '../components/MemberAvatar';
+import PieSplit from '../components/PieSplit';
+import PrimaryButton from '../components/PrimaryButton';
+import SegmentedControl from '../components/SegmentedControl';
+import { currentUser, people } from '../store/mockData';
+import { useExpenseActions, useGroup } from '../store/ExpenseStore';
+import { splitByPercent, splitEqual } from '../logic/splitAmount';
+import { equalPercents } from '../logic/pieSplit';
+import { itemsSummary, totalsByPerson } from '../logic/itemSplit';
+import { formatMoney } from '../logic/formatMoney';
+import { toDateKey } from '../logic/expenseList';
+import { colors } from '../theme/colors';
+import { radius, spacing, typography } from '../theme/typography';
+import useStatusBarStyle from '../components/useStatusBarStyle';
+
+const MODES = [
+  { value: 'equal', label: 'Equal' },
+  { value: 'pie', label: 'Pie' },
+  { value: 'items', label: 'Items' },
+];
+
+export default function SplitExpenseScreen({ navigation, route }) {
+  useStatusBarStyle('dark');
+  const { groupId, expenseId, draft } = route.params;
+  const group = useGroup(groupId);
+  const { addExpense, updateExpense } = useExpenseActions();
+  const existing = group?.expenses.find((e) => e.id === expenseId);
+
+  const [mode, setMode] = useState(existing?.splitMode ?? 'equal');
+  const [included, setIncluded] = useState(() =>
+    existing && existing.splitMode !== 'items'
+      ? group.members.filter((id) => existing.shares[id] !== undefined)
+      : group.members,
+  );
+  const [percents, setPercents] = useState(() =>
+    existing?.splitMode === 'pie' ? existing.percents : equalPercents(included),
+  );
+  const [items, setItems] = useState(existing?.items ?? []);
+  const [scrollEnabled, setScrollEnabled] = useState(true);
+
+  if (!group) return null;
+
+  const currency = group.currency;
+  const perPerson = included.length > 0 ? Math.round(draft.amountCents / included.length) : 0;
+  const summary = itemsSummary(items, draft.amountCents);
+
+  let shares = {};
+  if (mode === 'items') shares = totalsByPerson(items);
+  else if (included.length > 0 && mode === 'pie')
+    shares = splitByPercent(draft.amountCents, percents);
+  else if (included.length > 0) shares = splitEqual(draft.amountCents, included);
+
+  const canSave = mode === 'items' ? summary.complete : included.length > 0;
+
+  const toggle = (id) => {
+    const next = included.includes(id)
+      ? included.filter((m) => m !== id)
+      : group.members.filter((m) => m === id || included.includes(m));
+    setIncluded(next);
+    setPercents(equalPercents(next));
+  };
+
+  const save = () => {
+    const expense = { ...draft, splitMode: mode, shares };
+    if (mode === 'pie') expense.percents = percents;
+    if (mode === 'items') expense.items = items;
+    if (existing) {
+      const { percents: _p, items: _i, ...rest } = existing;
+      updateExpense(groupId, { ...rest, ...expense });
+      navigation.pop(2);
+    } else {
+      const created = addExpense(groupId, { ...expense, spentAt: toDateKey() });
+      navigation.replace('SplitDone', { groupId, expenseId: created.id });
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <View style={styles.topRow}>
+        <Pressable
+          onPress={() => navigation.goBack()}
+          style={styles.back}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+        >
+          <Feather name="chevron-left" size={22} color={colors.text} />
+        </Pressable>
+        <View style={styles.titleBlock}>
+          <Text style={styles.screenTitle}>Split it</Text>
+          <Text style={styles.sub} numberOfLines={1}>
+            {draft.title} · {formatMoney(draft.amountCents, { currency })}
+          </Text>
+        </View>
+        <View style={styles.placeholder} />
+      </View>
+
+      <ScrollView
+        contentContainerStyle={styles.content}
+        scrollEnabled={scrollEnabled}
+        keyboardShouldPersistTaps="handled"
+      >
+        <SegmentedControl options={MODES} value={mode} onChange={setMode} style={styles.modes} />
+
+        {mode === 'equal' && (
+          <>
+            <Text style={styles.perPerson}>{formatMoney(perPerson, { currency })}</Text>
+            <Text style={styles.perPersonSub}>
+              per person · {included.length} {included.length === 1 ? 'person' : 'people'} ·{' '}
+              {formatMoney(draft.amountCents, { currency })} total
+            </Text>
+
+            <View style={styles.card}>
+              {group.members.map((id) => {
+                const checked = included.includes(id);
+                const name = id === currentUser.id ? 'You' : people[id].name;
+                return (
+                  <Pressable
+                    key={id}
+                    style={styles.row}
+                    onPress={() => toggle(id)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked }}
+                    accessibilityLabel={name}
+                  >
+                    <View style={[styles.checkbox, checked && styles.checkboxOn]}>
+                      {checked && <Feather name="check" size={14} color={colors.onDark} />}
+                    </View>
+                    <MemberAvatar name={people[id].name} color={people[id].color} size={32} />
+                    <Text style={[styles.name, !checked && styles.muted]}>{name}</Text>
+                    <Text style={[styles.share, !checked && styles.muted]}>
+                      {checked ? formatMoney(shares[id], { currency }) : '—'}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <Text style={styles.hint}>
+              Tap a person to leave them out. The rest is split equally.
+            </Text>
+          </>
+        )}
+
+        {mode === 'pie' && (
+          <PieSplit
+            amountCents={draft.amountCents}
+            currency={currency}
+            members={group.members}
+            included={included}
+            percents={percents}
+            people={people}
+            currentUserId={currentUser.id}
+            onToggle={toggle}
+            onChangePercents={setPercents}
+            onDragStateChange={(active) => setScrollEnabled(!active)}
+          />
+        )}
+
+        {mode === 'items' && (
+          <ItemsSplit
+            amountCents={draft.amountCents}
+            currency={currency}
+            title={draft.title}
+            members={group.members}
+            items={items}
+            people={people}
+            currentUserId={currentUser.id}
+            onChangeItems={setItems}
+          />
+        )}
+      </ScrollView>
+
+      <PrimaryButton
+        label={mode === 'items' && !summary.complete ? 'Assign all items to save' : 'Save expense'}
+        onPress={save}
+        disabled={!canSave}
+        style={styles.saveButton}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: colors.card,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.xl,
+    marginTop: spacing.s,
+  },
+  back: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: colors.iconBackground,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  placeholder: {
+    width: 44,
+  },
+  titleBlock: {
+    flex: 1,
+    alignItems: 'center',
+    paddingHorizontal: spacing.s,
+  },
+  screenTitle: {
+    ...typography.body,
+    fontSize: 18,
+    color: colors.text,
+  },
+  sub: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
+  content: {
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.l,
+  },
+  modes: {
+    marginTop: spacing.l,
+    backgroundColor: colors.iconBackground,
+    elevation: 0,
+    shadowOpacity: 0,
+  },
+  perPerson: {
+    fontSize: 44,
+    fontWeight: '800',
+    color: colors.text,
+    textAlign: 'center',
+    marginTop: spacing.xxl,
+  },
+  perPersonSub: {
+    ...typography.label,
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
+  card: {
+    marginTop: spacing.xxl,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: radius.card,
+    paddingHorizontal: spacing.l,
+    paddingVertical: spacing.s,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.m,
+    minHeight: 52,
+  },
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: colors.textMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkboxOn: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  name: {
+    ...typography.body,
+    flex: 1,
+    color: colors.text,
+  },
+  share: {
+    ...typography.body,
+    color: colors.text,
+  },
+  muted: {
+    color: colors.textMuted,
+  },
+  hint: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginTop: spacing.l,
+  },
+  saveButton: {
+    marginHorizontal: spacing.xl,
+    marginBottom: spacing.l,
+  },
+});

@@ -1,0 +1,42 @@
+schema: spec-driven
+
+# Projektkontext fuer alle Proposals, Specs, Designs und Tasks.
+# Quelle: Umsetzungsplan (SettlUp – Umsetzungsplan, Spec-Driven mit OpenSpec),
+# PPTX Folie 4/5, Kursfolien 01_Introduction S. 8-9.
+context: |
+  SettlUp: Ausgaben in Gruppen teilen und mit moeglichst wenigen Zahlungen ausgleichen.
+  React Native mit Expo, JavaScript (kein TypeScript).
+  Ziel ist eine echte, installierbare Android-App auf dem eigenen Handy:
+  Development Build mit expo-dev-client, gebaut ueber das Android-SDK aus Android Studio
+  (npx expo run:android oder Run in Android Studio). Expo Go reicht nicht, weil der Belegscan echte OCR
+  auf dem Geraet nutzt. Der Ordner android/ ist eingecheckt und wird in Android Studio geoeffnet;
+  nach neuen nativen Bibliotheken npx expo prebuild --platform android ausfuehren und android/ mit committen.
+  Getestet wird im Android-Studio-Emulator und auf einem echten Android-Handy.
+  Backend: Supabase (Postgres, Auth, Storage, Realtime). Firebase wurde verworfen.
+  Navigation: React Navigation (Bottom Tabs + Native Stack), wie in den Kursfolien 04/05.
+  Design-Quelle: Figma "SplitSmart – Prototype", Seite "SettlUp – Final (Presentation)", Screens 01-22.
+  Wo Konzept-Dokument und Figma/PPTX sich widersprechen, gilt Figma/PPTX.
+  Geldbetraege immer als ganze Cent (Integer), Waehrung pro Gruppe.
+  Screens heissen wie im Konzept (GroupListScreen, AddExpenseScreen, ...).
+  Proposals, Designs und Tasks auf Deutsch; Requirements und Szenarien auf Englisch (SHALL, WHEN/THEN).
+
+rules:
+  proposal:
+    - Nenne die Figma-Screens (Nummer + Name), die der Change umsetzt
+    - Nenne die Feature-Nummer und Prioritaet aus der Feature-Liste (Konzept Abschnitt 3)
+  specs:
+    - Jedes Szenario nutzt echte Beispielwerte aus Figma (z. B. Dinner at Can Paco, 96,00 EUR)
+  tasks:
+    - camelCase, Komponenten gross geschrieben, Header-Kommentar in jeder Komponentendatei (Folie 01 S. 8)
+    - Jede verwendete Ressource mit Lizenz in RESOURCES.md eintragen (Folie 01 S. 8)
+    - Native Bibliotheken nur mit npx expo install hinzufuegen
+    - Jede Task-Gruppe endet mit einem Test im Android-Emulator
+
+operations:
+  apply:
+    guidance:
+      - App im Emulator starten (npm run android) und die Szenarien manuell pruefen
+      - Logik-Tests (npm test) laufen lassen, bevor ein Task abgehakt wird
+  archive:
+    guidance:
+      - Vor dem Archivieren openspec validate ohne Fehler

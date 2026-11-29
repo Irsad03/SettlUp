@@ -1,0 +1,409 @@
+/**
+ * AddExpenseScreen.js
+ * Neue Ausgabe, Schritt 1 von 2 (Figma 11): Gruppe, wer bezahlt hat, Betrag über das
+ * Ziffernfeld, Titel mit vorgeschlagener Kategorie und die Karte „Scan receipt“
+ * (kommt mit add-receipt-scan). „Next: split …“ führt zu SplitExpenseScreen.
+ * Mit `expenseId` in den Route-Params wird eine bestehende Ausgabe bearbeitet.
+ * Spec: openspec/changes/add-expenses/specs/expenses/spec.md
+ */
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Feather } from '@expo/vector-icons';
+import MemberAvatar from '../components/MemberAvatar';
+import PrimaryButton from '../components/PrimaryButton';
+import { currentUser, people } from '../store/mockData';
+import { useGroup } from '../store/ExpenseStore';
+import { centsToText, pressKey, textToCents } from '../logic/amountInput';
+import { nextCategory, suggestCategory } from '../logic/suggestCategory';
+import { formatMoney } from '../logic/formatMoney';
+import { getCategory } from '../theme/categories';
+import { colors } from '../theme/colors';
+import { radius, spacing, typography } from '../theme/typography';
+import useStatusBarStyle from '../components/useStatusBarStyle';
+
+const KEYS = [
+  ['1', '2', '3'],
+  ['4', '5', '6'],
+  ['7', '8', '9'],
+  ['.', '0', '⌫'],
+];
+
+function payerLabel(id) {
+  return id === currentUser.id ? 'You paid' : `${people[id].name} paid`;
+}
+
+export default function AddExpenseScreen({ navigation, route }) {
+  useStatusBarStyle('dark');
+  const { groupId, expenseId } = route.params ?? {};
+  const group = useGroup(groupId);
+  const existing = group?.expenses.find((e) => e.id === expenseId);
+
+  const [amountText, setAmountText] = useState(centsToText(existing?.amountCents ?? 0));
+  const [title, setTitle] = useState(existing?.title ?? '');
+  const [manualCategory, setManualCategory] = useState(existing?.category ?? null);
+  const [paidBy, setPaidBy] = useState(existing?.paidBy ?? currentUser.id);
+  const [choosingPayer, setChoosingPayer] = useState(false);
+
+  if (!group) return null;
+
+  const amountCents = textToCents(amountText);
+  const category = manualCategory ?? suggestCategory(title);
+  const categoryInfo = getCategory(category);
+  const canContinue = amountCents > 0 && title.trim().length > 0;
+
+  const next = () => {
+    navigation.navigate('SplitExpense', {
+      groupId,
+      expenseId,
+      draft: { title: title.trim(), amountCents, category, paidBy },
+    });
+  };
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <View style={styles.topRow}>
+        <Pressable
+          onPress={() => navigation.goBack()}
+          style={styles.close}
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+        >
+          <Feather name="x" size={22} color={colors.text} />
+        </Pressable>
+        <View style={styles.titleBlock}>
+          <Text style={styles.screenTitle}>{existing ? 'Edit expense' : 'New expense'}</Text>
+          <Text style={styles.step}>Step 1 of 2</Text>
+        </View>
+        <View style={styles.closePlaceholder} />
+      </View>
+
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.chips}>
+          <View style={styles.chip}>
+            <Feather name={group.icon} size={14} color={colors.primary} />
+            <Text style={styles.chipText}>{group.name}</Text>
+          </View>
+          <Pressable
+            style={styles.chip}
+            onPress={() => setChoosingPayer((open) => !open)}
+            accessibilityRole="button"
+            accessibilityLabel={`${payerLabel(paidBy)}, change payer`}
+          >
+            <MemberAvatar name={people[paidBy].name} color={people[paidBy].color} size={20} />
+            <Text style={styles.chipText}>{payerLabel(paidBy)}</Text>
+            <Feather name="chevron-down" size={14} color={colors.primary} />
+          </Pressable>
+        </View>
+
+        {choosingPayer && (
+          <View style={styles.payerList}>
+            {group.members.map((id) => (
+              <Pressable
+                key={id}
+                style={styles.payerRow}
+                onPress={() => {
+                  setPaidBy(id);
+                  setChoosingPayer(false);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`Paid by ${id === currentUser.id ? 'You' : people[id].name}`}
+              >
+                <MemberAvatar name={people[id].name} color={people[id].color} size={28} />
+                <Text style={styles.payerName}>
+                  {id === currentUser.id ? 'You' : people[id].name}
+                </Text>
+                {id === paidBy && <Feather name="check" size={18} color={colors.primary} />}
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        <Text style={styles.amountLabel}>Amount</Text>
+        <View style={styles.amountRow}>
+          <Text style={styles.amount} adjustsFontSizeToFit numberOfLines={1}>
+            {formatMoney(amountCents, { currency: group.currency })}
+          </Text>
+          <View style={styles.caret} />
+        </View>
+
+        <View style={styles.titleCard}>
+          <View style={styles.titleInputWrap}>
+            <Text style={styles.inputLabel}>What was it for?</Text>
+            <TextInput
+              style={styles.titleInput}
+              value={title}
+              onChangeText={setTitle}
+              placeholder="e.g. Dinner at Can Paco"
+              placeholderTextColor={colors.textMuted}
+              accessibilityLabel="What was it for?"
+              returnKeyType="done"
+              showSoftInputOnFocus
+            />
+          </View>
+          <Pressable
+            style={[styles.categoryChip, { backgroundColor: categoryInfo.soft }]}
+            onPress={() => setManualCategory(nextCategory(category))}
+            accessibilityRole="button"
+            accessibilityLabel={`Category ${categoryInfo.label}, tap to change`}
+          >
+            <Text style={[styles.categoryText, { color: categoryInfo.color }]}>
+              {categoryInfo.label}
+            </Text>
+          </Pressable>
+        </View>
+        <Text style={styles.hint}>
+          {manualCategory
+            ? 'Tap the category to change it'
+            : 'Category is suggested from the title'}
+        </Text>
+
+        <Pressable
+          style={styles.scanCard}
+          onPress={() =>
+            Alert.alert('Scan receipt', 'Receipt scanning comes in a later version of SettlUp.')
+          }
+          accessibilityRole="button"
+          accessibilityLabel="Scan receipt"
+        >
+          <View style={styles.scanIcon}>
+            <Feather name="camera" size={18} color={colors.onDark} />
+          </View>
+          <View style={styles.scanText}>
+            <Text style={styles.scanTitle}>Scan receipt</Text>
+            <Text style={styles.scanSub}>Fills in total and shop name for you</Text>
+          </View>
+          <Feather name="arrow-right" size={20} color={colors.primary} />
+        </Pressable>
+
+        <View style={styles.keypad}>
+          {KEYS.map((row) => (
+            <View key={row.join('')} style={styles.keyRow}>
+              {row.map((key) => (
+                <Pressable
+                  key={key}
+                  style={({ pressed }) => [styles.key, pressed && styles.keyPressed]}
+                  onPress={() => setAmountText((text) => pressKey(text, key))}
+                  accessibilityRole="button"
+                  accessibilityLabel={key === '⌫' ? 'Backspace' : `Key ${key}`}
+                >
+                  {key === '⌫' ? (
+                    <Feather name="delete" size={22} color={colors.text} />
+                  ) : (
+                    <Text style={styles.keyText}>{key}</Text>
+                  )}
+                </Pressable>
+              ))}
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+
+      <PrimaryButton
+        label={`Next: split ${formatMoney(amountCents, { currency: group.currency })}`}
+        onPress={next}
+        disabled={!canContinue}
+        style={styles.nextButton}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: colors.card,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.xl,
+    marginTop: spacing.s,
+  },
+  close: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: colors.iconBackground,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  closePlaceholder: {
+    width: 44,
+  },
+  titleBlock: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  screenTitle: {
+    ...typography.body,
+    fontSize: 18,
+    color: colors.text,
+  },
+  step: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
+  content: {
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.l,
+  },
+  chips: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing.s,
+    marginTop: spacing.l,
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.m,
+    minHeight: 36,
+  },
+  chipText: {
+    ...typography.label,
+    color: colors.primary,
+  },
+  payerList: {
+    marginTop: spacing.m,
+    borderRadius: radius.tile,
+    backgroundColor: colors.background,
+    paddingHorizontal: spacing.m,
+  },
+  payerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.m,
+    minHeight: 48,
+  },
+  payerName: {
+    ...typography.body,
+    flex: 1,
+    color: colors.text,
+  },
+  amountLabel: {
+    ...typography.label,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginTop: spacing.xl,
+  },
+  amountRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  amount: {
+    fontSize: 52,
+    fontWeight: '800',
+    color: colors.primary,
+  },
+  caret: {
+    width: 2,
+    height: 44,
+    marginLeft: 4,
+    backgroundColor: colors.text,
+  },
+  titleCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: radius.tile + 2,
+    paddingHorizontal: spacing.l,
+    paddingVertical: spacing.s,
+    marginTop: spacing.xl,
+  },
+  titleInputWrap: {
+    flex: 1,
+  },
+  inputLabel: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
+  titleInput: {
+    ...typography.body,
+    color: colors.text,
+    paddingVertical: 2,
+  },
+  categoryChip: {
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.m,
+    minHeight: 32,
+    justifyContent: 'center',
+  },
+  categoryText: {
+    ...typography.caption,
+    fontWeight: '700',
+  },
+  hint: {
+    ...typography.caption,
+    color: colors.textMuted,
+    marginTop: spacing.s,
+  },
+  scanCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.m,
+    marginTop: spacing.l,
+    padding: spacing.l,
+    borderRadius: radius.tile + 2,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: '#A5B4FC',
+    backgroundColor: colors.primarySoft,
+  },
+  scanIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: colors.header,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scanText: {
+    flex: 1,
+  },
+  scanTitle: {
+    ...typography.body,
+    color: colors.text,
+  },
+  scanSub: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
+  keypad: {
+    marginTop: spacing.xl,
+    gap: spacing.s,
+  },
+  keyRow: {
+    flexDirection: 'row',
+    gap: spacing.s,
+  },
+  key: {
+    flex: 1,
+    minHeight: 52,
+    borderRadius: radius.tile,
+    backgroundColor: colors.iconBackground,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  keyPressed: {
+    backgroundColor: '#E2E8F0',
+  },
+  keyText: {
+    fontSize: 22,
+    fontWeight: '600',
+    color: colors.text,
+  },
+  nextButton: {
+    marginHorizontal: spacing.xl,
+    marginBottom: spacing.l,
+  },
+});
