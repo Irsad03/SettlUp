@@ -12,8 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import CategoryIcon from '../components/CategoryIcon';
 import MemberAvatar from '../components/MemberAvatar';
-import { currentUser, people } from '../store/mockData';
-import { useExpenseActions, useGroup } from '../store/ExpenseStore';
+import { useCurrentUser, useExpenseActions, useGroup, usePeople } from '../store/ExpenseStore';
 import { formatMoney } from '../logic/formatMoney';
 import { formatDay } from '../logic/expenseList';
 import { getCategory } from '../theme/categories';
@@ -28,16 +27,15 @@ const SPLIT_LABELS = {
   items: 'Split by items',
 };
 
-function personName(id) {
-  return id === currentUser.id ? 'You' : people[id].name;
-}
-
 export default function ExpenseDetailScreen({ navigation, route }) {
   useStatusBarStyle('light');
   const insets = useSafeAreaInsets();
   const { groupId, expenseId } = route.params;
   const group = useGroup(groupId);
   const { deleteExpense } = useExpenseActions();
+  const currentUser = useCurrentUser();
+  const people = usePeople();
+  const personName = (id) => (id === currentUser.id ? 'You' : people[id].name);
   const expense = group?.expenses.find((e) => e.id === expenseId);
 
   if (!expense) return null;

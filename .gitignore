@@ -50,3 +50,6 @@ android/local.properties
 
 # Test coverage
 coverage/
+
+# IDE (Android Studio / IntelliJ)
+.idea/

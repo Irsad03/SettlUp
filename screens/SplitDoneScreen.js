@@ -10,21 +10,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import MemberAvatar from '../components/MemberAvatar';
 import PrimaryButton from '../components/PrimaryButton';
-import { currentUser, people } from '../store/mockData';
-import { useGroup } from '../store/ExpenseStore';
+import { useCurrentUser, useGroup, usePeople } from '../store/ExpenseStore';
 import { formatMoney } from '../logic/formatMoney';
 import { debtsFromExpense, participantCount } from '../logic/splitSummary';
 import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
 import useStatusBarStyle from '../components/useStatusBarStyle';
 
-function name(id) {
-  return id === currentUser.id ? 'You' : people[id].name;
-}
-
-function debtText({ debtor, creditor }) {
-  if (creditor === currentUser.id) return `${name(debtor)} owes you`;
-  if (debtor === currentUser.id) return `You owe ${name(creditor)}`;
+function debtText({ debtor, creditor }, meId, people) {
+  const name = (id) => (id === meId ? 'You' : people[id].name);
+  if (creditor === meId) return `${name(debtor)} owes you`;
+  if (debtor === meId) return `You owe ${name(creditor)}`;
   return `${name(debtor)} owes ${name(creditor)}`;
 }
 
@@ -32,6 +28,9 @@ export default function SplitDoneScreen({ navigation, route }) {
   useStatusBarStyle('dark');
   const { groupId, expenseId } = route.params;
   const group = useGroup(groupId);
+  const currentUser = useCurrentUser();
+  const people = usePeople();
+  const name = (id) => (id === currentUser.id ? 'You' : people[id].name);
   const expense = group?.expenses.find((e) => e.id === expenseId);
 
   if (!expense) return null;
@@ -111,7 +110,7 @@ export default function SplitDoneScreen({ navigation, route }) {
                     color={people[debt.debtor].color}
                     size={26}
                   />
-                  <Text style={styles.debtText}>{debtText(debt)}</Text>
+                  <Text style={styles.debtText}>{debtText(debt, currentUser.id, people)}</Text>
                   <Text style={[styles.debtAmount, { color }]}>
                     {forMe || byMe ? money(cents, true) : money(cents)}
                   </Text>

@@ -18,8 +18,7 @@ import MemberAvatar from '../components/MemberAvatar';
 import PieSplit from '../components/PieSplit';
 import PrimaryButton from '../components/PrimaryButton';
 import SegmentedControl from '../components/SegmentedControl';
-import { currentUser, people } from '../store/mockData';
-import { useExpenseActions, useGroup } from '../store/ExpenseStore';
+import { useCurrentUser, useExpenseActions, useGroup, usePeople } from '../store/ExpenseStore';
 import { splitByPercent, splitEqual } from '../logic/splitAmount';
 import { equalPercents } from '../logic/pieSplit';
 import { itemsSummary, totalsByPerson } from '../logic/itemSplit';
@@ -40,6 +39,8 @@ export default function SplitExpenseScreen({ navigation, route }) {
   const { groupId, expenseId, draft } = route.params;
   const group = useGroup(groupId);
   const { addExpense, updateExpense } = useExpenseActions();
+  const currentUser = useCurrentUser();
+  const people = usePeople();
   const existing = group?.expenses.find((e) => e.id === expenseId);
 
   const [mode, setMode] = useState(existing?.splitMode ?? 'equal');

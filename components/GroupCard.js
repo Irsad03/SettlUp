@@ -4,7 +4,7 @@
  * der eigene Saldo in Grün (bekommt Geld), Rot (schuldet) oder Grau (ausgeglichen).
  */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import GroupIcon from './GroupIcon';
 import MemberAvatar from './MemberAvatar';
 import { amountColor, colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
@@ -25,7 +25,7 @@ export default function GroupCard({ group, balanceCents, people, onPress }) {
       accessibilityLabel={`${group.name}, ${balanceLabel(balanceCents)} ${formatMoney(Math.abs(balanceCents))}`}
     >
       <View style={styles.icon}>
-        <Feather name={group.icon} size={26} color={group.iconColor} />
+        <GroupIcon icon={group.icon} size={26} color={group.iconColor} />
       </View>
 
       <View style={styles.middle}>
@@ -41,7 +41,9 @@ export default function GroupCard({ group, balanceCents, people, onPress }) {
               overlap={index > 0}
             />
           ))}
-          <Text style={styles.memberCount}>{group.members.length} people</Text>
+          <Text style={styles.memberCount}>
+            {group.members.length} {group.members.length === 1 ? 'person' : 'people'}
+          </Text>
         </View>
       </View>
 

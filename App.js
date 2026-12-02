@@ -7,9 +7,12 @@
  * add-expenses: Detail einer Ausgabe im Groups-Stack (Figma 07), Schritt 2 „Split it“
  * im Modal (Figma 16–18), danach „Split done!“ (Figma 19, add-unequal-splits),
  * gemeinsamer Zustand im ExpenseStoreProvider.
+ * add-auth: ohne Anmeldung Welcome → Sign up / Sign in (Figma 01), mit Anmeldung die Tabs.
+ * Umschalten über den Zustand im AuthStore (Muster „Authentication flows“ von React Navigation).
+ * add-groups: „New group“ als Modal (Figma 03).
  * Navigation mit React Navigation wie in Folie 05 (Hands On Pt. 2).
  */
-import { StyleSheet } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -25,10 +28,16 @@ import ExpenseDetailScreen from './screens/ExpenseDetailScreen';
 import ActivityScreen from './screens/ActivityScreen';
 import AllExpensesScreen from './screens/AllExpensesScreen';
 import SettingsScreen from './screens/SettingsScreen';
+import WelcomeScreen from './screens/WelcomeScreen';
+import SignUpScreen from './screens/SignUpScreen';
+import SignInScreen from './screens/SignInScreen';
+import NewGroupScreen from './screens/NewGroupScreen';
 import { colors } from './theme/colors';
 import { typography } from './theme/typography';
 import { tabBar } from './theme/layout';
+import { spacing } from './theme/typography';
 import { ExpenseStoreProvider } from './store/ExpenseStore';
+import { AuthProvider, useAuth } from './store/AuthStore';
 
 const RootStack = createNativeStackNavigator();
 const GroupsStack = createNativeStackNavigator();
@@ -81,31 +90,87 @@ function MainTabs() {
   );
 }
 
+function SignedInStack() {
+  return (
+    <RootStack.Navigator screenOptions={{ headerShown: false }}>
+      <RootStack.Screen name="Main" component={MainTabs} />
+      <RootStack.Screen
+        name="AddExpense"
+        component={AddExpenseScreen}
+        options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+      />
+      <RootStack.Screen
+        name="SplitExpense"
+        component={SplitExpenseScreen}
+        options={{ presentation: 'fullScreenModal', animation: 'slide_from_right' }}
+      />
+      <RootStack.Screen
+        name="SplitDone"
+        component={SplitDoneScreen}
+        options={{ presentation: 'fullScreenModal', animation: 'fade' }}
+      />
+      <RootStack.Screen
+        name="NewGroup"
+        component={NewGroupScreen}
+        options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+      />
+    </RootStack.Navigator>
+  );
+}
+
+function SignedOutStack() {
+  return (
+    <RootStack.Navigator screenOptions={{ headerShown: false }}>
+      <RootStack.Screen name="Welcome" component={WelcomeScreen} />
+      <RootStack.Screen name="SignUp" component={SignUpScreen} />
+      <RootStack.Screen name="SignIn" component={SignInScreen} />
+    </RootStack.Navigator>
+  );
+}
+
+function AppContent() {
+  const { user, loading, startError } = useAuth();
+
+  if (loading) {
+    return (
+      <View style={styles.center} accessibilityLabel="Loading">
+        <ActivityIndicator color={colors.onDark} size="large" />
+      </View>
+    );
+  }
+
+  if (startError) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.errorTitle}>SettlUp can't start</Text>
+        <Text style={styles.errorText}>{startError}</Text>
+      </View>
+    );
+  }
+
+  if (!user) {
+    return (
+      <NavigationContainer>
+        <SignedOutStack />
+      </NavigationContainer>
+    );
+  }
+
+  return (
+    <ExpenseStoreProvider currentUser={user}>
+      <NavigationContainer>
+        <SignedInStack />
+      </NavigationContainer>
+    </ExpenseStoreProvider>
+  );
+}
+
 export default function App() {
   return (
     <SafeAreaProvider>
-      <ExpenseStoreProvider>
-        <NavigationContainer>
-          <RootStack.Navigator screenOptions={{ headerShown: false }}>
-            <RootStack.Screen name="Main" component={MainTabs} />
-            <RootStack.Screen
-              name="AddExpense"
-              component={AddExpenseScreen}
-              options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
-            />
-            <RootStack.Screen
-              name="SplitExpense"
-              component={SplitExpenseScreen}
-              options={{ presentation: 'fullScreenModal', animation: 'slide_from_right' }}
-            />
-            <RootStack.Screen
-              name="SplitDone"
-              component={SplitDoneScreen}
-              options={{ presentation: 'fullScreenModal', animation: 'fade' }}
-            />
-          </RootStack.Navigator>
-        </NavigationContainer>
-      </ExpenseStoreProvider>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }
@@ -129,5 +194,22 @@ const styles = StyleSheet.create({
   },
   tabItem: {
     paddingVertical: 2,
+  },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.header,
+    padding: spacing.xl,
+  },
+  errorTitle: {
+    ...typography.heading,
+    color: colors.onDark,
+  },
+  errorText: {
+    ...typography.label,
+    color: colors.onDarkMuted,
+    textAlign: 'center',
+    marginTop: spacing.s,
   },
 });

@@ -9,8 +9,12 @@ Kursfolie 01 S. 8: Alle verwendeten Ressourcen mit Herkunft und Lizenz auflisten
 | React Navigation 7 (native, bottom-tabs, native-stack) | Tabs, Stacks, Modals | https://reactnavigation.org | MIT |
 | react-native-screens, react-native-safe-area-context | Native Screens, Safe Area | https://github.com/software-mansion/react-native-screens, https://github.com/AppAndFlow/react-native-safe-area-context | MIT |
 | @expo/vector-icons (Feather Icons) | Icons in Tab-Leiste und Karten | https://icons.expo.fyi, https://feathericons.com | MIT |
-| @expo/vector-icons (Material Design Icons) | Kategorie-Icons der Ausgaben (Besteck, Einkaufswagen, Auto, Bett, Ticket) | https://pictogrammers.com/library/mdi/ | Apache 2.0 |
+| @expo/vector-icons (Material Design Icons) | Kategorie-Icons der Ausgaben (Besteck, Einkaufswagen, Auto, Bett, Ticket), Gruppen-Icons Ticket und Auto, Logo | https://pictogrammers.com/library/mdi/ | Apache 2.0 |
 | react-native-svg 15 | Tortendiagramm im Pie-Split (Figma 17) | https://github.com/software-mansion/react-native-svg | MIT |
+| @supabase/supabase-js 2 | Login und Datenbank (Supabase Auth, Postgres) | https://github.com/supabase/supabase-js | MIT |
+| @react-native-async-storage/async-storage 2 | Angemeldet bleiben (Session auf dem Gerät) | https://github.com/react-native-async-storage/async-storage | MIT |
+| react-native-url-polyfill 4 | URL-Unterstützung für supabase-js | https://github.com/charpeni/react-native-url-polyfill | MIT |
+| Supabase | Backend (Auth, Postgres) | https://supabase.com | Dienst, Free Plan |
 | Farben und Layout | Design | Figma „SplitSmart – Prototype“, eigenes Team-Design | eigenes Werk |
 | Testing Library (React Native) | Navigationstests | https://callstack.github.io/react-native-testing-library | MIT |
 | Jest, jest-expo | Tests | https://jestjs.io | MIT |

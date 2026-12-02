@@ -1,14 +1,12 @@
 /**
  * mockData.js
- * Beispieldaten für die App-Shell, bis Supabase angebunden ist (Change add-groups).
+ * Beispieldaten aus Figma 02/06. Seit add-groups kommen die echten Gruppen aus Supabase;
+ * diese Daten nutzen nur noch die Tests (services/__mocks__/groupService.js).
  * Gruppen, Namen und Beträge aus Figma 02 (Groups). Die Salden werden mit der echten
  * Logik aus logic/ berechnet, nicht fest eingetragen.
  */
-import { computeBalances } from '../logic/computeBalances';
 import { splitEqual } from '../logic/splitAmount';
 import * as mallorca from '../logic/fixtures/mallorcaTrip';
-
-export const currentUser = { id: 'you', name: 'Emanuel' };
 
 export const people = {
   you: { name: 'Emanuel', color: '#4F46E5' },
@@ -27,6 +25,7 @@ export const groups = [
     name: 'Mallorca Trip',
     icon: 'sun',
     iconColor: '#C2410C',
+    roles: { you: 'admin' },
     currency: 'EUR',
     members: mallorca.members,
     expenses: mallorca.expenses,
@@ -37,6 +36,7 @@ export const groups = [
     name: 'WG Dornbirn',
     icon: 'home',
     iconColor: '#4F46E5',
+    roles: { jonas: 'admin' },
     currency: 'EUR',
     members: wgMembers,
     expenses: [
@@ -56,20 +56,12 @@ export const groups = [
   {
     id: 'ski-weekend-lech',
     name: 'Ski Weekend Lech',
-    icon: 'triangle',
+    icon: 'mountain',
     iconColor: '#0F766E',
+    roles: { anna: 'admin' },
     currency: 'EUR',
     members: ['you', 'anna', 'max', 'jonas', 'sara'],
     expenses: [],
     settlements: [],
   },
 ];
-
-/** Saldo des aktuellen Users in einer Gruppe, in Cent. */
-export function myBalance(group, userId = currentUser.id) {
-  return computeBalances(group.expenses, group.settlements, group.members)[userId] ?? 0;
-}
-
-export function getGroup(groupId) {
-  return groups.find((group) => group.id === groupId);
-}

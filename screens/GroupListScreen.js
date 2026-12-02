@@ -2,16 +2,34 @@
  * GroupListScreen.js
  * Startseite im Tab „Groups“ (Figma 02): Begrüßung, Gesamtsaldo mit
  * „You get“ / „You owe“ und die Liste der eigenen Gruppen. Tippen öffnet die Gruppe.
- * Daten aus dem ExpenseStore (Salden ändern sich sofort mit neuen Ausgaben); Anlegen und Beitreten kommen mit add-groups
- * und add-group-invites.
+ * Daten aus dem ExpenseStore (Salden ändern sich sofort mit neuen Ausgaben).
+ * add-groups: Gruppen aus Supabase, Hinweis ohne Gruppen, nach unten ziehen lädt neu,
+ * „+ New group“ öffnet Figma 03. „Join with code“ kommt mit add-group-invites.
+ * Spec: openspec/changes/add-groups/specs/groups/spec.md
  */
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import GroupCard from '../components/GroupCard';
 import MemberAvatar from '../components/MemberAvatar';
-import { currentUser, myBalance, people } from '../store/mockData';
-import { useGroups } from '../store/ExpenseStore';
+import PrimaryButton from '../components/PrimaryButton';
+import {
+  myBalance,
+  useCurrentUser,
+  useExpenseActions,
+  useGroups,
+  useGroupsStatus,
+  usePeople,
+} from '../store/ExpenseStore';
 import { formatMoney } from '../logic/formatMoney';
 import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
@@ -25,11 +43,19 @@ function greeting(date = new Date()) {
   return 'Good evening';
 }
 
+function joinWithCode() {
+  Alert.alert('Join with code', 'Joining with an invite code comes with the next update.');
+}
+
 export default function GroupListScreen({ navigation }) {
   useStatusBarStyle('light');
   const insets = useSafeAreaInsets();
   const groups = useGroups();
-  const balances = groups.map((group) => ({ group, cents: myBalance(group) }));
+  const people = usePeople();
+  const currentUser = useCurrentUser();
+  const { loading, error } = useGroupsStatus();
+  const { reloadGroups } = useExpenseActions();
+  const balances = groups.map((group) => ({ group, cents: myBalance(group, currentUser.id) }));
   const youGet = balances.filter((b) => b.cents > 0).reduce((sum, b) => sum + b.cents, 0);
   const youOwe = balances.filter((b) => b.cents < 0).reduce((sum, b) => sum - b.cents, 0);
   const total = youGet - youOwe;
@@ -38,6 +64,13 @@ export default function GroupListScreen({ navigation }) {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={{ paddingBottom: aboveTabBar(insets.bottom) + spacing.l }}
+      refreshControl={
+        <RefreshControl
+          refreshing={loading && groups.length > 0}
+          onRefresh={reloadGroups}
+          tintColor={colors.onDark}
+        />
+      }
     >
       <View style={[styles.header, { paddingTop: insets.top + spacing.l }]}>
         <View style={styles.greetingRow}>
@@ -65,10 +98,46 @@ export default function GroupListScreen({ navigation }) {
         <View style={styles.sectionRow}>
           <Text style={styles.sectionTitle}>Your groups</Text>
           <View style={styles.links}>
-            <Text style={styles.link}>Join with code</Text>
-            <Text style={styles.link}>+ New group</Text>
+            <Pressable onPress={joinWithCode} accessibilityRole="button" hitSlop={8}>
+              <Text style={styles.link}>Join with code</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => navigation.navigate('NewGroup')}
+              accessibilityRole="button"
+              accessibilityLabel="New group"
+              hitSlop={8}
+            >
+              <Text style={styles.link}>+ New group</Text>
+            </Pressable>
           </View>
         </View>
+
+        {loading && groups.length === 0 && (
+          <ActivityIndicator style={styles.loader} color={colors.primary} />
+        )}
+
+        {error && (
+          <View style={styles.notice}>
+            <Text style={styles.noticeTitle}>Could not load your groups</Text>
+            <Text style={styles.noticeText}>{error}</Text>
+            <PrimaryButton label="Try again" onPress={reloadGroups} style={styles.noticeButton} />
+          </View>
+        )}
+
+        {!loading && !error && groups.length === 0 && (
+          <View style={styles.notice}>
+            <Feather name="users" size={32} color={colors.textMuted} />
+            <Text style={styles.noticeTitle}>No groups yet</Text>
+            <Text style={styles.noticeText}>
+              Create a group for your trip, flat or club and start sharing expenses.
+            </Text>
+            <PrimaryButton
+              label="Create group"
+              onPress={() => navigation.navigate('NewGroup')}
+              style={styles.noticeButton}
+            />
+          </View>
+        )}
 
         {balances.map(({ group, cents }) => (
           <GroupCard
@@ -172,5 +241,28 @@ const styles = StyleSheet.create({
   link: {
     ...typography.label,
     color: colors.primary,
+  },
+  loader: {
+    marginTop: spacing.xxl,
+  },
+  notice: {
+    backgroundColor: colors.card,
+    borderRadius: radius.card,
+    padding: spacing.xl,
+    alignItems: 'center',
+    gap: spacing.s,
+  },
+  noticeTitle: {
+    ...typography.body,
+    color: colors.text,
+  },
+  noticeText: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
+  noticeButton: {
+    alignSelf: 'stretch',
+    marginTop: spacing.s,
   },
 });

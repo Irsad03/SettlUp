@@ -14,8 +14,7 @@ import ExpenseRow from '../components/ExpenseRow';
 import FloatingActionButton from '../components/FloatingActionButton';
 import MemberAvatar from '../components/MemberAvatar';
 import SegmentedControl from '../components/SegmentedControl';
-import { currentUser, myBalance, people } from '../store/mockData';
-import { useGroup } from '../store/ExpenseStore';
+import { myBalance, useCurrentUser, useGroup, usePeople } from '../store/ExpenseStore';
 import { formatMoney } from '../logic/formatMoney';
 import { groupExpensesByDay } from '../logic/expenseList';
 import { colors } from '../theme/colors';
@@ -38,12 +37,14 @@ export default function GroupDetailScreen({ navigation, route }) {
   useStatusBarStyle('light');
   const insets = useSafeAreaInsets();
   const group = useGroup(route.params.groupId);
+  const currentUser = useCurrentUser();
+  const people = usePeople();
   const [tab, setTab] = useState('expenses');
 
   if (!group) return null;
 
   const totalSpent = group.expenses.reduce((sum, e) => sum + e.amountCents, 0);
-  const balance = myBalance(group);
+  const balance = myBalance(group, currentUser.id);
   const sections = groupExpensesByDay(group.expenses);
   const bottomSpace = aboveTabBar(insets.bottom) + 80;
 

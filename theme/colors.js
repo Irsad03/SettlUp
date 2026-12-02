@@ -13,6 +13,8 @@ export const colors = {
   background: '#F5F6FA', // App-Hintergrund
   card: '#FFFFFF',
   iconBackground: '#F1F3F7',
+  border: '#E2E5F0', // Rahmen von Feldern und Listen (Figma 03)
+  warning: '#C2410C', // „Invite pending“ (Figma 03)
   positive: '#10B981', // „you get back“, „you lent“
   negative: '#EF4444', // „you owe“
   onDark: '#FFFFFF',

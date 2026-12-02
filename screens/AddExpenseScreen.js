@@ -12,8 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import MemberAvatar from '../components/MemberAvatar';
 import PrimaryButton from '../components/PrimaryButton';
-import { currentUser, people } from '../store/mockData';
-import { useGroup } from '../store/ExpenseStore';
+import { useCurrentUser, useGroup, usePeople } from '../store/ExpenseStore';
 import { centsToText, pressKey, textToCents } from '../logic/amountInput';
 import { nextCategory, suggestCategory } from '../logic/suggestCategory';
 import { formatMoney } from '../logic/formatMoney';
@@ -29,14 +28,16 @@ const KEYS = [
   ['.', '0', '⌫'],
 ];
 
-function payerLabel(id) {
-  return id === currentUser.id ? 'You paid' : `${people[id].name} paid`;
+function payerLabel(id, meId, people) {
+  return id === meId ? 'You paid' : `${people[id].name} paid`;
 }
 
 export default function AddExpenseScreen({ navigation, route }) {
   useStatusBarStyle('dark');
   const { groupId, expenseId } = route.params ?? {};
   const group = useGroup(groupId);
+  const currentUser = useCurrentUser();
+  const people = usePeople();
   const existing = group?.expenses.find((e) => e.id === expenseId);
 
   const [amountText, setAmountText] = useState(centsToText(existing?.amountCents ?? 0));
@@ -92,10 +93,10 @@ export default function AddExpenseScreen({ navigation, route }) {
             style={styles.chip}
             onPress={() => setChoosingPayer((open) => !open)}
             accessibilityRole="button"
-            accessibilityLabel={`${payerLabel(paidBy)}, change payer`}
+            accessibilityLabel={`${payerLabel(paidBy, currentUser.id, people)}, change payer`}
           >
             <MemberAvatar name={people[paidBy].name} color={people[paidBy].color} size={20} />
-            <Text style={styles.chipText}>{payerLabel(paidBy)}</Text>
+            <Text style={styles.chipText}>{payerLabel(paidBy, currentUser.id, people)}</Text>
             <Feather name="chevron-down" size={14} color={colors.primary} />
           </Pressable>
         </View>

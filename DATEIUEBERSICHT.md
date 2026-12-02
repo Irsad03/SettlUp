@@ -1,0 +1,313 @@
+# SettlUp – Dateiübersicht
+
+Stand: 2. Dezember 2026. Diese Datei erklärt jede Datei, die Claude im SettlUp-Projekt erstellt oder
+bearbeitet hat, und sagt, wo du was findest.
+
+Quellenangaben in Klammern beziehen sich auf die Kursfolien im Ordner `Slides`
+(z. B. „Folie 03 S. 10“ = `03_HandsOnPt1.pdf`, Seite 10). „Figma 06“ meint Screen 06 im Figma-File
+„SplitSmart – Prototype“, Seite „SettlUp – Final (Presentation)“.
+
+---
+
+## 1. Wo liegt das Projekt überhaupt?
+
+| Ort | Was ist das? | Damit arbeiten? |
+| --- | --- | --- |
+| `C:\Users\irsad\FHV\semester_5\Mobile_Anwendungsentwicklung\SettlUp` | **Die echte App.** Gleicher Ordner wie das GitHub-Repo `Irsad03/SettlUp`. Hier öffnest du VS Code und `android/` in Android Studio. | **Ja, das ist die Hauptquelle.** |
+| Projektdateien in Claude: `settlup-sync/auth-groups/` | Übergabeordner mit dem Stand von Login + Gruppen (29.11.). Inhaltlich gleich wie die Dateien auf deinem Laptop. | Nur zum Nachschauen |
+| Projektdateien in Claude: `settlup-sync/files/` | Älterer Übergabestand von „Pie/Items-Aufteilung“ (vor Login). Einige Screens sind dort veraltet. | Nein |
+| Projektdateien in Claude: `settlup-app/` | Erster Zwischenstand vom 26.11. (nur App-Grundgerüst). | Nein |
+| Projektdateien in Claude: `settlup-dashboard/spec-board.html` | Quelle der Status-Übersicht „SettlUp Spec-Board“ (https://claude.ai/artifact/MbCHQQUiCqzFH2FbD112PZ). | Zum Anschauen |
+
+**Kurz:** Alles, was du abgeben oder ändern willst, liegt im Ordner `SettlUp` auf deinem Laptop.
+Die Abschnitte 3 bis 5 beschreiben diesen Ordner.
+
+---
+
+## 2. Wo finde ich was? (Schnellsuche)
+
+| Ich suche … | Datei(en) im Ordner `SettlUp` |
+| --- | --- |
+| **Startpunkt der App, Navigation (Tabs, Stacks, Modal)** | `App.js` (Navigation: Folie 04 S. 43–45, Folie 05 S. 12–27) |
+| **Login / Registrieren / Abmelden** | Screens: `screens/WelcomeScreen.js`, `screens/SignUpScreen.js`, `screens/SignInScreen.js`, `screens/SettingsScreen.js` (Log out) · Zustand: `store/AuthStore.js` · Supabase: `services/authService.js` · Prüfregeln: `logic/authForm.js` · Rahmen: `components/AuthLayout.js` |
+| **Gruppenliste (Startseite)** | `screens/GroupListScreen.js`, Karte: `components/GroupCard.js` |
+| **Neue Gruppe anlegen** | `screens/NewGroupScreen.js`, Icons/Währungen: `theme/groupIcons.js`, Supabase: `services/groupService.js` |
+| **Gruppendetail mit Ausgabenliste** | `screens/GroupDetailScreen.js`, Zeile: `components/ExpenseRow.js`, Aufbereitung: `logic/expenseList.js` |
+| **Neue Ausgabe (Betrag, Titel, Zahler)** | `screens/AddExpenseScreen.js`, Ziffernfeld-Logik: `logic/amountInput.js`, Kategorie-Vorschlag: `logic/suggestCategory.js` |
+| **Ausgabe aufteilen (Equal / Pie / Items)** | `screens/SplitExpenseScreen.js`, Torte: `components/PieSplit.js` + `logic/pieSplit.js`, Posten: `components/ItemsSplit.js` + `logic/itemSplit.js` |
+| **„Split done!“-Seite** | `screens/SplitDoneScreen.js`, `logic/splitSummary.js` |
+| **Detail einer Ausgabe, Bearbeiten, Löschen** | `screens/ExpenseDetailScreen.js` |
+| **Rechenlogik: Anteile, Salden, Settle-up** | `logic/splitAmount.js`, `logic/computeBalances.js`, `logic/settleUp.js` |
+| **Beträge als „€96.00“ anzeigen** | `logic/formatMoney.js` |
+| **Gemeinsamer Zustand (Gruppen, Ausgaben)** | `store/ExpenseStore.js` (Context + useReducer, Folie 04 S. 38) |
+| **Supabase-Verbindung** | `services/supabase.js`, Zugangsdaten in `.env` (Vorlage `.env.example`) |
+| **Datenbank-Tabellen (SQL)** | `supabase/migrations/20261129120000_add_auth.sql`, `supabase/migrations/20261129130000_add_groups.sql` |
+| **Farben, Schriftgrößen, Abstände** | `theme/colors.js`, `theme/typography.js`, `theme/layout.js`, `theme/categories.js`, `theme/groupIcons.js` |
+| **Tests** | Screens/Abläufe: `__tests__/*.test.js` · Logik: `logic/__tests__/*.test.js` · Testdaten: `logic/fixtures/mallorcaTrip.js`, `store/mockData.js` · Ersatz für Supabase in Tests: `services/__mocks__/` |
+| **Anforderungen und Planung (OpenSpec)** | `openspec/config.yaml`, `openspec/changes/…`, `openspec/specs/…` |
+| **Installation, Starten, Handy, Supabase-Setup** | `README.md` |
+| **Liste aller Bibliotheken mit Lizenz** | `RESOURCES.md` (Pflicht laut Folie 01 S. 8) |
+| **Android-Build-Einstellungen** | `android/gradle.properties` (CMake 3.31.6, Architekturen) |
+
+---
+
+## 3. Ordnerstruktur (Ordner `SettlUp`)
+
+```
+SettlUp/
+├── App.js                  Startpunkt: Navigation, Login-Weiche, Provider
+├── index.js                registriert App (Expo-Vorlage, unverändert)
+├── app.json                App-Name, Paket at.fhv.settlup, Icons
+├── package.json            Abhängigkeiten und npm-Befehle
+├── jest.setup.js           Test-Vorbereitung
+├── .env / .env.example     Supabase-URL und Key
+├── README.md               Anleitung (Deutsch)
+├── RESOURCES.md            Ressourcen + Lizenzen
+├── AGENTS.md               Hinweise für KI-Assistenten
+├── screens/                13 Bildschirme (je einer pro Figma-Screen)
+├── components/             15 wiederverwendbare Bausteine
+├── logic/                  reine Rechenfunktionen ohne UI (+ Tests, Testdaten)
+├── store/                  gemeinsamer Zustand (Login, Gruppen, Ausgaben)
+├── services/               Zugriff auf Supabase (+ Mocks für Tests)
+├── theme/                  Farben, Schrift, Icons, Kategorien
+├── supabase/migrations/    SQL für die Datenbank
+├── __tests__/              Tests der ganzen App (Klickabläufe)
+├── openspec/               Spezifikationen, Changes, Aufgabenlisten
+├── .agents/skills/         OpenSpec-Befehle für den KI-Assistenten
+├── assets/                 App-Icon, Splash (Expo-Vorlage)
+└── android/                natives Android-Studio-Projekt
+```
+
+Aufbau nach Folie 03 S. 9–17 (Basic Directory Structure). Die Trennung in `screens/` und
+`components/` folgt Folie 05 S. 15 (eigener `screens`-Ordner) und Folie 04 S. 37
+(Container- vs. Presentational-Components): **Screens** holen Daten und reagieren auf Eingaben,
+**Components** zeigen nur an, was sie als Props bekommen.
+
+---
+
+## 4. Jede Datei erklärt
+
+Jede `.js`-Datei beginnt mit einem Kopfkommentar, der ihren Zweck erklärt (Regel aus Folie 01 S. 8).
+Dort steht auch, welcher Figma-Screen und welche Spec dazugehören.
+
+### 4.1 Dateien im Hauptordner
+
+| Datei | Zweck und Inhalt |
+| --- | --- |
+| `App.js` | Hauptkomponente (Folie 03 S. 10). Baut die ganze Navigation mit React Navigation (Folie 04 S. 43–45): vier Tabs *Groups, Activity, All expenses, Profile* in einer schwebenden Tab-Leiste (Figma 02), im Tab Groups ein Stack Gruppenliste → Gruppendetail → Ausgabendetail, „Add expense“ als Modal ohne Tab-Leiste. Ohne Anmeldung zeigt sie stattdessen Welcome / Sign up / Sign in. Legt `AuthProvider` und `ExpenseStoreProvider` um alles. |
+| `index.js` | Einstiegspunkt, registriert `App` (Folie 03 S. 13). Aus der Expo-Vorlage, nicht verändert. |
+| `app.json` | App-Einstellungen (Folie 03 S. 11): Name „SettlUp“, Android-Paket `at.fhv.settlup`, Icons. |
+| `package.json` | Alle Abhängigkeiten (Folie 03 S. 16) und Befehle: `npm start`, `npm run android`, `npm test`, `npm run lint:spec` (prüft OpenSpec). |
+| `jest.setup.js` | Wird vor jedem Test geladen: simuliert Safe-Area und AsyncStorage, ersetzt Supabase durch die Mocks in `services/__mocks__/`, meldet vor jedem Test „Emanuel“ mit den Figma-Gruppen an. |
+| `.env` | Deine Supabase-URL und dein Key. **Wird nie committet** (steht in `.gitignore`). |
+| `.env.example` | Leere Vorlage für `.env`, damit Teammitglieder wissen, was hinein muss. |
+| `README.md` | Anleitung auf Deutsch: Voraussetzungen (Node, JDK 17, Android Studio, Folie 03 S. 3), Starten, Supabase einrichten, auf dem Handy installieren, Windows-Fehler mit langen Pfaden (CMake 3.31.6). |
+| `RESOURCES.md` | Tabelle aller Bibliotheken, Icons und Dienste mit Herkunft und Lizenz (Pflicht laut Folie 01 S. 8). |
+| `AGENTS.md` | Hinweise für KI-Assistenten (Folie 03 S. 9): Projektregeln (JavaScript, Beträge in Cent, React Navigation statt Expo Router, Tests und `openspec validate` vor „fertig“). |
+
+### 4.2 `screens/` – die Bildschirme
+
+| Datei | Figma | Zweck und Inhalt |
+| --- | --- | --- |
+| `WelcomeScreen.js` | 01 | Erster Screen ohne Anmeldung: Logo, Slogan, Beispielkarte „Mallorca Trip“, Buttons „Get started“ (→ Sign up) und „I already have an account“ (→ Sign in). |
+| `SignUpScreen.js` | 01/03-Stil | Konto anlegen: Name, E-Mail, Passwort (min. 6 Zeichen). Button erst aktiv, wenn alles passt. |
+| `SignInScreen.js` | 01/03-Stil | Anmelden mit E-Mail und Passwort, Fehlermeldung „Email or password is wrong“. |
+| `GroupListScreen.js` | 02 | Startseite im Tab Groups: Begrüßung, Gesamtsaldo („You get“ / „You owe“), Gruppenkarten. Lädt Gruppen aus Supabase, nach unten ziehen lädt neu, „+ New group“. |
+| `NewGroupScreen.js` | 03 | Neue Gruppe: Name, eines von sechs Icons, Währung (EUR/CHF/USD/GBP), Mitglieder „You · Admin“. „Create group“ speichert in Supabase. Einladen kommt später. |
+| `GroupDetailScreen.js` | 06 | Gruppenseite: Kopf mit „Total spent“, Mitgliedern, eigenem Saldo; Reiter Expenses / Balances / Stats; Ausgabenliste nach Tagen („Today“, „Yesterday“). Button „Add expense“. Bekommt nur die `groupId` über Route-Params (Folie 05). |
+| `AddExpenseScreen.js` | 11 | Neue Ausgabe Schritt 1: Gruppe, Zahler, Betrag über Ziffernfeld, Titel mit vorgeschlagener Kategorie. Auch zum Bearbeiten einer bestehenden Ausgabe. |
+| `SplitExpenseScreen.js` | 16, 17, 18 | Schritt 2 „Split it“ mit drei Reitern: **Equal** (Häkchen pro Person), **Pie** (Torte), **Items** (Posten zuordnen). „Save expense“ speichert. |
+| `SplitDoneScreen.js` | 19 | „Split done!“: Beleg-Karte, Anteile, wer wem wie viel schuldet. „Done“ oder „Add another expense“. |
+| `ExpenseDetailScreen.js` | 07 | Detail einer Ausgabe: Betrag, Datum, Kategorie, „Paid by“, Anteile pro Person (bei Pie mit Prozent, bei Items mit Posten). Stift = bearbeiten, „Delete expense“ = löschen mit Rückfrage. |
+| `SettingsScreen.js` | 22 (Teil) | Tab „Profile“: Name, E-Mail, „Log out“. Rest von Figma 22 kommt später. |
+| `ActivityScreen.js` | – | Tab „Activity“, vorerst Platzhalter. |
+| `AllExpensesScreen.js` | – | Tab „All expenses“, vorerst Platzhalter. |
+
+### 4.3 `components/` – wiederverwendbare Bausteine
+
+Zerlegung in Bausteine nach Folie 02 S. 49 (Components) und Folie 04 S. 20–21, 29–31
+(Function Components mit Props und `useState`).
+
+| Datei | Zweck und Inhalt |
+| --- | --- |
+| `AuthLayout.js` | Gemeinsamer Rahmen für Sign up und Sign in: Zurück-Button, Titel, scrollt über der Tastatur, Link unten. |
+| `TextField.js` | Eingabefeld mit kleiner Beschriftung darüber und optionalem Hinweis darunter (Figma 03). |
+| `PrimaryButton.js` | Breiter Hauptbutton unten („Next: split €96.00“, „Save expense“). |
+| `FloatingActionButton.js` | Schwebender Button „Add expense“ rechts unten (Figma 06). |
+| `SegmentedControl.js` | Umschalter mit Reitern (Expenses/Balances/Stats und Equal/Pie/Items). |
+| `GroupCard.js` | Karte einer Gruppe in der Liste: Icon, Name, Mitglieder, eigener Saldo in Grün/Rot/Grau. |
+| `GroupIcon.js` | Zeichnet eines der sechs Gruppen-Icons. |
+| `MemberAvatar.js` | Runder Avatar mit Anfangsbuchstaben, optional überlappend. |
+| `ExpenseRow.js` | Eine Zeile der Ausgabenliste: Kategorie-Icon, Titel, „Anna paid“, „you owe“/„you lent“. |
+| `CategoryIcon.js` | Quadratische Kachel mit Kategorie-Icon (Essen, Einkauf, Auto …). |
+| `PieSplit.js` | Tortendiagramm zum Aufteilen (Figma 17): ziehbare Griffe, Personen antippen zum Entfernen. Zeichnet mit `react-native-svg`, Ziehen mit `PanResponder`. |
+| `ItemsSplit.js` | Posten erfassen und Personen zuordnen (Figma 18), Anzeige „€62.00 of €96.00 assigned“. Antippen statt Drag-and-drop. |
+| `PlaceholderScreen.js` | Platzhalter für Tabs, die noch nicht gebaut sind. |
+| `useStatusBarStyle.js` | Eigener Hook: setzt die Statusleiste hell oder dunkel, sobald ein Screen sichtbar wird. |
+
+### 4.4 `logic/` – Rechenfunktionen (ohne UI, mit Tests)
+
+Hier steckt die eigentliche Rechenarbeit. Die Funktionen kennen weder Screens noch Supabase,
+deshalb lassen sie sich mit Jest ohne Emulator testen. **Alle Beträge sind ganze Cent.**
+
+| Datei | Zweck und Inhalt |
+| --- | --- |
+| `splitAmount.js` | Teilt einen Betrag auf: `splitEqual`, `splitByPercent`, `splitByItems`. Die Anteile ergeben immer genau den Gesamtbetrag, Rundungscent gehen an die Ersten (z. B. €10 durch 3 = 3,34 / 3,33 / 3,33). |
+| `computeBalances.js` | Saldo pro Person: bezahlt − eigene Anteile + geleistete − erhaltene Ausgleichszahlungen. Summe aller Salden = 0. |
+| `settleUp.js` | Schlägt Ausgleichszahlungen vor (größter Schuldner zahlt größtem Gläubiger, höchstens n − 1 Zahlungen). `markAsPaid` verbucht eine Zahlung. |
+| `formatMoney.js` | Cent → Text wie „€96.00“, „+€64.20“, „−€12.50“. |
+| `amountInput.js` | Logik des Ziffernfelds: Tastendruck verarbeiten, Text ↔ Cent umrechnen. |
+| `suggestCategory.js` | Schlägt aus dem Titel eine Kategorie vor („Dinner“ → Food). Vergleicht ganze Wörter. |
+| `expenseList.js` | Ausgabenliste nach Tag gruppieren, Datumstexte, „you owe / you lent“ für die angemeldete Person. |
+| `pieSplit.js` | Mathematik der Torte: Prozent ↔ Winkel, Griffe verschieben, Prozente ergeben immer 100. |
+| `itemSplit.js` | Posten: Betrag einlesen („22,5“ → 2250), Personen zuordnen, prüfen ob alles zugeordnet ist. |
+| `splitSummary.js` | Zeilen für „Split done!“: wer schuldet dem Zahler wie viel. |
+| `authForm.js` | Prüft Sign-up/Sign-in-Eingaben und übersetzt Supabase-Fehler in verständliche Meldungen. |
+| `groupRows.js` | Wandelt Supabase-Zeilen (Gruppen, Mitglieder, Profile) in das Format der Screens um. |
+| `memberColors.js` | Feste Avatar-Farbe pro Person (du = Primärfarbe, andere aus der Figma-Palette). |
+| `fixtures/mallorcaTrip.js` | Testdaten „Mallorca Trip“ aus Figma 06/08, damit die Salden exakt wie in Figma herauskommen. |
+| `__tests__/*.test.js` | Logik-Tests: `splitAmount`, `settlement` (Salden + Settle-up), `formatMoney`, `expenses`, `unequalSplits`, `authAndGroups`. |
+
+### 4.5 `store/` – gemeinsamer Zustand
+
+Statt Zustand in jedem Screen doppelt zu halten, liegt er an einer Stelle und wird nach unten
+weitergegeben („Lifting State Up“, Folie 05 S. 28–33). Umgesetzt mit Context und `useReducer`
+(Folie 04 S. 38, Beispiel auf reactnative.express).
+
+| Datei | Zweck und Inhalt |
+| --- | --- |
+| `AuthStore.js` | Wer ist angemeldet? Lädt beim Start die gespeicherte Session. `useAuth()` liefert `user`, `signIn`, `signUp`, `signOut`. |
+| `ExpenseStore.js` | Gruppen, Personen und Ausgaben für die ganze App. Gruppen kommen aus Supabase, **Ausgaben sind noch nur im Speicher** (gehen beim Neustart verloren). Hooks: `useGroups`, `useGroup`, `usePeople`, `useCurrentUser`. |
+| `mockData.js` | Beispielgruppen und -personen aus Figma 02. Nur noch für Tests. |
+
+### 4.6 `services/` – Verbindung zu Supabase
+
+Screens sprechen nie direkt mit Supabase, sondern nur mit diesen Dateien. So lassen sie sich in
+Tests austauschen.
+
+| Datei | Zweck und Inhalt |
+| --- | --- |
+| `supabase.js` | Erstellt den Supabase-Client mit URL/Key aus `.env`. Speichert die Session in AsyncStorage (Folie 04 S. 39–40) und reagiert auf `AppState` (Folie 05 S. 34). |
+| `authService.js` | `getCurrentUser`, `signUp`, `signIn`, `signOut` über Supabase Auth. |
+| `groupService.js` | `fetchGroups` (eigene Gruppen laden) und `createGroup`. |
+| `__mocks__/authService.js` | Ersatz für Tests: „Emanuel“ ist angemeldet, ohne Internet. |
+| `__mocks__/groupService.js` | Ersatz für Tests: liefert die Figma-Gruppen. |
+| `README.md` | Alte Notiz „kommt mit späteren Changes“ (inzwischen überholt). |
+
+### 4.7 `theme/` – Aussehen
+
+| Datei | Zweck und Inhalt |
+| --- | --- |
+| `colors.js` | Farbpalette aus Figma (dunkelblauer Kopf `#312E81`, Primär `#4F46E5` …) und `amountColor` (grün/rot/grau für Salden). |
+| `typography.js` | Schriftgrößen/-gewichte, Abstände (`spacing`), Eckenradien (`radius`). |
+| `layout.js` | Maße der schwebenden Tab-Leiste, damit nichts darunter verschwindet. |
+| `categories.js` | Ausgaben-Kategorien mit Name, Icon und Farbe. |
+| `groupIcons.js` | Die sechs Gruppen-Icons (Sonne, Haus, Berg, Leute, Ticket, Auto) und die vier Währungen. |
+
+Layouts in den Screens nutzen Flexbox in `StyleSheet` (Folie 03 S. 27–32, css-tricks.com Flexbox-Guide).
+
+### 4.8 `__tests__/` – Tests der ganzen App
+
+Diese Tests rendern `App.js` und klicken sich durch, wie ein Mensch es täte.
+
+| Datei | Prüft |
+| --- | --- |
+| `App.test.js` | Tabs, Gruppenliste → Detail, Modal „Add expense“. |
+| `Auth.test.js` | Welcome, Registrieren, Anmelden, falsches Passwort, Abmelden. |
+| `Groups.test.js` | Gruppen laden, leere Liste, neue Gruppe anlegen. |
+| `Expenses.test.js` | Ausgabe anlegen, gleich aufteilen, Detail, bearbeiten, löschen. |
+| `UnequalSplits.test.js` | Pie, Items, „Split done!“. |
+
+Ausführen mit `npm test`.
+
+### 4.9 `supabase/migrations/` – Datenbank
+
+Einmal im Supabase-Dashboard unter **SQL Editor → New query → einfügen → Run** ausführen, in dieser Reihenfolge:
+
+| Datei | Inhalt |
+| --- | --- |
+| `20261129120000_add_auth.sql` | Tabelle `profiles` (Name, E-Mail, Währung, Sprache) zu jedem Konto, wird bei Registrierung automatisch angelegt; Zugriffsregeln (RLS). |
+| `20261129130000_add_groups.sql` | Tabellen `groups` und `group_members`, Funktion zum Anlegen einer Gruppe mit dir als Admin, Zugriffsregeln: man sieht nur eigene Gruppen. |
+
+### 4.10 `openspec/` – Planung und Anforderungen
+
+Jedes Feature wurde zuerst als „Change“ beschrieben und erst dann programmiert.
+
+| Pfad | Inhalt |
+| --- | --- |
+| `config.yaml` | Projektkontext und Regeln für alle Specs (Deutsch/Englisch, Figma-Bezug, Kursregeln). |
+| `changes/<name>/proposal.md` | Warum und was ändert sich, welche Figma-Screens. |
+| `changes/<name>/design.md` | Wie wird es technisch gebaut. |
+| `changes/<name>/specs/…/spec.md` | Anforderungen mit Szenarien (WHEN/THEN), die die Tests prüfen. |
+| `changes/<name>/tasks.md` | Aufgabenliste mit Häkchen. |
+| `changes/archive/` | Abgeschlossene Changes: `2026-11-28-add-app-shell`, `2026-11-29-add-expenses`. |
+| `specs/` | Gültige Anforderungen nach dem Archivieren: `app-shell`, `expenses`, `expense-splitting`. |
+
+Offene Changes: `setup-project` (Grundgerüst), `add-settle-up-engine` (Rechenlogik),
+`add-auth` (Login), `add-groups` (Gruppen), `add-unequal-splits` (Pie/Items).
+
+### 4.11 Weitere Ordner
+
+| Pfad | Inhalt |
+| --- | --- |
+| `.agents/skills/openspec-*` | Befehle für den KI-Assistenten (propose, apply, archive …), von OpenSpec erzeugt. |
+| `android/` | Natives Projekt für Android Studio (Folie 03 S. 17), von Expo erzeugt. Claude hat nur `android/gradle.properties` angepasst: `android.cmakeVersion=3.31.6` (Windows-Fix für lange Pfade) und `reactNativeArchitectures=arm64-v8a,x86_64` (schnellerer Build). |
+| `assets/` | App-Icon und Splash aus der Expo-Vorlage (Folie 03 S. 12), noch nicht ersetzt. |
+
+---
+
+## 5. Wie die Teile zusammenspielen
+
+```
+Screen (screens/)  ──zeigt an mit──▶  Components (components/) + Theme (theme/)
+     │
+     │ liest/ändert Zustand
+     ▼
+Store (store/)  ──rechnet mit──▶  Logik (logic/)
+     │
+     │ lädt/speichert
+     ▼
+Service (services/)  ──▶  Supabase (Tabellen aus supabase/migrations/)
+```
+
+Beispiel „Neue Gruppe“: `NewGroupScreen` → `ExpenseStore` → `groupService.createGroup` →
+Supabase-Tabelle `groups`; die Antwort wandelt `logic/groupRows.js` um, `GroupListScreen` zeigt sie
+mit `GroupCard` an.
+
+---
+
+## 6. Dateien in den Claude-Projektdateien (nicht auf deinem Laptop)
+
+| Pfad | Was ist das? |
+| --- | --- |
+| `settlup-app/` | Erster Stand vom 26.11.: App-Shell mit Tabs, Gruppenliste, Platzhaltern, Logik-Tests, Change `add-app-shell`. Inzwischen überholt. |
+| `settlup-sync/README.md` | Ältere Fassung des README (ohne Supabase-Abschnitt). |
+| `settlup-sync/build.gradle` | Kopie von `android/build.gradle`, gleich wie auf deinem Laptop. |
+| `settlup-sync/supabase-setup.sql` | Beide Migrationen in einer Datei, zum Einfügen „alles auf einmal“. |
+| `settlup-sync/auth-groups/` | Übergabe Login + Gruppen (29.11.), gleich wie dein Laptop-Stand. |
+| `settlup-sync/files/` | Ältere Übergabe Pie/Items. `App.js`, `ExpenseDetailScreen.js`, `SplitDoneScreen.js`, `SplitExpenseScreen.js` sind dort **veraltet**. |
+| `settlup-dashboard/spec-board.html` | Status-Board aller 15 geplanten Changes (Figma-Abdeckung, Fortschritt). |
+
+## 7. Nicht von Claude
+
+- `Mobile_Anwendungsentwicklung/Slides/*` – Kursfolien
+- `SettlUp-App-Concept.docx`, `SettlUp-Intermediate-with-QA.pptx` – euer Konzept und die Präsentation
+- `index.js`, `assets/`, der Großteil von `android/` – Expo-Vorlage bzw. von Expo erzeugt
+- `.agents/skills/` – von OpenSpec erzeugt
+
+---
+
+## 8. Hinweis zum Git-Stand
+
+Auf deinem Laptop sind 42 Dateien geändert oder neu, aber noch **nicht committet** (nur der erste
+Commit „Initial commit: SettlUp Expo app“ ist auf GitHub). Dazu gehören alle Login- und
+Gruppen-Dateien (`screens/SignInScreen.js`, `services/`, `supabase/`, `store/AuthStore.js` …).
+Vor der Vorabgabe am 6.12. solltest du sie committen und pushen.
+
+Für die Abgabe als ZIP: `node_modules` weglassen (Folie 01 S. 9).
+
+---
+
+Ergänzung aus externen Quellen: Supabase (supabase.com/docs), OpenSpec (openspec.dev), Jest und
+React Native Testing Library sowie `react-native-svg` kommen in den Folien und Links nicht vor.
+Ihre Beschreibung hier stammt aus deren eigener Dokumentation und aus dem Projektcode.

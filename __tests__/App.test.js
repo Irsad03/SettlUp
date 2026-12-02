@@ -17,7 +17,8 @@ describe('Requirement: Tab navigation', () => {
   test('Scenario: Switch to Profile', async () => {
     await render(<App />);
     await fireEvent.press(await screen.findByText('Profile'));
-    expect(await screen.findByText(/log out/)).toBeTruthy();
+    expect(await screen.findByText('Log out')).toBeTruthy();
+    expect(screen.getByText('emanuel@example.com')).toBeTruthy();
   });
 });
 

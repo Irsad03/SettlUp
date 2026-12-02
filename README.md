@@ -32,6 +32,18 @@ npm start            # nur den Dev-Server starten, wenn die App schon installier
 Der erste `npm run android` dauert lange (Gradle-Build). Danach reicht meist `npm start`.
 Neu bauen muss man nur, wenn eine Bibliothek mit nativem Code dazukommt.
 
+## Supabase (Login und Gruppen)
+
+1. `.env.example` nach `.env` kopieren und URL und Publishable key aus dem Supabase-Dashboard
+   eintragen (Project Settings → API). `.env` wird nie committet.
+2. Im Supabase-Dashboard **SQL Editor → New query**, nacheinander den Inhalt dieser Dateien
+   einfügen und **Run** drücken (nur einmal pro Projekt, mehrfach ausführen schadet nicht):
+   - `supabase/migrations/20261129120000_add_auth.sql`
+   - `supabase/migrations/20261129130000_add_groups.sql`
+3. Zum Testen einfacher: **Authentication → Sign In / Providers → Email → „Confirm email“ aus**.
+   Sonst muss jede neue Person erst den Link in der Bestätigungs-Mail öffnen.
+4. Nach einer Änderung an `.env` den Dev-Server neu starten (`npm start`).
+
 ## Auf dem eigenen Handy installieren
 
 1. Am Handy Entwickleroptionen aktivieren (7× auf „Build-Nummer“ tippen), dann **USB-Debugging** an

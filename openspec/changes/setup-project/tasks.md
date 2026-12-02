@@ -23,5 +23,5 @@
 - [x] 4.2 In Android Studio das Handy auswählen, ▶ Run installiert SettlUp auf dem Handy
 
 ## 5. Git und Supabase
-- [ ] 5.1 GitHub-Repo anlegen, alle vier als Collaborators, erster Push
-- [ ] 5.2 Supabase-Projekt anlegen, URL und anon key in `.env` (Vorlage `.env.example`)
+- [x] 5.1 GitHub-Repo anlegen, alle vier als Collaborators, erster Push
+- [x] 5.2 Supabase-Projekt anlegen, URL und anon key in `.env` (Vorlage `.env.example`)

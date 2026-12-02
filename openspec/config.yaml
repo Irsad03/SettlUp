@@ -10,7 +10,7 @@ context: |
   Development Build mit expo-dev-client, gebaut ueber das Android-SDK aus Android Studio
   (npx expo run:android oder Run in Android Studio). Expo Go reicht nicht, weil der Belegscan echte OCR
   auf dem Geraet nutzt. Der Ordner android/ ist eingecheckt und wird in Android Studio geoeffnet;
-  nach neuen nativen Bibliotheken npx expo prebuild --platform android ausfuehren und android/ mit committen.
+  nach neuen nativen Bibliotheken reicht npm install und neu bauen (Autolinking); npx expo prebuild nur fuer Config-Plugins, weil es android/gradle.properties zuruecksetzt.
   Getestet wird im Android-Studio-Emulator und auf einem echten Android-Handy.
   Backend: Supabase (Postgres, Auth, Storage, Realtime). Firebase wurde verworfen.
   Navigation: React Navigation (Bottom Tabs + Native Stack), wie in den Kursfolien 04/05.
