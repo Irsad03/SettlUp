@@ -4,7 +4,7 @@
  * Schreiben passiert auf dem Server (get_invite_code, reset_invite_code, preview_group_by_code,
  * join_group_with_code). In Tests ersetzt services/__mocks__/inviteService.js diese Datei.
  * SQL: supabase/migrations/20261209130000_add_group_invites.sql
- * Spec: openspec/changes/add-group-invites/specs/group-invites/spec.md
+ * Spec: openspec/specs/group-invites/spec.md
  */
 import { requireSupabase } from './supabase';
 import { normalizeCode } from '../logic/inviteCode';

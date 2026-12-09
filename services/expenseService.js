@@ -6,7 +6,7 @@
  * dass die Anteile genau den Betrag ergeben und nur Mitglieder vorkommen, prüft ein Trigger.
  * In Tests ersetzt services/__mocks__/expenseService.js diese Datei.
  * SQL: supabase/migrations/20261209120000_add_expenses.sql
- * Spec: openspec/changes/add-expense-storage/specs/expenses/spec.md
+ * Spec: openspec/specs/expenses/spec.md
  */
 import { requireSupabase } from './supabase';
 import { expenseFromRow, expenseToRow, expensesByGroup } from '../logic/expenseRows';

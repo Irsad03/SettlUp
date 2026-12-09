@@ -5,7 +5,7 @@
  * zusätzlich `percents`, bei Items `items`), das Datum heißt `spent_at`.
  * App: `{ id, title, amountCents, paidBy, spentAt, category, splitMode, shares, percents?, items?,
  * createdBy, createdAt }` wie seit add-expenses.
- * Spec: openspec/changes/add-expense-storage/specs/expenses/spec.md
+ * Spec: openspec/specs/expenses/spec.md
  */
 
 /** @param {object} row Zeile aus `from('expenses').select('*')` */

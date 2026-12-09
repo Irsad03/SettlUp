@@ -13,6 +13,8 @@ Gruppen anlegen ist Feature 2 (Must) in der Feature-Liste (Konzept Abschnitt 3).
 - „+ New group“ auf Figma 02 öffnet New group.
 - „Join with code“ und die Karte „Invite people“ sind sichtbar, kommen aber erst mit add-group-invites
   (Figma 04, 05); bis dahin sagen sie das in einem kurzen Hinweis.
+  (Erledigt mit add-group-invites; die Anforderung „Invites come later“ wurde vor dem Archivieren
+  gestrichen.)
 - Mitglieder einer Gruppe heißen wie im Profil, jede Person bekommt eine feste Avatar-Farbe.
 
 Figma-Screens: 02 Groups, 03 New group.

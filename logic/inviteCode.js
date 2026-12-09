@@ -3,7 +3,7 @@
  * Join-Codes von Gruppen (Change add-group-invites, Figma 04/05): 8 Zeichen aus Großbuchstaben
  * und Ziffern ohne 0, O, 1, I. Gespeichert ohne Bindestrich („7K4P2MXQ“), angezeigt als
  * „7K4P – 2MXQ“, geteilt und kopiert als „7K4P-2MXQ“. Reine Funktionen, ohne Supabase testbar.
- * Spec: openspec/changes/add-group-invites/specs/group-invites/spec.md
+ * Spec: openspec/specs/group-invites/spec.md
  */
 
 export const CODE_LENGTH = 8;

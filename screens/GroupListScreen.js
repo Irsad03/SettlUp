@@ -6,7 +6,7 @@
  * add-groups: Gruppen aus Supabase, Hinweis ohne Gruppen, nach unten ziehen lädt neu,
  * „+ New group“ öffnet Figma 03.
  * add-group-invites: „Join with code“ öffnet Join group (Figma 05).
- * Spec: openspec/changes/add-groups/specs/groups/spec.md
+ * Spec: openspec/specs/groups/spec.md
  */
 import {
   ActivityIndicator,

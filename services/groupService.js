@@ -3,7 +3,7 @@
  * Gruppen laden und anlegen über Supabase (Change add-groups). Liefert die Gruppen im
  * Format der Screens (logic/groupRows.js). In Tests ersetzt services/__mocks__/groupService.js diese Datei.
  * Tabellen und RLS: supabase/migrations/20261129130000_add_groups.sql
- * Spec: openspec/changes/add-groups/specs/groups/spec.md
+ * Spec: openspec/specs/groups/spec.md
  */
 import { requireSupabase } from './supabase';
 import { groupFromRow, groupsFromRows } from '../logic/groupRows';

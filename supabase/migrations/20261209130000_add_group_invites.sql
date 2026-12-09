@@ -2,8 +2,8 @@
 -- 20261129120000_add_auth.sql und 20261129130000_add_groups.sql.
 -- Einmal im Supabase Dashboard ausführen: SQL Editor → New query → einfügen → Run.
 -- Mehrfach ausführen schadet nicht.
--- Spec: openspec/changes/add-group-invites/specs/group-invites/spec.md
--- Design: openspec/changes/add-group-invites/design.md
+-- Spec: openspec/specs/group-invites/spec.md
+-- Design: openspec/changes/archive/2026-12-09-add-group-invites/design.md
 
 -- Code ohne Bindestrich, 8 Zeichen; lesbar nur für Mitglieder (RLS auf groups aus add-groups).
 alter table public.groups add column if not exists invite_code text;

@@ -4,8 +4,8 @@
  * Standardwährung, Mitglieder („You · Admin“) und die Karte „Invite people“
  * (Hinweis: erst anlegen, dann in der Gruppe über „⋯“ einladen – add-group-invites, Figma 04).
  * „Create group“ speichert in Supabase und öffnet die neue Gruppe.
- * Specs: openspec/changes/add-groups/specs/groups/spec.md,
- * openspec/changes/add-group-invites/specs/group-invites/spec.md
+ * Specs: openspec/specs/groups/spec.md,
+ * openspec/specs/group-invites/spec.md
  */
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';

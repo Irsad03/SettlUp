@@ -1,6 +1,11 @@
-# Spec Delta
+# groups Specification
 
-## ADDED Requirements
+## Purpose
+
+Signed-in users see their own groups, create new ones with name, icon and currency, and see
+every member with a name, colour and role (admin or member).
+
+## Requirements
 
 ### Requirement: Own groups
 Your groups SHALL list every group the signed-in user is an active member of, loaded from the
@@ -41,10 +46,3 @@ one of the currencies EUR, CHF, USD and GBP. The preview next to the name SHALL 
 #### Scenario: Pick the home icon and CHF
 - **WHEN** the user taps the home icon and changes the currency to "CHF · Swiss franc"
 - **THEN** the preview shows the home icon and the new group uses CHF
-
-### Requirement: Invites come later
-"Join with code" and "Invite people" SHALL be visible and explain that invites follow in a later update.
-
-#### Scenario: Tap Invite people
-- **WHEN** the user taps "Invite people" on New group
-- **THEN** a note says invites come with the next update

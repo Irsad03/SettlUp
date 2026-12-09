@@ -6,7 +6,7 @@
  * Mitglied, lädt die Gruppen neu und öffnet die Gruppe. Kein QR-Scan und keine Anfrage an den
  * Admin (im Team gestrichen).
  * Geöffnet über „Join with code“ auf Your groups (GroupListScreen).
- * Spec: openspec/changes/add-group-invites/specs/group-invites/spec.md
+ * Spec: openspec/specs/group-invites/spec.md
  */
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';

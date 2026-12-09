@@ -27,7 +27,7 @@
 
 ## 5. Abschluss
 - [x] 5.1 `npm test` und `openspec validate --all --strict` ohne Fehler
-- [ ] 5.2 Vor dem Archivieren: in add-groups die Anforderung „Invites come later“ streichen und add-groups archivieren
+- [x] 5.2 Vor dem Archivieren: in add-groups die Anforderung „Invites come later“ streichen und add-groups archivieren
 - [x] 5.3 Im Android-Emulator: add-expense-storage Task 4.2 mit den zwei Konten aus 4.4 nachholen („Lisa sees Anna's expense“, „Balances follow shared expenses“)
 
 ## Workflow follow-up

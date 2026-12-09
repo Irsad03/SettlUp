@@ -1,6 +1,6 @@
 -- add-groups: Gruppen und Mitglieder. Braucht vorher 20261129120000_add_auth.sql.
 -- Einmal im Supabase Dashboard ausführen: SQL Editor → New query → einfügen → Run.
--- Spec: openspec/changes/add-groups/specs/groups/spec.md
+-- Spec: openspec/specs/groups/spec.md
 
 create table if not exists public.groups (
   id uuid primary key default gen_random_uuid(),

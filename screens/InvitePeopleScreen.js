@@ -5,7 +5,7 @@
  * Zwischenablage. „Reset code“ sieht nur der Admin. Kein Bestätigen neuer Mitglieder (im Team
  * gestrichen): wer den Code hat, ist sofort Mitglied.
  * Geöffnet über „⋯“ in der Gruppe (GroupDetailScreen).
- * Spec: openspec/changes/add-group-invites/specs/group-invites/spec.md
+ * Spec: openspec/specs/group-invites/spec.md
  */
 import { useCallback, useEffect, useState } from 'react';
 import {

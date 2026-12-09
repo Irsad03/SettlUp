@@ -7,7 +7,7 @@
  * add-expense-storage: Nach unten ziehen lädt Gruppen und Ausgaben aus Supabase neu, damit man
  * sieht, was die anderen Mitglieder eingetragen haben.
  * add-group-invites: „⋯“ oben rechts öffnet Invite people (Figma 04).
- * Specs: openspec/specs/expenses/spec.md, openspec/changes/add-expense-storage/specs/expenses/spec.md
+ * Specs: openspec/specs/expenses/spec.md
  */
 import { useState } from 'react';
 import { Pressable, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
