@@ -6,6 +6,7 @@
  * add-balances-screen und add-statistics. Bekommt nur die groupId über Route-Params (Folie 05).
  * add-expense-storage: Nach unten ziehen lädt Gruppen und Ausgaben aus Supabase neu, damit man
  * sieht, was die anderen Mitglieder eingetragen haben.
+ * add-group-invites: „⋯“ oben rechts öffnet Invite people (Figma 04).
  * Specs: openspec/specs/expenses/spec.md, openspec/changes/add-expense-storage/specs/expenses/spec.md
  */
 import { useState } from 'react';
@@ -77,9 +78,14 @@ export default function GroupDetailScreen({ navigation, route }) {
             </Text>
             <Text style={styles.breadcrumb}>Group › {TABS.find((t) => t.value === tab).label}</Text>
           </View>
-          <View style={styles.iconButton}>
+          <Pressable
+            style={styles.iconButton}
+            onPress={() => navigation.navigate('InvitePeople', { groupId: group.id })}
+            accessibilityRole="button"
+            accessibilityLabel="Invite people"
+          >
             <Feather name="more-horizontal" size={20} color={colors.onDark} />
-          </View>
+          </Pressable>
         </View>
 
         <View style={styles.summaryRow}>

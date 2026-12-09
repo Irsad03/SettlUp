@@ -4,6 +4,7 @@
  * add-auth/add-groups: Supabase-Services durch Mocks ersetzen (services/__mocks__), damit
  * Tests ohne Internet laufen; vor jedem Test ist wieder Emanuel mit den Figma-Gruppen angemeldet.
  * add-expense-storage: auch die Ausgaben kommen aus einem Mock (Figma 06).
+ * add-group-invites: Join-Codes aus einem Mock (Mallorca Trip = 7K4P2MXQ).
  */
 jest.mock('react-native-safe-area-context', () =>
   require('react-native-safe-area-context/jest/mock').default,
@@ -14,9 +15,11 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 jest.mock('./services/authService');
 jest.mock('./services/groupService');
 jest.mock('./services/expenseService');
+jest.mock('./services/inviteService');
 
 beforeEach(() => {
   require('./services/authService').__reset();
   require('./services/groupService').__reset();
   require('./services/expenseService').__reset();
+  require('./services/inviteService').__reset();
 });

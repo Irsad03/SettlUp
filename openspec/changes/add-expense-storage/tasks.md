@@ -22,7 +22,7 @@
 
 ## 4. Abschluss
 - [x] 4.1 `npm test` und `openspec validate --all --strict` ohne Fehler
-- [ ] 4.2 Im Android-Emulator mit zwei Konten in derselben Gruppe: Szenarien „Lisa sees Anna's expense“ und „Balances follow shared expenses“. Verschoben, bis Einladen/Beitreten fertig ist (Change add-group-invites); dann zweites Konto über „Join with code“ in „Mallorca Trip“ holen
+- [x] 4.2 Im Android-Emulator mit zwei Konten in derselben Gruppe: Szenarien „Lisa sees Anna's expense“ und „Balances follow shared expenses“ (09.12., nach add-group-invites: zweites Konto „test2“ ist „Test Group“ per Code beigetreten, hat 10 € „Test“ angelegt; beide sehen die Ausgabe und die Salden)
 
 ## Workflow follow-up
 - Nach 4.2: Review im Team gegen Figma 06, 07, 11, 16–19, danach „Archive the add-expense-storage change“.
