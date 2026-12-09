@@ -4,12 +4,12 @@
  * „You get“ / „You owe“ und die Liste der eigenen Gruppen. Tippen öffnet die Gruppe.
  * Daten aus dem ExpenseStore (Salden ändern sich sofort mit neuen Ausgaben).
  * add-groups: Gruppen aus Supabase, Hinweis ohne Gruppen, nach unten ziehen lädt neu,
- * „+ New group“ öffnet Figma 03. „Join with code“ kommt mit add-group-invites.
- * Spec: openspec/changes/add-groups/specs/groups/spec.md
+ * „+ New group“ öffnet Figma 03.
+ * add-group-invites: „Join with code“ öffnet Join group (Figma 05).
+ * Spec: openspec/specs/groups/spec.md
  */
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -41,10 +41,6 @@ function greeting(date = new Date()) {
   if (hour < 12) return 'Good morning';
   if (hour < 18) return 'Good afternoon';
   return 'Good evening';
-}
-
-function joinWithCode() {
-  Alert.alert('Join with code', 'Joining with an invite code comes with the next update.');
 }
 
 export default function GroupListScreen({ navigation }) {
@@ -98,7 +94,11 @@ export default function GroupListScreen({ navigation }) {
         <View style={styles.sectionRow}>
           <Text style={styles.sectionTitle}>Your groups</Text>
           <View style={styles.links}>
-            <Pressable onPress={joinWithCode} accessibilityRole="button" hitSlop={8}>
+            <Pressable
+              onPress={() => navigation.navigate('JoinGroup')}
+              accessibilityRole="button"
+              hitSlop={8}
+            >
               <Text style={styles.link}>Join with code</Text>
             </Pressable>
             <Pressable

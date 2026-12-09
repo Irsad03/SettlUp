@@ -2,8 +2,8 @@
 -- und 20261129130000_add_groups.sql.
 -- Einmal im Supabase Dashboard ausführen: SQL Editor → New query → einfügen → Run.
 -- Mehrfach ausführen schadet nicht. Bestehende Zeilen in `expenses` werden nicht verändert.
--- Spec: openspec/changes/add-expense-storage/specs/expenses/spec.md
--- Design: openspec/changes/add-expense-storage/design.md
+-- Spec: openspec/specs/expenses/spec.md
+-- Design: openspec/changes/archive/2026-12-09-add-expense-storage/design.md
 
 -- Tabelle wie im Team-Projekt angelegt: eine Zeile pro Ausgabe, Anteile als JSON
 -- (shares: { userId: Cent }, bei Pie zusätzlich percents, bei Items items).

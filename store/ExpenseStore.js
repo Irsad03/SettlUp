@@ -7,8 +7,8 @@
  * add-expense-storage: Auch die Ausgaben kommen aus Supabase (services/expenseService.js).
  * Anlegen, Ändern und Löschen warten auf den Server und ändern den Zustand erst danach, damit
  * bei einem Fehler nichts Falsches angezeigt wird. Ausgleichszahlungen bleiben vorerst im Speicher.
- * Specs: openspec/specs/expenses, openspec/changes/add-groups/specs/groups/spec.md,
- * openspec/changes/add-expense-storage/specs/expenses/spec.md
+ * Specs: openspec/specs/expenses, openspec/specs/groups/spec.md,
+ * openspec/specs/expenses/spec.md
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
 import * as groupService from '../services/groupService';

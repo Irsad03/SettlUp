@@ -2,7 +2,7 @@
  * ExpenseStorage.test.js
  * Szenarien des Changes add-expense-storage ohne Emulator: Der Mock von expenseService spielt
  * Supabase und merkt sich alles bis zum Testende. „Neustart“ heißt: App abbauen und neu rendern.
- * Spec: openspec/changes/add-expense-storage/specs/expenses/spec.md
+ * Spec: openspec/specs/expenses/spec.md
  */
 import { Alert } from 'react-native';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';

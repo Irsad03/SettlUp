@@ -15,6 +15,11 @@ export function __setGroups(list) {
   groups = list;
 }
 
+/** Aktuelle Gruppen des Mocks, ohne Aufruf zu zählen (für den inviteService-Mock). */
+export function __current() {
+  return clone(groups ?? figmaGroups);
+}
+
 export function __reset() {
   groups = null;
   nextId = 1;

@@ -10,7 +10,7 @@
  * („Saving…“); schlägt es fehl, bleibt der Screen mit allen Werten offen und zeigt die Meldung.
  * Specs: openspec/specs/expense-splitting/spec.md,
  * openspec/changes/add-unequal-splits/specs/expense-splitting/spec.md,
- * openspec/changes/add-expense-storage/specs/expenses/spec.md
+ * openspec/specs/expenses/spec.md
  */
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';

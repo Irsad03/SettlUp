@@ -10,6 +10,7 @@
  * add-auth: ohne Anmeldung Welcome → Sign up / Sign in (Figma 01), mit Anmeldung die Tabs.
  * Umschalten über den Zustand im AuthStore (Muster „Authentication flows“ von React Navigation).
  * add-groups: „New group“ als Modal (Figma 03).
+ * add-group-invites: „Invite people“ (Figma 04) und „Join group“ (Figma 05) als Modals.
  * Navigation mit React Navigation wie in Folie 05 (Hands On Pt. 2).
  */
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
@@ -32,6 +33,8 @@ import WelcomeScreen from './screens/WelcomeScreen';
 import SignUpScreen from './screens/SignUpScreen';
 import SignInScreen from './screens/SignInScreen';
 import NewGroupScreen from './screens/NewGroupScreen';
+import InvitePeopleScreen from './screens/InvitePeopleScreen';
+import JoinGroupScreen from './screens/JoinGroupScreen';
 import { colors } from './theme/colors';
 import { typography } from './theme/typography';
 import { tabBar } from './theme/layout';
@@ -112,6 +115,16 @@ function SignedInStack() {
       <RootStack.Screen
         name="NewGroup"
         component={NewGroupScreen}
+        options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+      />
+      <RootStack.Screen
+        name="InvitePeople"
+        component={InvitePeopleScreen}
+        options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+      />
+      <RootStack.Screen
+        name="JoinGroup"
+        component={JoinGroupScreen}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
       />
     </RootStack.Navigator>

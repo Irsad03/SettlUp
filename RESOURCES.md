@@ -14,6 +14,8 @@ Kursfolie 01 S. 8: Alle verwendeten Ressourcen mit Herkunft und Lizenz auflisten
 | @supabase/supabase-js 2 | Login und Datenbank (Supabase Auth, Postgres) | https://github.com/supabase/supabase-js | MIT |
 | @react-native-async-storage/async-storage 2 | Angemeldet bleiben (Session auf dem Gerät) | https://github.com/react-native-async-storage/async-storage | MIT |
 | react-native-url-polyfill 4 | URL-Unterstützung für supabase-js | https://github.com/charpeni/react-native-url-polyfill | MIT |
+| react-native-qrcode-svg 6 | QR-Code mit dem Join-Code auf Invite people (Figma 04) | https://github.com/Expensify/react-native-qrcode-svg | MIT |
+| expo-clipboard | „Copy code“ auf Invite people (Figma 04) | https://docs.expo.dev/versions/latest/sdk/clipboard/ | MIT |
 | Supabase | Backend (Auth, Postgres) | https://supabase.com | Dienst, Free Plan |
 | Farben und Layout | Design | Figma „SplitSmart – Prototype“, eigenes Team-Design | eigenes Werk |
 | Testing Library (React Native) | Navigationstests | https://callstack.github.io/react-native-testing-library | MIT |

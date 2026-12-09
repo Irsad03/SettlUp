@@ -3,7 +3,6 @@
  * Szenarien der Capability groups (Change add-groups) ohne Emulator.
  * Supabase ist durch services/__mocks__/groupService.js ersetzt (Gruppen aus Figma 02).
  */
-import { Alert } from 'react-native';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import App from '../App';
 import * as groupService from '../services/groupService';
@@ -93,15 +92,5 @@ describe('Requirement: Change currency and icon', () => {
       expect.anything(),
     );
     expect(screen.getAllByText('CHF 0.00').length).toBeGreaterThan(0);
-  });
-});
-
-describe('Requirement: Invites come later', () => {
-  test('Scenario: Tap Invite people', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    await openNewGroup();
-    await fireEvent.press(screen.getByLabelText('Invite people'));
-    expect(alert).toHaveBeenCalledWith('Invite people', expect.stringMatching(/next update/));
-    alert.mockRestore();
   });
 });

@@ -41,6 +41,7 @@ Neu bauen muss man nur, wenn eine Bibliothek mit nativem Code dazukommt.
    - `supabase/migrations/20261129120000_add_auth.sql`
    - `supabase/migrations/20261129130000_add_groups.sql`
    - `supabase/migrations/20261209120000_add_expenses.sql`
+   - `supabase/migrations/20261209130000_add_group_invites.sql`
 3. Zum Testen einfacher: **Authentication → Sign In / Providers → Email → „Confirm email“ aus**.
    Sonst muss jede neue Person erst den Link in der Bestätigungs-Mail öffnen.
 4. Nach einer Änderung an `.env` den Dev-Server neu starten (`npm start`).

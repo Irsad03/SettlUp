@@ -2,9 +2,10 @@
  * NewGroupScreen.js
  * Neue Gruppe anlegen (Figma 03 New group): Icon-Vorschau und Gruppenname, sechs Icons,
  * Standardwährung, Mitglieder („You · Admin“) und die Karte „Invite people“
- * (Einladen kommt mit add-group-invites, Figma 04). „Create group“ speichert in Supabase
- * und öffnet die neue Gruppe.
- * Spec: openspec/changes/add-groups/specs/groups/spec.md
+ * (Hinweis: erst anlegen, dann in der Gruppe über „⋯“ einladen – add-group-invites, Figma 04).
+ * „Create group“ speichert in Supabase und öffnet die neue Gruppe.
+ * Specs: openspec/specs/groups/spec.md,
+ * openspec/specs/group-invites/spec.md
  */
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -22,8 +23,8 @@ import useStatusBarStyle from '../components/useStatusBarStyle';
 
 const MAX_NAME = 40;
 
-function invitesLater() {
-  Alert.alert('Invite people', 'Invites by link or QR code come with the next update.');
+function inviteAfterCreating() {
+  Alert.alert('Invite people', 'Create the group first, then tap ⋯ in the group to invite people.');
 }
 
 export default function NewGroupScreen({ navigation }) {
@@ -167,7 +168,7 @@ export default function NewGroupScreen({ navigation }) {
 
         <Pressable
           style={styles.invite}
-          onPress={invitesLater}
+          onPress={inviteAfterCreating}
           accessibilityRole="button"
           accessibilityLabel="Invite people"
         >
@@ -176,7 +177,7 @@ export default function NewGroupScreen({ navigation }) {
           </View>
           <View style={styles.flex}>
             <Text style={styles.inviteTitle}>Invite people</Text>
-            <Text style={styles.inviteText}>Share a link or QR code – no email needed</Text>
+            <Text style={styles.inviteText}>Share a code or QR code – no email needed</Text>
           </View>
         </Pressable>
       </ScrollView>

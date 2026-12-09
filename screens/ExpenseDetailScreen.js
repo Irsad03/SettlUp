@@ -8,7 +8,7 @@
  * add-expense-storage: Löschen wartet auf Supabase („Deleting…“); schlägt es fehl, bleibt die
  * Ausgabe stehen und eine Meldung erscheint; die Ansicht scrollt dann ans Ende, damit Meldung
  * und Button zusammen sichtbar bleiben.
- * Specs: openspec/specs/expenses/spec.md, openspec/changes/add-expense-storage/specs/expenses/spec.md
+ * Specs: openspec/specs/expenses/spec.md
  */
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';

@@ -3,7 +3,7 @@
  * Wandelt die Zeilen aus Supabase (groups mit group_members und profiles) in das Format,
  * das die Screens seit add-app-shell nutzen: `members: [userId]` und eine Tabelle
  * `people[userId] = { name, color }` (Change add-groups).
- * Spec: openspec/changes/add-groups/specs/groups/spec.md
+ * Spec: openspec/specs/groups/spec.md
  */
 import { assignColors } from './memberColors';
 import { getGroupIcon } from '../theme/groupIcons';
