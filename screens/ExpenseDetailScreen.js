@@ -5,8 +5,12 @@
  * Bearbeiten (gleiche Screens wie Neuanlage), „Delete expense“ löscht nach einer Rückfrage.
  * Zeigt die Aufteilungsart, bei Pie die Prozente, bei Items die Posten (add-unequal-splits).
  * Der Beleg-Abschnitt aus Figma 07 kommt mit add-receipt-scan.
- * Spec: openspec/changes/add-expenses/specs/expenses/spec.md
+ * add-expense-storage: Löschen wartet auf Supabase („Deleting…“); schlägt es fehl, bleibt die
+ * Ausgabe stehen und eine Meldung erscheint; die Ansicht scrollt dann ans Ende, damit Meldung
+ * und Button zusammen sichtbar bleiben.
+ * Specs: openspec/specs/expenses/spec.md, openspec/changes/add-expense-storage/specs/expenses/spec.md
  */
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
@@ -37,8 +41,27 @@ export default function ExpenseDetailScreen({ navigation, route }) {
   const people = usePeople();
   const personName = (id) => (id === currentUser.id ? 'You' : people[id].name);
   const expense = group?.expenses.find((e) => e.id === expenseId);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState(null);
+  const scrollRef = useRef(null);
+
+  useEffect(() => {
+    if (deleteError) scrollRef.current?.scrollToEnd({ animated: true });
+  }, [deleteError]);
 
   if (!expense) return null;
+
+  const remove = async () => {
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteExpense(groupId, expenseId);
+      navigation.goBack();
+    } catch (error) {
+      setDeleteError(error.message);
+      setDeleting(false);
+    }
+  };
 
   const currency = group.currency;
   const payer = people[expense.paidBy];
@@ -55,10 +78,7 @@ export default function ExpenseDetailScreen({ navigation, route }) {
         {
           text: 'Delete',
           style: 'destructive',
-          onPress: () => {
-            navigation.goBack();
-            deleteExpense(groupId, expenseId);
-          },
+          onPress: remove,
         },
       ],
     );
@@ -66,6 +86,7 @@ export default function ExpenseDetailScreen({ navigation, route }) {
 
   return (
     <ScrollView
+      ref={scrollRef}
       style={styles.screen}
       contentContainerStyle={{ paddingBottom: aboveTabBar(insets.bottom) + spacing.l }}
     >
@@ -146,14 +167,21 @@ export default function ExpenseDetailScreen({ navigation, route }) {
         </>
       )}
 
+      {deleteError && (
+        <Text style={styles.deleteError} accessibilityRole="alert">
+          {deleteError}
+        </Text>
+      )}
       <Pressable
-        style={styles.delete}
+        style={[styles.delete, deleting && styles.deleteBusy]}
         onPress={confirmDelete}
+        disabled={deleting}
         accessibilityRole="button"
         accessibilityLabel="Delete expense"
+        accessibilityState={{ disabled: deleting }}
       >
         <Feather name="trash-2" size={18} color={colors.negative} />
-        <Text style={styles.deleteText}>Delete expense</Text>
+        <Text style={styles.deleteText}>{deleting ? 'Deleting…' : 'Delete expense'}</Text>
       </Pressable>
     </ScrollView>
   );
@@ -303,5 +331,15 @@ const styles = StyleSheet.create({
   deleteText: {
     ...typography.label,
     color: colors.negative,
+  },
+  deleteBusy: {
+    opacity: 0.6,
+  },
+  deleteError: {
+    ...typography.label,
+    color: colors.negative,
+    textAlign: 'center',
+    marginHorizontal: spacing.xl,
+    marginTop: spacing.l,
   },
 });

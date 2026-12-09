@@ -6,8 +6,11 @@
  * - Items (Figma 18): Posten den Personen zuordnen (components/ItemsSplit.js)
  * „Save expense“ speichert im ExpenseStore und zeigt „Split done!“ (Figma 19);
  * beim Bearbeiten geht es direkt zurück zum Detail.
+ * add-expense-storage: Speichern geht an Supabase. Währenddessen ist der Button gesperrt
+ * („Saving…“); schlägt es fehl, bleibt der Screen mit allen Werten offen und zeigt die Meldung.
  * Specs: openspec/specs/expense-splitting/spec.md,
- * openspec/changes/add-unequal-splits/specs/expense-splitting/spec.md
+ * openspec/changes/add-unequal-splits/specs/expense-splitting/spec.md,
+ * openspec/changes/add-expense-storage/specs/expenses/spec.md
  */
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -54,6 +57,8 @@ export default function SplitExpenseScreen({ navigation, route }) {
   );
   const [items, setItems] = useState(existing?.items ?? []);
   const [scrollEnabled, setScrollEnabled] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(null);
 
   if (!group) return null;
 
@@ -77,19 +82,31 @@ export default function SplitExpenseScreen({ navigation, route }) {
     setPercents(equalPercents(next));
   };
 
-  const save = () => {
+  const save = async () => {
+    if (saving) return;
     const expense = { ...draft, splitMode: mode, shares };
     if (mode === 'pie') expense.percents = percents;
     if (mode === 'items') expense.items = items;
-    if (existing) {
-      const { percents: _p, items: _i, ...rest } = existing;
-      updateExpense(groupId, { ...rest, ...expense });
-      navigation.pop(2);
-    } else {
-      const created = addExpense(groupId, { ...expense, spentAt: toDateKey() });
-      navigation.replace('SplitDone', { groupId, expenseId: created.id });
+    setSaving(true);
+    setSaveError(null);
+    try {
+      if (existing) {
+        const { percents: _p, items: _i, ...rest } = existing;
+        await updateExpense(groupId, { ...rest, ...expense });
+        navigation.pop(2);
+      } else {
+        const created = await addExpense(groupId, { ...expense, spentAt: toDateKey() });
+        navigation.replace('SplitDone', { groupId, expenseId: created.id });
+      }
+    } catch (error) {
+      setSaveError(error.message);
+      setSaving(false);
     }
   };
+
+  let saveLabel = 'Save expense';
+  if (saving) saveLabel = 'Saving…';
+  else if (mode === 'items' && !summary.complete) saveLabel = 'Assign all items to save';
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -187,10 +204,15 @@ export default function SplitExpenseScreen({ navigation, route }) {
         )}
       </ScrollView>
 
+      {saveError && (
+        <Text style={styles.error} accessibilityRole="alert">
+          {saveError}
+        </Text>
+      )}
       <PrimaryButton
-        label={mode === 'items' && !summary.complete ? 'Assign all items to save' : 'Save expense'}
+        label={saveLabel}
         onPress={save}
-        disabled={!canSave}
+        disabled={!canSave || saving}
         style={styles.saveButton}
       />
     </SafeAreaView>
@@ -303,5 +325,12 @@ const styles = StyleSheet.create({
   saveButton: {
     marginHorizontal: spacing.xl,
     marginBottom: spacing.l,
+  },
+  error: {
+    ...typography.label,
+    color: colors.negative,
+    textAlign: 'center',
+    marginHorizontal: spacing.xl,
+    marginBottom: spacing.s,
   },
 });
