@@ -37,8 +37,11 @@ Features aus der Feature-Liste (Konzept Abschnitt 3): 2 Add shared expenses (Mus
 ## Impact
 Braucht add-auth und add-groups. Im Team-Projekt gibt es die Tabelle `expenses` schon (mit 11
 Ausgaben, Anteile als JSON); dieser Change nutzt sie unverändert. Neue Migration
-`supabase/migrations/…_add_expenses.sql` (Tabelle nur falls sie fehlt, Prüf-Trigger, RLS),
-einmal im Supabase SQL Editor ausführen. Neu: `services/expenseService.js` mit Mock für Tests. Geändert: `store/ExpenseStore.js`
-(Aktionen werden asynchron), `screens/SplitExpenseScreen.js` und `screens/ExpenseDetailScreen.js`
-(Warten und Fehlermeldung), `screens/GroupListScreen.js` / `GroupDetailScreen.js` (Neuladen).
-Keine neuen nativen Bibliotheken, kein Neubau nötig.
+`supabase/migrations/…_add_expenses.sql` (Tabelle nur falls sie fehlt, Prüf-Trigger, RLS);
+im Team-Projekt am 09.12.2026 ausgeführt, in neuen Projekten einmal im SQL Editor ausführen.
+
+- Neu: `logic/expenseRows.js` (Umwandeln), `services/expenseService.js` mit Mock für Tests.
+- Geändert: `store/ExpenseStore.js` (Aktionen werden asynchron), `screens/SplitExpenseScreen.js`
+  und `screens/ExpenseDetailScreen.js` (Warten und Fehlermeldung), `screens/GroupDetailScreen.js`
+  (Neuladen durch Ziehen; die Gruppenliste konnte das schon).
+- Keine neuen nativen Bibliotheken, kein Neubau nötig.

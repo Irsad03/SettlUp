@@ -50,11 +50,16 @@ to the amount; otherwise the server SHALL reject the expense.
 ### Requirement: Saving can fail safely
 While an expense is being saved or deleted, the save or delete button SHALL be disabled and show
 that it is working. If saving fails, the screen SHALL stay open with all entered values and show
-a message, so the user can try again.
+a message, so the user can try again. If deleting fails, the expense SHALL stay and the detail
+SHALL show a message together with the delete button.
 
 #### Scenario: No connection while saving
 - **WHEN** the phone has no internet and the user taps "Save expense" for "Dinner at Can Paco" over €96.00
 - **THEN** the split screen stays open with €96.00 and the chosen split, and shows "No connection to the server. Check your internet."
+
+#### Scenario: No connection while deleting
+- **WHEN** the phone has no internet and the user deletes "Dinner at Can Paco" and confirms
+- **THEN** the detail of "Dinner at Can Paco" stays open with "€96.00" and shows "No connection to the server. Check your internet." above "Delete expense"
 
 #### Scenario: Button disabled while saving
 - **WHEN** the user taps "Save expense" and the server has not answered yet

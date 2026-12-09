@@ -64,12 +64,15 @@ percents?, items? }`. Alle Screens und `logic/` arbeiten mit diesem Format.
 - `addExpense`, `updateExpense`, `deleteExpense` werden `async`: sie warten auf den Server und
   ändern den Zustand erst danach mit der zurückgegebenen Zeile. Kein optimistisches Update, damit
   bei einem Fehler nichts Falsches angezeigt wird (Spec „Saving can fail safely“).
-- `SplitExpenseScreen` und `ExpenseDetailScreen` halten einen `saving`-State: Button gesperrt mit
-  Ladeanzeige; bei Fehler bleibt der Screen offen und zeigt die Meldung.
+- `SplitExpenseScreen` und `ExpenseDetailScreen` halten einen `saving`- bzw. `deleting`-State:
+  Button gesperrt mit Ladeanzeige („Saving…“, „Deleting…“); bei Fehler bleibt der Screen offen
+  und zeigt die Meldung. Im Detail scrollt die Ansicht dann ans Ende, damit Meldung und Button
+  zusammen sichtbar sind.
 
 ## Risks / Trade-offs
-- [RLS-Fehler lässt Fremde Ausgaben sehen] → SQL lokal mit zwei Testkonten prüfen (wie bei
-  add-groups) und im Emulator mit zwei Konten testen.
+- [RLS-Fehler lässt Fremde Ausgaben sehen] → Im Supabase-Projekt mit den Rollen eines Mitglieds
+  und eines Nichtmitglieds geprüft (Transaktion mit Rollback); Test im Emulator mit zwei Konten
+  folgt, sobald Beitreten möglich ist.
 - [Zwei Personen ändern dieselbe Ausgabe gleichzeitig] → Wer zuletzt speichert, gewinnt. Für eine
   Freundesgruppe vertretbar.
 - [Andere sehen Änderungen erst nach dem Neuladen] → Nach unten ziehen lädt neu; Realtime kann ein
@@ -84,5 +87,7 @@ percents?, items? }`. Alle Screens und `logic/` arbeiten mit diesem Format.
 ## Migration Plan
 1. `supabase/migrations/…_add_expenses.sql` einmal im Supabase SQL Editor ausführen (braucht die
    beiden bisherigen Migrationen). Das Skript ist wiederholbar (`if not exists`, `drop policy if exists`).
+   Im Team-Projekt am 09.12.2026 ausgeführt: Die vier Policies gab es dort schon, neu kam nur der
+   Trigger `check_expense` dazu; alle 11 vorhandenen Ausgaben erfüllen seine Prüfungen.
 2. Die 11 vorhandenen Ausgaben bleiben, wie sie sind; die App zeigt sie, sobald man Mitglied der Gruppe ist.
 3. Rückweg: `drop trigger check_expense on public.expenses;` und die vier Policies „Members … expenses“ löschen; die Tabelle bleibt.
