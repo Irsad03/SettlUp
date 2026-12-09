@@ -3,11 +3,16 @@
  * Gemeinsamer Zustand aller Gruppen, Personen und Ausgaben.
  * add-expenses: React Context + useReducer für Ausgaben (noch im Speicher).
  * add-groups: Gruppen und Personen kommen aus Supabase (services/groupService.js) für die
- * angemeldete Person; Neuladen behält die Ausgaben, die schon im Speicher sind.
- * Specs: openspec/specs/expenses, openspec/changes/add-groups/specs/groups/spec.md
+ * angemeldete Person.
+ * add-expense-storage: Auch die Ausgaben kommen aus Supabase (services/expenseService.js).
+ * Anlegen, Ändern und Löschen warten auf den Server und ändern den Zustand erst danach, damit
+ * bei einem Fehler nichts Falsches angezeigt wird. Ausgleichszahlungen bleiben vorerst im Speicher.
+ * Specs: openspec/specs/expenses, openspec/changes/add-groups/specs/groups/spec.md,
+ * openspec/changes/add-expense-storage/specs/expenses/spec.md
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
 import * as groupService from '../services/groupService';
+import * as expenseService from '../services/expenseService';
 import { computeBalances } from '../logic/computeBalances';
 
 const StoreContext = createContext(null);
@@ -30,7 +35,7 @@ export function expenseReducer(state, action) {
       const known = Object.fromEntries(state.groups.map((g) => [g.id, g]));
       const groups = action.groups.map((group) => ({
         ...group,
-        expenses: known[group.id]?.expenses ?? group.expenses ?? [],
+        expenses: action.expenses?.[group.id] ?? [],
         settlements: known[group.id]?.settlements ?? group.settlements ?? [],
       }));
       return { groups, people: action.people, loading: false, error: null };
@@ -66,12 +71,6 @@ export function expenseReducer(state, action) {
   }
 }
 
-let nextId = 1;
-function newId() {
-  nextId += 1;
-  return `exp-${Date.now().toString(36)}-${nextId}`;
-}
-
 /** Saldo einer Person in einer Gruppe, in Cent. */
 export function myBalance(group, userId) {
   return computeBalances(group.expenses, group.settlements, group.members)[userId] ?? 0;
@@ -87,7 +86,8 @@ export function ExpenseStoreProvider({ children, currentUser }) {
     dispatch({ type: 'loading' });
     try {
       const { groups, people } = await groupService.fetchGroups(currentUser);
-      dispatch({ type: 'loaded', groups, people });
+      const expenses = await expenseService.fetchExpenses(groups.map((group) => group.id));
+      dispatch({ type: 'loaded', groups, people, expenses });
     } catch (error) {
       dispatch({ type: 'failed', error: error.message });
     }
@@ -109,15 +109,18 @@ export function ExpenseStoreProvider({ children, currentUser }) {
         });
         return group;
       },
-      addExpense(groupId, expense) {
-        const created = { ...expense, id: newId(), createdAt: Date.now() };
+      async addExpense(groupId, expense) {
+        const created = await expenseService.saveExpense(groupId, expense);
         dispatch({ type: 'add', groupId, expense: created });
         return created;
       },
-      updateExpense(groupId, expense) {
-        dispatch({ type: 'update', groupId, expense });
+      async updateExpense(groupId, expense) {
+        const saved = await expenseService.saveExpense(groupId, expense, expense.id);
+        dispatch({ type: 'update', groupId, expense: saved });
+        return saved;
       },
-      deleteExpense(groupId, expenseId) {
+      async deleteExpense(groupId, expenseId) {
+        await expenseService.deleteExpense(expenseId);
         dispatch({ type: 'delete', groupId, expenseId });
       },
     }),

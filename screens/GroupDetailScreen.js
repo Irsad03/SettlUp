@@ -4,17 +4,26 @@
  * Reiter Expenses / Balances / Stats und die Ausgabenliste nach Tagen. Der Button
  * „Add expense“ öffnet Schritt 1 der neuen Ausgabe. Balances und Stats folgen mit
  * add-balances-screen und add-statistics. Bekommt nur die groupId über Route-Params (Folie 05).
- * Spec: openspec/changes/add-expenses/specs/expenses/spec.md
+ * add-expense-storage: Nach unten ziehen lädt Gruppen und Ausgaben aus Supabase neu, damit man
+ * sieht, was die anderen Mitglieder eingetragen haben.
+ * Specs: openspec/specs/expenses/spec.md, openspec/changes/add-expense-storage/specs/expenses/spec.md
  */
 import { useState } from 'react';
-import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import ExpenseRow from '../components/ExpenseRow';
 import FloatingActionButton from '../components/FloatingActionButton';
 import MemberAvatar from '../components/MemberAvatar';
 import SegmentedControl from '../components/SegmentedControl';
-import { myBalance, useCurrentUser, useGroup, usePeople } from '../store/ExpenseStore';
+import {
+  myBalance,
+  useCurrentUser,
+  useExpenseActions,
+  useGroup,
+  useGroupsStatus,
+  usePeople,
+} from '../store/ExpenseStore';
 import { formatMoney } from '../logic/formatMoney';
 import { groupExpensesByDay } from '../logic/expenseList';
 import { colors } from '../theme/colors';
@@ -40,6 +49,8 @@ export default function GroupDetailScreen({ navigation, route }) {
   const currentUser = useCurrentUser();
   const people = usePeople();
   const [tab, setTab] = useState('expenses');
+  const { loading } = useGroupsStatus();
+  const { reloadGroups } = useExpenseActions();
 
   if (!group) return null;
 
@@ -105,11 +116,19 @@ export default function GroupDetailScreen({ navigation, route }) {
     <View style={styles.screen}>
       {tab === 'expenses' ? (
         <SectionList
+          testID="groupExpenseList"
           sections={sections}
           keyExtractor={(item) => item.id}
           ListHeaderComponent={header}
           stickySectionHeadersEnabled={false}
           contentContainerStyle={{ paddingBottom: bottomSpace }}
+          refreshControl={
+            <RefreshControl
+              refreshing={loading}
+              onRefresh={reloadGroups}
+              tintColor={colors.onDark}
+            />
+          }
           renderSectionHeader={({ section }) => (
             <Text style={styles.sectionTitle}>{section.title.toUpperCase()}</Text>
           )}
