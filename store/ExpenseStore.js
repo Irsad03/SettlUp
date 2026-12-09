@@ -6,13 +6,16 @@
  * angemeldete Person.
  * add-expense-storage: Auch die Ausgaben kommen aus Supabase (services/expenseService.js).
  * Anlegen, Ändern und Löschen warten auf den Server und ändern den Zustand erst danach, damit
- * bei einem Fehler nichts Falsches angezeigt wird. Ausgleichszahlungen bleiben vorerst im Speicher.
- * Specs: openspec/specs/expenses, openspec/specs/groups/spec.md,
- * openspec/specs/expenses/spec.md
+ * bei einem Fehler nichts Falsches angezeigt wird.
+ * add-balances-screen: Ausgleichszahlungen kommen aus Supabase (services/settlementService.js);
+ * „Mark as paid“ und „Undo“ warten ebenfalls auf den Server.
+ * Specs: openspec/specs/expenses/spec.md, openspec/specs/groups/spec.md,
+ * openspec/changes/add-balances-screen/specs/group-balances/spec.md
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
 import * as groupService from '../services/groupService';
 import * as expenseService from '../services/expenseService';
+import * as settlementService from '../services/settlementService';
 import { computeBalances } from '../logic/computeBalances';
 
 const StoreContext = createContext(null);
@@ -36,7 +39,8 @@ export function expenseReducer(state, action) {
       const groups = action.groups.map((group) => ({
         ...group,
         expenses: action.expenses?.[group.id] ?? [],
-        settlements: known[group.id]?.settlements ?? group.settlements ?? [],
+        settlements:
+          action.settlements?.[group.id] ?? known[group.id]?.settlements ?? group.settlements ?? [],
       }));
       return { groups, people: action.people, loading: false, error: null };
     }
@@ -66,6 +70,18 @@ export function expenseReducer(state, action) {
           expenses: group.expenses.filter((e) => e.id !== action.expenseId),
         })),
       );
+    case 'addSettlement':
+      return withGroups(state, (groups) =>
+        updateGroup(groups, action.groupId, (group) => ({
+          settlements: [...group.settlements, action.settlement],
+        })),
+      );
+    case 'removeSettlement':
+      return withGroups(state, (groups) =>
+        updateGroup(groups, action.groupId, (group) => ({
+          settlements: group.settlements.filter((s) => s.id !== action.settlementId),
+        })),
+      );
     default:
       return state;
   }
@@ -86,8 +102,12 @@ export function ExpenseStoreProvider({ children, currentUser }) {
     dispatch({ type: 'loading' });
     try {
       const { groups, people } = await groupService.fetchGroups(currentUser);
-      const expenses = await expenseService.fetchExpenses(groups.map((group) => group.id));
-      dispatch({ type: 'loaded', groups, people, expenses });
+      const ids = groups.map((group) => group.id);
+      const [expenses, settlements] = await Promise.all([
+        expenseService.fetchExpenses(ids),
+        settlementService.fetchSettlements(ids),
+      ]);
+      dispatch({ type: 'loaded', groups, people, expenses, settlements });
     } catch (error) {
       dispatch({ type: 'failed', error: error.message });
     }
@@ -122,6 +142,16 @@ export function ExpenseStoreProvider({ children, currentUser }) {
       async deleteExpense(groupId, expenseId) {
         await expenseService.deleteExpense(expenseId);
         dispatch({ type: 'delete', groupId, expenseId });
+      },
+      /** Vorschlag `{ from, to, amountCents }` als bezahlt eintragen; gibt die gespeicherte Zahlung zurück. */
+      async markAsPaid(groupId, payment) {
+        const settlement = await settlementService.markAsPaid(groupId, payment);
+        dispatch({ type: 'addSettlement', groupId, settlement });
+        return settlement;
+      },
+      async undoSettlement(groupId, settlementId) {
+        await settlementService.undoSettlement(settlementId);
+        dispatch({ type: 'removeSettlement', groupId, settlementId });
       },
     }),
     [reloadGroups, currentUser],

@@ -11,6 +11,7 @@
  * Umschalten über den Zustand im AuthStore (Muster „Authentication flows“ von React Navigation).
  * add-groups: „New group“ als Modal (Figma 03).
  * add-group-invites: „Invite people“ (Figma 04) und „Join group“ (Figma 05) als Modals.
+ * add-balances-screen: „All square!“ (Figma 09) als Modal nach der letzten Zahlung.
  * Navigation mit React Navigation wie in Folie 05 (Hands On Pt. 2).
  */
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
@@ -35,6 +36,7 @@ import SignInScreen from './screens/SignInScreen';
 import NewGroupScreen from './screens/NewGroupScreen';
 import InvitePeopleScreen from './screens/InvitePeopleScreen';
 import JoinGroupScreen from './screens/JoinGroupScreen';
+import AllSquareScreen from './screens/AllSquareScreen';
 import { colors } from './theme/colors';
 import { typography } from './theme/typography';
 import { tabBar } from './theme/layout';
@@ -126,6 +128,11 @@ function SignedInStack() {
         name="JoinGroup"
         component={JoinGroupScreen}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+      />
+      <RootStack.Screen
+        name="AllSquare"
+        component={AllSquareScreen}
+        options={{ presentation: 'fullScreenModal', animation: 'fade' }}
       />
     </RootStack.Navigator>
   );
