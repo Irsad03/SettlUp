@@ -1,4 +1,4 @@
-import { splitEqual, splitByPercent, splitByItems } from '../splitAmount';
+import { shareRange, splitEqual, splitByPercent, splitByItems } from '../splitAmount';
 
 const sum = (shares) => Object.values(shares).reduce((a, b) => a + b, 0);
 
@@ -50,5 +50,22 @@ describe('Items split', () => {
 
   test('rejects an unassigned item', () => {
     expect(() => splitByItems([{ name: 'Water', amountCents: 200, assignedTo: [] }])).toThrow();
+  });
+});
+
+describe('Requirement: Equal split (amount per person matches the shares)', () => {
+  test('Scenario: Uneven cents', () => {
+    expect(shareRange(splitEqual(10000, ['you', 'anna', 'lisa']))).toEqual({ min: 3333, max: 3334 });
+  });
+
+  test('Scenario: Four people (Figma 16)', () => {
+    expect(shareRange(splitEqual(9600, ['you', 'anna', 'lisa', 'max']))).toEqual({
+      min: 2400,
+      max: 2400,
+    });
+  });
+
+  test('no shares', () => {
+    expect(shareRange({})).toEqual({ min: 0, max: 0 });
   });
 });

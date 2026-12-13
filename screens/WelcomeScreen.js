@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   cardAmount: {
     ...typography.body,
     fontSize: 17,
-    color: colors.positive,
+    color: colors.positiveText,
   },
   sheet: {
     backgroundColor: colors.card,
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   terms: {
     ...typography.caption,
     fontSize: 11,
-    color: colors.textMuted,
+    color: colors.textSubtle,
     textAlign: 'center',
     marginTop: spacing.l,
   },

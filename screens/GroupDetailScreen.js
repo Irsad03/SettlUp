@@ -2,20 +2,26 @@
  * GroupDetailScreen.js
  * Detailseite einer Gruppe (Figma 06): Kopf mit „Total spent“, Mitgliedern und eigenem Saldo,
  * Reiter Expenses / Balances / Stats und die Ausgabenliste nach Tagen. Der Button
- * „Add expense“ öffnet Schritt 1 der neuen Ausgabe. Balances und Stats folgen mit
- * add-balances-screen und add-statistics. Bekommt nur die groupId über Route-Params (Folie 05).
+ * „Add expense“ öffnet Schritt 1 der neuen Ausgabe. Stats folgt mit add-statistics.
+ * Bekommt nur die groupId über Route-Params (Folie 05).
  * add-expense-storage: Nach unten ziehen lädt Gruppen und Ausgaben aus Supabase neu, damit man
  * sieht, was die anderen Mitglieder eingetragen haben.
- * add-group-invites: „⋯“ oben rechts öffnet Invite people (Figma 04).
- * Specs: openspec/specs/expenses/spec.md
+ * add-group-invites: der Button oben rechts öffnet Invite people (Figma 04); seit
+ * fix-review-findings mit Icon „user-plus“ statt „⋯“, damit klar ist, was er tut.
+ * add-balances-screen: Reiter „Balances“ mit Salden und Settle up (Figma 08, components/BalancesTab.js);
+ * nach der letzten Zahlung öffnet All square (Figma 09). Dort gibt es keinen „Add expense“-Button.
+ * Specs: openspec/specs/expenses/spec.md,
+ * openspec/changes/add-balances-screen/specs/group-balances/spec.md
  */
 import { useState } from 'react';
 import { Pressable, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
+import BalancesTab from '../components/BalancesTab';
 import ExpenseRow from '../components/ExpenseRow';
 import FloatingActionButton from '../components/FloatingActionButton';
 import MemberAvatar from '../components/MemberAvatar';
+import NotFoundState from '../components/NotFoundState';
 import SegmentedControl from '../components/SegmentedControl';
 import {
   myBalance,
@@ -39,7 +45,6 @@ const TABS = [
 ];
 
 const COMING = {
-  balances: { icon: 'bar-chart-2', text: 'Balances come with add-balances-screen' },
   stats: { icon: 'pie-chart', text: 'Stats come with add-statistics' },
 };
 
@@ -53,7 +58,9 @@ export default function GroupDetailScreen({ navigation, route }) {
   const { loading } = useGroupsStatus();
   const { reloadGroups } = useExpenseActions();
 
-  if (!group) return null;
+  if (!group) {
+    return <NotFoundState message="Group not found" onBack={() => navigation.goBack()} />;
+  }
 
   const totalSpent = group.expenses.reduce((sum, e) => sum + e.amountCents, 0);
   const balance = myBalance(group, currentUser.id);
@@ -67,6 +74,7 @@ export default function GroupDetailScreen({ navigation, route }) {
           <Pressable
             style={styles.iconButton}
             onPress={() => navigation.goBack()}
+            hitSlop={4}
             accessibilityRole="button"
             accessibilityLabel="Back"
           >
@@ -81,10 +89,11 @@ export default function GroupDetailScreen({ navigation, route }) {
           <Pressable
             style={styles.iconButton}
             onPress={() => navigation.navigate('InvitePeople', { groupId: group.id })}
+            hitSlop={4}
             accessibilityRole="button"
             accessibilityLabel="Invite people"
           >
-            <Feather name="more-horizontal" size={20} color={colors.onDark} />
+            <Feather name="user-plus" size={20} color={colors.onDark} />
           </Pressable>
         </View>
 
@@ -158,6 +167,19 @@ export default function GroupDetailScreen({ navigation, route }) {
             </View>
           }
         />
+      ) : tab === 'balances' ? (
+        <BalancesTab
+          group={group}
+          people={people}
+          currentUserId={currentUser.id}
+          header={header}
+          bottomSpace={bottomSpace}
+          refreshing={loading}
+          onRefresh={reloadGroups}
+          onAllSquare={(settlement) =>
+            navigation.navigate('AllSquare', { groupId: group.id, settlementId: settlement.id })
+          }
+        />
       ) : (
         <View style={styles.screen}>
           {header}
@@ -168,11 +190,13 @@ export default function GroupDetailScreen({ navigation, route }) {
         </View>
       )}
 
-      <FloatingActionButton
-        label="Add expense"
-        bottom={aboveTabBar(insets.bottom) + spacing.m}
-        onPress={() => navigation.navigate('AddExpense', { groupId: group.id })}
-      />
+      {tab !== 'balances' && (
+        <FloatingActionButton
+          label="Add expense"
+          bottom={aboveTabBar(insets.bottom) + spacing.m}
+          onPress={() => navigation.navigate('AddExpense', { groupId: group.id })}
+        />
+      )}
     </View>
   );
 }
@@ -260,7 +284,7 @@ const styles = StyleSheet.create({
     ...typography.caption,
     fontWeight: '700',
     letterSpacing: 0.6,
-    color: colors.textMuted,
+    color: colors.textSubtle,
     paddingHorizontal: spacing.xl,
     marginTop: spacing.l,
     marginBottom: spacing.s,

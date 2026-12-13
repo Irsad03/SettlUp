@@ -3,12 +3,15 @@
  * „Split done!“ nach dem Speichern einer neuen Ausgabe (Figma 19): Beleg-Karte, Anteile pro
  * Person und wer dem Zahler wie viel schuldet. „Done“ schließt das Modal,
  * „Add another expense“ startet eine neue, leere Ausgabe in derselben Gruppe.
- * Spec: openspec/changes/add-unequal-splits/specs/expense-splitting/spec.md
+ * fix-review-findings: fehlt die Ausgabe, „Expense not found“ mit „Go back“.
+ * Specs: openspec/changes/add-unequal-splits/specs/expense-splitting/spec.md,
+ * openspec/changes/fix-review-findings/specs/app-shell/spec.md
  */
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import MemberAvatar from '../components/MemberAvatar';
+import NotFoundState from '../components/NotFoundState';
 import PrimaryButton from '../components/PrimaryButton';
 import { useCurrentUser, useGroup, usePeople } from '../store/ExpenseStore';
 import { formatMoney } from '../logic/formatMoney';
@@ -33,7 +36,9 @@ export default function SplitDoneScreen({ navigation, route }) {
   const name = (id) => (id === currentUser.id ? 'You' : people[id].name);
   const expense = group?.expenses.find((e) => e.id === expenseId);
 
-  if (!expense) return null;
+  if (!expense) {
+    return <NotFoundState message="Expense not found" onBack={() => navigation.goBack()} />;
+  }
 
   const currency = group.currency;
   const money = (cents, signed = false) => formatMoney(cents, { currency, signed });
@@ -101,7 +106,7 @@ export default function SplitDoneScreen({ navigation, route }) {
             {debts.map((debt) => {
               const forMe = debt.creditor === currentUser.id;
               const byMe = debt.debtor === currentUser.id;
-              const color = forMe ? colors.positive : byMe ? colors.negative : colors.textSecondary;
+              const color = forMe ? colors.positiveText : byMe ? colors.negativeText : colors.textSecondary;
               const cents = byMe ? -debt.cents : debt.cents;
               return (
                 <View key={debt.debtor} style={styles.debtRow}>

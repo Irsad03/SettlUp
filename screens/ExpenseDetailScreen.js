@@ -4,11 +4,13 @@
  * Karte „Paid by“ mit „Split equally“, darunter die Anteile pro Person. Der Stift öffnet das
  * Bearbeiten (gleiche Screens wie Neuanlage), „Delete expense“ löscht nach einer Rückfrage.
  * Zeigt die Aufteilungsart, bei Pie die Prozente, bei Items die Posten (add-unequal-splits).
- * Der Beleg-Abschnitt aus Figma 07 kommt mit add-receipt-scan.
  * add-expense-storage: Löschen wartet auf Supabase („Deleting…“); schlägt es fehl, bleibt die
  * Ausgabe stehen und eine Meldung erscheint; die Ansicht scrollt dann ans Ende, damit Meldung
  * und Button zusammen sichtbar bleiben.
- * Specs: openspec/specs/expenses/spec.md
+ * fix-review-findings: Gibt es die Ausgabe nicht mehr (anderswo gelöscht), zeigt der Screen
+ * „Expense not found“ mit „Go back“ statt einer leeren Seite.
+ * Specs: openspec/specs/expenses/spec.md,
+ * openspec/changes/fix-review-findings/specs/app-shell/spec.md
  */
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -16,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import CategoryIcon from '../components/CategoryIcon';
 import MemberAvatar from '../components/MemberAvatar';
+import NotFoundState from '../components/NotFoundState';
 import { useCurrentUser, useExpenseActions, useGroup, usePeople } from '../store/ExpenseStore';
 import { formatMoney } from '../logic/formatMoney';
 import { formatDay } from '../logic/expenseList';
@@ -49,7 +52,11 @@ export default function ExpenseDetailScreen({ navigation, route }) {
     if (deleteError) scrollRef.current?.scrollToEnd({ animated: true });
   }, [deleteError]);
 
-  if (!expense) return null;
+  if (!expense) {
+    // Nach dem eigenen Löschen geht es ohnehin zurück; nur fremdes Löschen zeigt „not found“.
+    if (deleting) return null;
+    return <NotFoundState message="Expense not found" onBack={() => navigation.goBack()} />;
+  }
 
   const remove = async () => {
     setDeleting(true);
@@ -277,7 +284,7 @@ const styles = StyleSheet.create({
     ...typography.caption,
     fontWeight: '700',
     letterSpacing: 0.6,
-    color: colors.textMuted,
+    color: colors.textSubtle,
     marginHorizontal: spacing.xl,
     marginTop: spacing.xxl,
     marginBottom: spacing.s,
@@ -330,14 +337,14 @@ const styles = StyleSheet.create({
   },
   deleteText: {
     ...typography.label,
-    color: colors.negative,
+    color: colors.negativeText,
   },
   deleteBusy: {
     opacity: 0.6,
   },
   deleteError: {
     ...typography.label,
-    color: colors.negative,
+    color: colors.negativeText,
     textAlign: 'center',
     marginHorizontal: spacing.xl,
     marginTop: spacing.l,

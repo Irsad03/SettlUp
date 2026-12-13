@@ -95,3 +95,15 @@ export function splitByItems(items) {
   }
   return shares;
 }
+
+/**
+ * Kleinster und größter Anteil (Figma 16 Kopfzeile „per person“). Bei €100.00 auf 3 Personen
+ * sind das 3333 und 3334 Cent, damit die Kopfzeile zu den Anteilen in der Liste passt.
+ * @param {Record<string, number>} shares memberId -> Cent
+ * @returns {{ min: number, max: number }} beide 0, wenn es keine Anteile gibt
+ */
+export function shareRange(shares) {
+  const values = Object.values(shares);
+  if (values.length === 0) return { min: 0, max: 0 };
+  return { min: Math.min(...values), max: Math.max(...values) };
+}

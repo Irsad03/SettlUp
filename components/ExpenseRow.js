@@ -18,10 +18,10 @@ export default function ExpenseRow({ expense, currency, userId, people, onPress 
       : `you ${part.kind} ${formatMoney(part.cents, { currency })}`;
   const partColor =
     part.kind === 'owe'
-      ? colors.negative
+      ? colors.negativeText
       : part.kind === 'lent'
-        ? colors.positive
-        : colors.textMuted;
+        ? colors.positiveText
+        : colors.textSubtle;
 
   return (
     <Pressable

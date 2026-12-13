@@ -2,6 +2,7 @@
  * UnequalSplits.test.js
  * Prüft die Szenarien von add-unequal-splits (Pie, Items, Split done, Detail) ohne Emulator.
  * Die Griffe des Tortendiagramms werden über ihre Screenreader-Aktion bewegt (je 5 %).
+ * Dazu die Items-Szenarien aus fix-review-findings (Posten anlegen, löschen, Hinweistext).
  */
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import App from '../App';
@@ -22,6 +23,13 @@ async function nudge(label, times) {
       nativeEvent: { actionName: 'increment' },
     });
   }
+}
+
+async function addItem(name, amount) {
+  await fireEvent.press(screen.getByLabelText('Add item'));
+  await fireEvent.changeText(screen.getByLabelText('Item name'), name);
+  await fireEvent.changeText(screen.getByLabelText('Item amount'), amount);
+  await fireEvent.press(screen.getByLabelText('Save item'));
 }
 
 async function figma17Pie() {
@@ -57,13 +65,6 @@ describe('Requirement: Percentage split (Pie)', () => {
 });
 
 describe('Requirement: Item split', () => {
-  async function addItem(name, amount) {
-    await fireEvent.press(screen.getByLabelText('Add item'));
-    await fireEvent.changeText(screen.getByLabelText('Item name'), name);
-    await fireEvent.changeText(screen.getByLabelText('Item amount'), amount);
-    await fireEvent.press(screen.getByLabelText('Save item'));
-  }
-
   async function figma18Items() {
     await fireEvent.press(screen.getByLabelText('Items'));
     await addItem('2x Paella', '38');
@@ -108,6 +109,76 @@ describe('Requirement: Item split', () => {
     expect(screen.getByText('You, Anna')).toBeTruthy();
     expect(screen.getByText('All')).toBeTruthy();
     expect(screen.getByText('€47.00')).toBeTruthy();
+  });
+});
+
+describe('Requirement: Add an item', () => {
+  test('Scenario: Name without amount', async () => {
+    await openSplit('96', 'Dinner at Can Paco');
+    await fireEvent.press(screen.getByLabelText('Items'));
+    await fireEvent.changeText(screen.getByLabelText('Item name'), 'Tapas mix');
+    const save = screen.getByLabelText('Save item');
+    expect(save.props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(save);
+    expect(screen.queryByLabelText('Item Tapas mix')).toBeNull();
+  });
+
+  test('Scenario: Complete item', async () => {
+    await openSplit('96', 'Dinner at Can Paco');
+    await fireEvent.press(screen.getByLabelText('Items'));
+    await fireEvent.changeText(screen.getByLabelText('Item name'), 'Tapas mix');
+    await fireEvent.changeText(screen.getByLabelText('Item amount'), '22.00');
+    const save = screen.getByLabelText('Save item');
+    expect(save.props.accessibilityState.disabled).toBe(false);
+    await fireEvent.press(save);
+    const row = screen.getByLabelText('Item Tapas mix');
+    expect(within(row).getByText('not assigned')).toBeTruthy();
+    expect(within(row).getByText('€22.00')).toBeTruthy();
+  });
+});
+
+describe('Requirement: Delete an item', () => {
+  test('Scenario: Delete the selected item', async () => {
+    await openSplit('96', 'Dinner at Can Paco');
+    await fireEvent.press(screen.getByLabelText('Items'));
+    await addItem('2x Paella', '38');
+    await addItem('Dessert', '12');
+    await fireEvent.press(screen.getByLabelText('Item Dessert'));
+
+    expect(screen.getByLabelText('Delete Dessert')).toBeTruthy();
+    expect(screen.queryByLabelText('Delete 2x Paella')).toBeNull();
+
+    await fireEvent.press(screen.getByLabelText('Delete Dessert'));
+    expect(screen.queryByLabelText('Item Dessert')).toBeNull();
+    expect(screen.getByText('TAP AN ITEM ABOVE')).toBeTruthy();
+  });
+});
+
+describe('Requirement: Item selection hint', () => {
+  test('Scenario: No items yet', async () => {
+    await openSplit('96', 'Dinner at Can Paco');
+    await fireEvent.press(screen.getByLabelText('Items'));
+    expect(screen.getByText('ADD AN ITEM FIRST')).toBeTruthy();
+    expect(screen.getByLabelText('Assign to Anna').props.accessibilityState.disabled).toBe(true);
+    expect(screen.queryByText(/receipt scan/)).toBeNull();
+  });
+
+  test('Scenario: Items but none selected', async () => {
+    await openSplit('96', 'Dinner at Can Paco');
+    await fireEvent.press(screen.getByLabelText('Items'));
+    await addItem('2x Paella', '38');
+    await addItem('Tapas mix', '22');
+    await fireEvent.press(screen.getByLabelText('Delete Tapas mix'));
+    expect(screen.getByText('TAP AN ITEM ABOVE')).toBeTruthy();
+  });
+
+  test('Scenario: Item selected', async () => {
+    await openSplit('96', 'Dinner at Can Paco');
+    await fireEvent.press(screen.getByLabelText('Items'));
+    await addItem('2x Paella', '38');
+    await fireEvent.press(screen.getByLabelText('Item 2x Paella'));
+    expect(screen.getByText('ASSIGN "2X PAELLA"')).toBeTruthy();
+    expect(screen.getByLabelText('Assign to Anna').props.accessibilityState.disabled).toBe(false);
   });
 });
 

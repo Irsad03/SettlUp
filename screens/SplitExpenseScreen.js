@@ -8,6 +8,8 @@
  * beim Bearbeiten geht es direkt zurück zum Detail.
  * add-expense-storage: Speichern geht an Supabase. Währenddessen ist der Button gesperrt
  * („Saving…“); schlägt es fehl, bleibt der Screen mit allen Werten offen und zeigt die Meldung.
+ * fix-review-findings: Kopfzeile bei Equal aus den echten Anteilen („€33.33–€33.34“);
+ * fehlt die Gruppe, „Group not found“ statt Absturz.
  * Specs: openspec/specs/expense-splitting/spec.md,
  * openspec/changes/add-unequal-splits/specs/expense-splitting/spec.md,
  * openspec/specs/expenses/spec.md
@@ -18,11 +20,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import ItemsSplit from '../components/ItemsSplit';
 import MemberAvatar from '../components/MemberAvatar';
+import NotFoundState from '../components/NotFoundState';
 import PieSplit from '../components/PieSplit';
 import PrimaryButton from '../components/PrimaryButton';
 import SegmentedControl from '../components/SegmentedControl';
 import { useCurrentUser, useExpenseActions, useGroup, usePeople } from '../store/ExpenseStore';
-import { splitByPercent, splitEqual } from '../logic/splitAmount';
+import { shareRange, splitByPercent, splitEqual } from '../logic/splitAmount';
 import { equalPercents } from '../logic/pieSplit';
 import { itemsSummary, totalsByPerson } from '../logic/itemSplit';
 import { formatMoney } from '../logic/formatMoney';
@@ -45,12 +48,14 @@ export default function SplitExpenseScreen({ navigation, route }) {
   const currentUser = useCurrentUser();
   const people = usePeople();
   const existing = group?.expenses.find((e) => e.id === expenseId);
+  // Vor den Hooks absichern: fehlt die Gruppe, darf kein Startwert auf group.members zugreifen.
+  const members = group?.members ?? [];
 
   const [mode, setMode] = useState(existing?.splitMode ?? 'equal');
   const [included, setIncluded] = useState(() =>
     existing && existing.splitMode !== 'items'
-      ? group.members.filter((id) => existing.shares[id] !== undefined)
-      : group.members,
+      ? members.filter((id) => existing.shares[id] !== undefined)
+      : members,
   );
   const [percents, setPercents] = useState(() =>
     existing?.splitMode === 'pie' ? existing.percents : equalPercents(included),
@@ -60,10 +65,11 @@ export default function SplitExpenseScreen({ navigation, route }) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
 
-  if (!group) return null;
+  if (!group) {
+    return <NotFoundState message="Group not found" onBack={() => navigation.goBack()} />;
+  }
 
   const currency = group.currency;
-  const perPerson = included.length > 0 ? Math.round(draft.amountCents / included.length) : 0;
   const summary = itemsSummary(items, draft.amountCents);
 
   let shares = {};
@@ -73,6 +79,13 @@ export default function SplitExpenseScreen({ navigation, route }) {
   else if (included.length > 0) shares = splitEqual(draft.amountCents, included);
 
   const canSave = mode === 'items' ? summary.complete : included.length > 0;
+
+  // Kopfzeile aus denselben Anteilen wie die Liste: „€24.00“ oder bei Rest-Cents „€33.33–€33.34“.
+  const range = shareRange(shares);
+  const perPerson =
+    range.min === range.max
+      ? formatMoney(range.min, { currency })
+      : `${formatMoney(range.min, { currency })}–${formatMoney(range.max, { currency })}`;
 
   const toggle = (id) => {
     const next = included.includes(id)
@@ -137,7 +150,7 @@ export default function SplitExpenseScreen({ navigation, route }) {
 
         {mode === 'equal' && (
           <>
-            <Text style={styles.perPerson}>{formatMoney(perPerson, { currency })}</Text>
+            <Text style={styles.perPerson}>{perPerson}</Text>
             <Text style={styles.perPersonSub}>
               per person · {included.length} {included.length === 1 ? 'person' : 'people'} ·{' '}
               {formatMoney(draft.amountCents, { currency })} total
@@ -314,7 +327,7 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   muted: {
-    color: colors.textMuted,
+    color: colors.textSubtle,
   },
   hint: {
     ...typography.caption,
@@ -328,7 +341,7 @@ const styles = StyleSheet.create({
   },
   error: {
     ...typography.label,
-    color: colors.negative,
+    color: colors.negativeText,
     textAlign: 'center',
     marginHorizontal: spacing.xl,
     marginBottom: spacing.s,

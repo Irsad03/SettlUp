@@ -104,6 +104,14 @@ describe('Requirement: Equal split', () => {
     expect(screen.getByText('—')).toBeTruthy();
   });
 
+  test('Scenario: Uneven cents (fix-review-findings)', async () => {
+    await openSplit('100', 'Boat tour Dragonera');
+    await fireEvent.press(screen.getByLabelText('Max'));
+    expect(screen.getByText('€33.33–€33.34')).toBeTruthy();
+    expect(screen.getByText('€33.34')).toBeTruthy();
+    expect(screen.getAllByText('€33.33')).toHaveLength(2);
+  });
+
   test('Scenario: Nobody selected', async () => {
     await openSplit('96', 'Dinner at Can Paco');
     for (const name of ['You', 'Anna', 'Lisa', 'Max']) {

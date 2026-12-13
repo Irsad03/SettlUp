@@ -89,7 +89,7 @@ export default function SignInScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   error: {
     ...typography.label,
-    color: colors.negative,
+    color: colors.negativeText,
   },
   button: {
     marginTop: spacing.s,

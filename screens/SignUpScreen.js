@@ -110,7 +110,7 @@ export default function SignUpScreen({ navigation }) {
 const styles = StyleSheet.create({
   error: {
     ...typography.label,
-    color: colors.negative,
+    color: colors.negativeText,
   },
   button: {
     marginTop: spacing.s,

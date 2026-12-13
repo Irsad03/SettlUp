@@ -6,7 +6,9 @@
  * add-groups: Gruppen aus Supabase, Hinweis ohne Gruppen, nach unten ziehen lädt neu,
  * „+ New group“ öffnet Figma 03.
  * add-group-invites: „Join with code“ öffnet Join group (Figma 05).
- * Spec: openspec/specs/groups/spec.md
+ * fix-review-findings: Die Glocke ohne Funktion ist entfernt.
+ * Specs: openspec/specs/groups/spec.md,
+ * openspec/changes/fix-review-findings/specs/app-shell/spec.md
  */
 import {
   ActivityIndicator,
@@ -75,9 +77,6 @@ export default function GroupListScreen({ navigation }) {
             <Text style={styles.greetingSmall}>{greeting()}</Text>
             <Text style={styles.greetingName}>Hi, {currentUser.name}</Text>
           </View>
-          <Pressable style={styles.bell} accessibilityLabel="Notifications">
-            <Feather name="bell" size={20} color={colors.onDark} />
-          </Pressable>
         </View>
 
         <View style={styles.totalCard}>
@@ -181,14 +180,6 @@ const styles = StyleSheet.create({
     ...typography.title,
     fontSize: 20,
     color: colors.onDark,
-  },
-  bell: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: colors.glass,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   totalCard: {
     marginTop: spacing.xxl,
