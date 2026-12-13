@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
   },
   copied: {
     ...typography.caption,
-    color: colors.positive,
+    color: colors.positiveText,
     textAlign: 'center',
     marginTop: spacing.s,
   },
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
   },
   error: {
     ...typography.caption,
-    color: colors.negative,
+    color: colors.negativeText,
     textAlign: 'center',
   },
 });

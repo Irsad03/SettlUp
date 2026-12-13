@@ -1,16 +1,19 @@
 /**
  * AddExpenseScreen.js
  * Neue Ausgabe, Schritt 1 von 2 (Figma 11): Gruppe, wer bezahlt hat, Betrag über das
- * Ziffernfeld, Titel mit vorgeschlagener Kategorie und die Karte „Scan receipt“
- * (kommt mit add-receipt-scan). „Next: split …“ führt zu SplitExpenseScreen.
+ * Ziffernfeld und Titel (höchstens 60 Zeichen) mit vorgeschlagener Kategorie.
+ * „Next: split …“ führt zu SplitExpenseScreen. Die Karte „Scan receipt“ ist entfernt,
+ * weil der Belegscan gestrichen ist (fix-review-findings).
  * Mit `expenseId` in den Route-Params wird eine bestehende Ausgabe bearbeitet.
- * Spec: openspec/changes/add-expenses/specs/expenses/spec.md
+ * Specs: openspec/specs/expenses/spec.md,
+ * openspec/changes/fix-review-findings/specs/expenses/spec.md
  */
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import MemberAvatar from '../components/MemberAvatar';
+import NotFoundState from '../components/NotFoundState';
 import PrimaryButton from '../components/PrimaryButton';
 import { useCurrentUser, useGroup, usePeople } from '../store/ExpenseStore';
 import { centsToText, pressKey, textToCents } from '../logic/amountInput';
@@ -46,7 +49,9 @@ export default function AddExpenseScreen({ navigation, route }) {
   const [paidBy, setPaidBy] = useState(existing?.paidBy ?? currentUser.id);
   const [choosingPayer, setChoosingPayer] = useState(false);
 
-  if (!group) return null;
+  if (!group) {
+    return <NotFoundState message="Group not found" onBack={() => navigation.goBack()} />;
+  }
 
   const amountCents = textToCents(amountText);
   const category = manualCategory ?? suggestCategory(title);
@@ -142,6 +147,7 @@ export default function AddExpenseScreen({ navigation, route }) {
               placeholder="e.g. Dinner at Can Paco"
               placeholderTextColor={colors.textMuted}
               accessibilityLabel="What was it for?"
+              maxLength={60}
               returnKeyType="done"
               showSoftInputOnFocus
             />
@@ -162,24 +168,6 @@ export default function AddExpenseScreen({ navigation, route }) {
             ? 'Tap the category to change it'
             : 'Category is suggested from the title'}
         </Text>
-
-        <Pressable
-          style={styles.scanCard}
-          onPress={() =>
-            Alert.alert('Scan receipt', 'Receipt scanning comes in a later version of SettlUp.')
-          }
-          accessibilityRole="button"
-          accessibilityLabel="Scan receipt"
-        >
-          <View style={styles.scanIcon}>
-            <Feather name="camera" size={18} color={colors.onDark} />
-          </View>
-          <View style={styles.scanText}>
-            <Text style={styles.scanTitle}>Scan receipt</Text>
-            <Text style={styles.scanSub}>Fills in total and shop name for you</Text>
-          </View>
-          <Feather name="arrow-right" size={20} color={colors.primary} />
-        </Pressable>
 
         <View style={styles.keypad}>
           {KEYS.map((row) => (
@@ -345,39 +333,8 @@ const styles = StyleSheet.create({
   },
   hint: {
     ...typography.caption,
-    color: colors.textMuted,
+    color: colors.textSubtle,
     marginTop: spacing.s,
-  },
-  scanCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.m,
-    marginTop: spacing.l,
-    padding: spacing.l,
-    borderRadius: radius.tile + 2,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: '#A5B4FC',
-    backgroundColor: colors.primarySoft,
-  },
-  scanIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: colors.header,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  scanText: {
-    flex: 1,
-  },
-  scanTitle: {
-    ...typography.body,
-    color: colors.text,
-  },
-  scanSub: {
-    ...typography.caption,
-    color: colors.textSecondary,
   },
   keypad: {
     marginTop: spacing.xl,

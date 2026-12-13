@@ -6,7 +6,8 @@
  * Bekommt nur die groupId über Route-Params (Folie 05).
  * add-expense-storage: Nach unten ziehen lädt Gruppen und Ausgaben aus Supabase neu, damit man
  * sieht, was die anderen Mitglieder eingetragen haben.
- * add-group-invites: „⋯“ oben rechts öffnet Invite people (Figma 04).
+ * add-group-invites: der Button oben rechts öffnet Invite people (Figma 04); seit
+ * fix-review-findings mit Icon „user-plus“ statt „⋯“, damit klar ist, was er tut.
  * add-balances-screen: Reiter „Balances“ mit Salden und Settle up (Figma 08, components/BalancesTab.js);
  * nach der letzten Zahlung öffnet All square (Figma 09). Dort gibt es keinen „Add expense“-Button.
  * Specs: openspec/specs/expenses/spec.md,
@@ -20,6 +21,7 @@ import BalancesTab from '../components/BalancesTab';
 import ExpenseRow from '../components/ExpenseRow';
 import FloatingActionButton from '../components/FloatingActionButton';
 import MemberAvatar from '../components/MemberAvatar';
+import NotFoundState from '../components/NotFoundState';
 import SegmentedControl from '../components/SegmentedControl';
 import {
   myBalance,
@@ -56,7 +58,9 @@ export default function GroupDetailScreen({ navigation, route }) {
   const { loading } = useGroupsStatus();
   const { reloadGroups } = useExpenseActions();
 
-  if (!group) return null;
+  if (!group) {
+    return <NotFoundState message="Group not found" onBack={() => navigation.goBack()} />;
+  }
 
   const totalSpent = group.expenses.reduce((sum, e) => sum + e.amountCents, 0);
   const balance = myBalance(group, currentUser.id);
@@ -70,6 +74,7 @@ export default function GroupDetailScreen({ navigation, route }) {
           <Pressable
             style={styles.iconButton}
             onPress={() => navigation.goBack()}
+            hitSlop={4}
             accessibilityRole="button"
             accessibilityLabel="Back"
           >
@@ -84,10 +89,11 @@ export default function GroupDetailScreen({ navigation, route }) {
           <Pressable
             style={styles.iconButton}
             onPress={() => navigation.navigate('InvitePeople', { groupId: group.id })}
+            hitSlop={4}
             accessibilityRole="button"
             accessibilityLabel="Invite people"
           >
-            <Feather name="more-horizontal" size={20} color={colors.onDark} />
+            <Feather name="user-plus" size={20} color={colors.onDark} />
           </Pressable>
         </View>
 
@@ -278,7 +284,7 @@ const styles = StyleSheet.create({
     ...typography.caption,
     fontWeight: '700',
     letterSpacing: 0.6,
-    color: colors.textMuted,
+    color: colors.textSubtle,
     paddingHorizontal: spacing.xl,
     marginTop: spacing.l,
     marginBottom: spacing.s,

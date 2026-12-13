@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   },
   dash: {
     ...typography.body,
-    color: colors.textMuted,
+    color: colors.textSubtle,
     marginHorizontal: 4,
   },
   hiddenInput: {
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
   },
   error: {
     ...typography.caption,
-    color: colors.negative,
+    color: colors.negativeText,
     textAlign: 'center',
     marginTop: spacing.l,
   },

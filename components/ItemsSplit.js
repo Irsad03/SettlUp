@@ -3,7 +3,10 @@
  * Reiter „Items“ in „Split it“ (Figma 18): Posten von Hand erfassen, einen Posten antippen und
  * dann die Personen, die ihn hatten, oder „All“. Unten der Stand „€62.00 of €96.00 assigned“.
  * Vereinfachung: Antippen statt Drag-and-drop (siehe proposal.md von add-unequal-splits).
- * Spec: openspec/changes/add-unequal-splits/specs/expense-splitting/spec.md
+ * Der Mülleimer steht in der Zeile des ausgewählten Postens; über den Personen steht, was als
+ * Nächstes zu tun ist (fix-review-findings, nach Lehrer-Feedback zur Vorabgabe).
+ * Specs: openspec/changes/add-unequal-splits/specs/expense-splitting/spec.md,
+ * openspec/changes/fix-review-findings/specs/expense-splitting/spec.md
  */
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -44,7 +47,9 @@ export default function ItemsSplit({
 
   const summary = itemsSummary(items, amountCents);
   const totals = totalsByPerson(items);
-  const selected = items.find((item) => item.id === selectedId);
+  // Abgeleitet statt gespeichert: zeigt selectedId auf einen gelöschten Posten, ist nichts gewählt.
+  const selected = items.find((item) => item.id === selectedId) ?? null;
+  const canAdd = newName.trim() !== '' && parseAmount(newAmount) > 0;
   const name = (id) => (id === currentUserId ? 'You' : people[id].name);
   const money = (cents) => formatMoney(cents, { currency });
 
@@ -54,9 +59,13 @@ export default function ItemsSplit({
   };
 
   const addItem = () => {
-    const cents = parseAmount(newAmount);
-    if (!newName.trim() || cents <= 0) return;
-    const item = { id: newItemId(), name: newName.trim(), amountCents: cents, assignedTo: [] };
+    if (!canAdd) return;
+    const item = {
+      id: newItemId(),
+      name: newName.trim(),
+      amountCents: parseAmount(newAmount),
+      assignedTo: [],
+    };
     onChangeItems([...items, item]);
     setSelectedId(item.id);
     setNewName('');
@@ -64,10 +73,14 @@ export default function ItemsSplit({
     setAdding(false);
   };
 
-  const removeSelected = () => {
-    onChangeItems(items.filter((item) => item.id !== selectedId));
+  const removeItem = (id) => {
+    onChangeItems(items.filter((item) => item.id !== id));
     setSelectedId(null);
   };
+
+  let assignTitle = 'TAP AN ITEM ABOVE';
+  if (items.length === 0) assignTitle = 'ADD AN ITEM FIRST';
+  else if (selected) assignTitle = `ASSIGN "${selected.name.toUpperCase()}"`;
 
   const progress = amountCents > 0 ? Math.min(1, summary.assignedCents / amountCents) : 0;
 
@@ -93,40 +106,52 @@ export default function ItemsSplit({
           const isSelected = item.id === selectedId;
           const all = isAssignedToAll(item, members);
           return (
-            <Pressable
-              key={item.id}
-              style={[styles.itemRow, isSelected && styles.itemSelected]}
-              onPress={() => setSelectedId(item.id)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isSelected }}
-              accessibilityLabel={`Item ${item.name}`}
-            >
-              <Feather name="more-vertical" size={14} color={colors.textMuted} />
-              <Text style={styles.itemName} numberOfLines={1}>
-                {item.name}
-              </Text>
-              {item.assignedTo.length === 0 ? (
-                <Text style={styles.notAssigned}>not assigned</Text>
-              ) : all ? (
-                <View style={styles.allChip}>
-                  <Feather name="users" size={12} color={colors.primary} />
-                  <Text style={styles.allText}>All</Text>
-                </View>
-              ) : (
-                <View style={styles.avatars}>
-                  {item.assignedTo.map((id, i) => (
-                    <MemberAvatar
-                      key={id}
-                      name={people[id].name}
-                      color={people[id].color}
-                      size={22}
-                      overlap={i > 0}
-                    />
-                  ))}
-                </View>
+            <View key={item.id} style={[styles.itemRow, isSelected && styles.itemSelected]}>
+              <Pressable
+                style={styles.itemPress}
+                onPress={() => setSelectedId(item.id)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
+                accessibilityLabel={`Item ${item.name}`}
+              >
+                <Feather name="more-vertical" size={14} color={colors.textMuted} />
+                <Text style={styles.itemName} numberOfLines={1}>
+                  {item.name}
+                </Text>
+                {item.assignedTo.length === 0 ? (
+                  <Text style={styles.notAssigned}>not assigned</Text>
+                ) : all ? (
+                  <View style={styles.allChip}>
+                    <Feather name="users" size={12} color={colors.primary} />
+                    <Text style={styles.allText}>All</Text>
+                  </View>
+                ) : (
+                  <View style={styles.avatars}>
+                    {item.assignedTo.map((id, i) => (
+                      <MemberAvatar
+                        key={id}
+                        name={people[id].name}
+                        color={people[id].color}
+                        size={22}
+                        overlap={i > 0}
+                      />
+                    ))}
+                  </View>
+                )}
+                <Text style={styles.itemAmount}>{money(item.amountCents)}</Text>
+              </Pressable>
+              {isSelected && (
+                <Pressable
+                  style={styles.deleteButton}
+                  onPress={() => removeItem(item.id)}
+                  hitSlop={6}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Delete ${item.name}`}
+                >
+                  <Feather name="trash-2" size={16} color={colors.negativeText} />
+                </Pressable>
               )}
-              <Text style={styles.itemAmount}>{money(item.amountCents)}</Text>
-            </Pressable>
+            </View>
           );
         })}
 
@@ -150,10 +175,12 @@ export default function ItemsSplit({
               accessibilityLabel="Item amount"
             />
             <Pressable
-              style={styles.addButton}
+              style={[styles.addButton, !canAdd && styles.addButtonDisabled]}
               onPress={addItem}
+              disabled={!canAdd}
               accessibilityRole="button"
               accessibilityLabel="Save item"
+              accessibilityState={{ disabled: !canAdd }}
             >
               <Feather name="check" size={18} color={colors.onDark} />
             </Pressable>
@@ -163,32 +190,16 @@ export default function ItemsSplit({
         {items.length === 0 && !adding && <Text style={styles.empty}>No items yet</Text>}
       </View>
 
-      <Text style={styles.caption}>
-        Items are added by hand. The receipt scan only reads the total.
-      </Text>
+      <Text style={styles.sectionTitle}>{assignTitle}</Text>
 
-      <View style={styles.assignHeader}>
-        <Text style={styles.sectionTitle}>
-          {selected ? `ASSIGN "${selected.name.toUpperCase()}"` : 'SELECT AN ITEM'}
-        </Text>
-        {selected && (
-          <Pressable
-            onPress={removeSelected}
-            accessibilityRole="button"
-            accessibilityLabel="Delete item"
-          >
-            <Feather name="trash-2" size={16} color={colors.negative} />
-          </Pressable>
-        )}
-      </View>
-
-      <View style={styles.people}>
+      <View style={[styles.people, !selected && styles.peopleDisabled]}>
         <Pressable
           style={styles.person}
           onPress={() => updateSelected((item) => toggleAll(item, members))}
           disabled={!selected}
           accessibilityRole="button"
           accessibilityLabel="Assign to All"
+          accessibilityState={{ disabled: !selected }}
         >
           <View
             style={[
@@ -210,7 +221,7 @@ export default function ItemsSplit({
               onPress={() => updateSelected((item) => toggleAssignee(item, id, members))}
               disabled={!selected}
               accessibilityRole="button"
-              accessibilityState={{ selected: !!assigned }}
+              accessibilityState={{ selected: !!assigned, disabled: !selected }}
               accessibilityLabel={`Assign to ${name(id)}`}
             >
               <View style={[styles.avatarWrap, assigned && styles.ring]}>
@@ -273,7 +284,7 @@ const styles = StyleSheet.create({
     ...typography.caption,
     fontWeight: '700',
     letterSpacing: 0.6,
-    color: colors.textMuted,
+    color: colors.textSubtle,
     flex: 1,
   },
   addLink: {
@@ -289,6 +300,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.tile,
     borderWidth: 1.5,
     borderColor: 'transparent',
+  },
+  itemPress: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.s,
+    minHeight: 48,
   },
   itemSelected: {
     borderColor: '#A5B4FC',
@@ -364,35 +382,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  addButtonDisabled: {
+    backgroundColor: colors.textMuted,
+  },
+  deleteButton: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   empty: {
     ...typography.caption,
-    color: colors.textMuted,
+    color: colors.textSubtle,
     textAlign: 'center',
     paddingVertical: spacing.m,
-  },
-  caption: {
-    ...typography.caption,
-    color: colors.textMuted,
-    textAlign: 'center',
-    marginTop: spacing.s,
-  },
-  assignHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: spacing.xl,
   },
   sectionTitle: {
     ...typography.caption,
     fontWeight: '700',
     letterSpacing: 0.6,
-    color: colors.textMuted,
-    flex: 1,
+    color: colors.textSubtle,
+    marginTop: spacing.xl,
   },
   people: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginTop: spacing.m,
+  },
+  peopleDisabled: {
+    opacity: 0.4,
   },
   person: {
     alignItems: 'center',
@@ -444,7 +462,7 @@ const styles = StyleSheet.create({
     color: '#C2410C',
   },
   leftDone: {
-    color: colors.positive,
+    color: colors.positiveText,
   },
   track: {
     height: 8,
@@ -460,7 +478,7 @@ const styles = StyleSheet.create({
   },
   warning: {
     ...typography.caption,
-    color: colors.negative,
+    color: colors.negativeText,
     marginTop: spacing.s,
   },
 });

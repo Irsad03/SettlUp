@@ -13,6 +13,8 @@
  * add-group-invites: „Invite people“ (Figma 04) und „Join group“ (Figma 05) als Modals.
  * add-balances-screen: „All square!“ (Figma 09) als Modal nach der letzten Zahlung.
  * Navigation mit React Navigation wie in Folie 05 (Hands On Pt. 2).
+ * fix-review-findings: Eine Error Boundary um die App zeigt bei Render-Fehlern
+ * „Something went wrong“ mit „Try again“ statt die App zu schließen.
  */
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
@@ -42,6 +44,7 @@ import { typography } from './theme/typography';
 import { tabBar } from './theme/layout';
 import { spacing } from './theme/typography';
 import { ExpenseStoreProvider } from './store/ExpenseStore';
+import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './store/AuthStore';
 
 const RootStack = createNativeStackNavigator();
@@ -74,7 +77,7 @@ function MainTabs() {
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarInactiveTintColor: colors.textSubtle,
         tabBarLabelStyle: typography.tab,
         tabBarIcon: ({ color, size }) => (
           <Feather name={TAB_ICONS[route.name]} size={size} color={color} />
@@ -188,9 +191,11 @@ function AppContent() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <AppContent />
-      </AuthProvider>
+      <ErrorBoundary>
+        <AuthProvider>
+          <AppContent />
+        </AuthProvider>
+      </ErrorBoundary>
     </SafeAreaProvider>
   );
 }

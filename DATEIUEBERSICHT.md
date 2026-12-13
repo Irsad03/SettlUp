@@ -141,8 +141,10 @@ Zerlegung in Bausteine nach Folie 02 S. 49 (Components) und Folie 04 S. 20–21,
 | `ExpenseRow.js` | Eine Zeile der Ausgabenliste: Kategorie-Icon, Titel, „Anna paid“, „you owe“/„you lent“. |
 | `CategoryIcon.js` | Quadratische Kachel mit Kategorie-Icon (Essen, Einkauf, Auto …). |
 | `PieSplit.js` | Tortendiagramm zum Aufteilen (Figma 17): ziehbare Griffe, Personen antippen zum Entfernen. Zeichnet mit `react-native-svg`, Ziehen mit `PanResponder`. |
-| `ItemsSplit.js` | Posten erfassen und Personen zuordnen (Figma 18), Anzeige „€62.00 of €96.00 assigned“. Antippen statt Drag-and-drop. |
+| `ItemsSplit.js` | Posten erfassen und Personen zuordnen (Figma 18), Anzeige „€62.00 of €96.00 assigned“. Antippen statt Drag-and-drop. Mülleimer in der Zeile des gewählten Postens, Hinweis „ADD AN ITEM FIRST“ / „TAP AN ITEM ABOVE“. |
 | `PlaceholderScreen.js` | Platzhalter für Tabs, die noch nicht gebaut sind. |
+| `NotFoundState.js` | „Group not found“ / „Expense not found“ mit „Go back“, wenn ein Screen eine gelöschte Gruppe oder Ausgabe öffnen soll. |
+| `ErrorBoundary.js` | Fängt Render-Fehler ab und zeigt „Something went wrong“ mit „Try again“ statt eines Absturzes. Liegt in `App.js` um die ganze App. |
 | `useStatusBarStyle.js` | Eigener Hook: setzt die Statusleiste hell oder dunkel, sobald ein Screen sichtbar wird. |
 
 ### 4.4 `logic/` – Rechenfunktionen (ohne UI, mit Tests)
@@ -152,7 +154,7 @@ deshalb lassen sie sich mit Jest ohne Emulator testen. **Alle Beträge sind ganz
 
 | Datei | Zweck und Inhalt |
 | --- | --- |
-| `splitAmount.js` | Teilt einen Betrag auf: `splitEqual`, `splitByPercent`, `splitByItems`. Die Anteile ergeben immer genau den Gesamtbetrag, Rundungscent gehen an die Ersten (z. B. €10 durch 3 = 3,34 / 3,33 / 3,33). |
+| `splitAmount.js` | Teilt einen Betrag auf: `splitEqual`, `splitByPercent`, `splitByItems`. Die Anteile ergeben immer genau den Gesamtbetrag, Rundungscent gehen an die Ersten (z. B. €10 durch 3 = 3,34 / 3,33 / 3,33). `shareRange` liefert kleinsten und größten Anteil für die Kopfzeile bei Equal („€3.33–€3.34“). |
 | `computeBalances.js` | Saldo pro Person: bezahlt − eigene Anteile + geleistete − erhaltene Ausgleichszahlungen. Summe aller Salden = 0. |
 | `settleUp.js` | Schlägt Ausgleichszahlungen vor (größter Schuldner zahlt größtem Gläubiger, höchstens n − 1 Zahlungen). `markAsPaid` verbucht eine Zahlung. |
 | `formatMoney.js` | Cent → Text wie „€96.00“, „+€64.20“, „−€12.50“. |
@@ -166,7 +168,7 @@ deshalb lassen sie sich mit Jest ohne Emulator testen. **Alle Beträge sind ganz
 | `groupRows.js` | Wandelt Supabase-Zeilen (Gruppen, Mitglieder, Profile) in das Format der Screens um. |
 | `memberColors.js` | Feste Avatar-Farbe pro Person (du = Primärfarbe, andere aus der Figma-Palette). |
 | `fixtures/mallorcaTrip.js` | Testdaten „Mallorca Trip“ aus Figma 06/08, damit die Salden exakt wie in Figma herauskommen. |
-| `__tests__/*.test.js` | Logik-Tests: `splitAmount`, `settlement` (Salden + Settle-up), `formatMoney`, `expenses`, `unequalSplits`, `authAndGroups`. |
+| `__tests__/*.test.js` | Logik-Tests: `splitAmount`, `settlement` (Salden + Settle-up), `formatMoney`, `expenses`, `unequalSplits`, `authAndGroups`, `colors` (Kontrast der Textfarben ≥ 4,5:1). |
 
 ### 4.5 `store/` – gemeinsamer Zustand
 
@@ -198,7 +200,7 @@ Tests austauschen.
 
 | Datei | Zweck und Inhalt |
 | --- | --- |
-| `colors.js` | Farbpalette aus Figma (dunkelblauer Kopf `#312E81`, Primär `#4F46E5` …) und `amountColor` (grün/rot/grau für Salden). |
+| `colors.js` | Farbpalette aus Figma (dunkelblauer Kopf `#312E81`, Primär `#4F46E5` …) und `amountColor` (grün/rot/grau für Salden). Für Text gibt es dunklere Varianten (`positiveText`, `negativeText`, `textSubtle`), die auf Weiß mindestens 4,5:1 Kontrast haben; die hellen Farben bleiben für Icons und Flächen. |
 | `typography.js` | Schriftgrößen/-gewichte, Abstände (`spacing`), Eckenradien (`radius`). |
 | `layout.js` | Maße der schwebenden Tab-Leiste, damit nichts darunter verschwindet. |
 | `categories.js` | Ausgaben-Kategorien mit Name, Icon und Farbe. |
@@ -216,7 +218,8 @@ Diese Tests rendern `App.js` und klicken sich durch, wie ein Mensch es täte.
 | `Auth.test.js` | Welcome, Registrieren, Anmelden, falsches Passwort, Abmelden. |
 | `Groups.test.js` | Gruppen laden, leere Liste, neue Gruppe anlegen. |
 | `Expenses.test.js` | Ausgabe anlegen, gleich aufteilen, Detail, bearbeiten, löschen. |
-| `UnequalSplits.test.js` | Pie, Items, „Split done!“. |
+| `UnequalSplits.test.js` | Pie, Items (auch Posten anlegen/löschen und Hinweistext), „Split done!“. |
+| `ReviewFixes.test.js` | Fixes aus dem Review: keine Glocke und keine Scan-Karte, Einladen aus der Gruppe, Titel max. 60 Zeichen, „not found“-Screens, Error Boundary. |
 
 Ausführen mit `npm test`.
 

@@ -6,13 +6,16 @@
  * (Zahlungen, Summe, Tage), „Share with the group“ über das Teilen-Menü und „Back to group“.
  * Wie im Reiter Balances steht 5 Sekunden lang „Payment recorded“ mit „Undo“ da; Undo nimmt die
  * letzte Zahlung zurück und führt zurück zur Gruppe.
- * Spec: openspec/changes/add-balances-screen/specs/group-balances/spec.md
+ * fix-review-findings: fehlt die Gruppe, „Group not found“ mit „Go back“.
+ * Specs: openspec/changes/add-balances-screen/specs/group-balances/spec.md,
+ * openspec/changes/fix-review-findings/specs/app-shell/spec.md
  */
 import { useEffect, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import MemberAvatar from '../components/MemberAvatar';
+import NotFoundState from '../components/NotFoundState';
 import useStatusBarStyle from '../components/useStatusBarStyle';
 import { allSquareSummary } from '../logic/balanceView';
 import { formatMoney } from '../logic/formatMoney';
@@ -45,7 +48,9 @@ export default function AllSquareScreen({ navigation, route }) {
     return () => clearTimeout(timer);
   }, [settlementId]);
 
-  if (!group) return null;
+  if (!group) {
+    return <NotFoundState message="Group not found" onBack={() => navigation.goBack()} />;
+  }
 
   const undo = async () => {
     setCanUndo(false);

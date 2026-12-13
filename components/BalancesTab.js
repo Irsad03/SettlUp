@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
   },
   error: {
     ...typography.caption,
-    color: colors.negative,
+    color: colors.negativeText,
     textAlign: 'center',
     marginHorizontal: spacing.xl,
     marginTop: spacing.m,
