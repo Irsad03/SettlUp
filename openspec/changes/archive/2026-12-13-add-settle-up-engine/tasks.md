@@ -17,4 +17,4 @@
 ## 4. Integration
 - [x] 4.1 npm test grün
 - [x] 4.2 openspec validate add-settle-up-engine --strict ohne Fehler
-- [ ] 4.3 Review im Team gegen Figma 08/09, danach archivieren
+- [x] 4.3 Review im Team gegen Figma 08/09, danach archivieren (Balances und All square am 13.12. auf dem Emulator geprüft)
