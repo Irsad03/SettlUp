@@ -12,6 +12,7 @@
  * add-groups: „New group“ als Modal (Figma 03).
  * add-group-invites: „Invite people“ (Figma 04) und „Join group“ (Figma 05) als Modals.
  * add-balances-screen: „All square!“ (Figma 09) als Modal nach der letzten Zahlung.
+ * add-all-expenses: eigener Stack im Tab All expenses (Liste → Detail einer Ausgabe, Figma 21/07).
  * Navigation mit React Navigation wie in Folie 05 (Hands On Pt. 2).
  * fix-review-findings: Eine Error Boundary um die App zeigt bei Render-Fehlern
  * „Something went wrong“ mit „Try again“ statt die App zu schließen.
@@ -49,6 +50,7 @@ import { AuthProvider, useAuth } from './store/AuthStore';
 
 const RootStack = createNativeStackNavigator();
 const GroupsStack = createNativeStackNavigator();
+const AllExpensesStack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 const TAB_ICONS = {
@@ -65,6 +67,15 @@ function GroupsStackScreen() {
       <GroupsStack.Screen name="GroupDetail" component={GroupDetailScreen} />
       <GroupsStack.Screen name="ExpenseDetail" component={ExpenseDetailScreen} />
     </GroupsStack.Navigator>
+  );
+}
+
+function AllExpensesStackScreen() {
+  return (
+    <AllExpensesStack.Navigator screenOptions={{ headerShown: false }}>
+      <AllExpensesStack.Screen name="AllExpensesList" component={AllExpensesScreen} />
+      <AllExpensesStack.Screen name="ExpenseDetail" component={ExpenseDetailScreen} />
+    </AllExpensesStack.Navigator>
   );
 }
 
@@ -90,7 +101,7 @@ function MainTabs() {
       <Tab.Screen name="Activity" component={ActivityScreen} />
       <Tab.Screen
         name="AllExpenses"
-        component={AllExpensesScreen}
+        component={AllExpensesStackScreen}
         options={{ title: 'All expenses' }}
       />
       <Tab.Screen name="Profile" component={SettingsScreen} />

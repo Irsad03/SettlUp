@@ -2,6 +2,7 @@
  * ExpenseRow.js
  * Eine Zeile der Ausgabenliste (Figma 06): Kategorie-Icon, Titel, „Anna paid“,
  * Betrag und „you owe“ (rot) bzw. „you lent“ (grün).
+ * add-all-expenses: optional groupName → zweite Zeile „Mallorca Trip · Anna paid“ (Figma 21).
  */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import CategoryIcon from './CategoryIcon';
@@ -10,7 +11,7 @@ import { myPart, paidByText } from '../logic/expenseList';
 import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
 
-export default function ExpenseRow({ expense, currency, userId, people, onPress }) {
+export default function ExpenseRow({ expense, currency, userId, people, onPress, groupName }) {
   const part = myPart(expense, userId);
   const partText =
     part.kind === 'none'
@@ -35,7 +36,10 @@ export default function ExpenseRow({ expense, currency, userId, people, onPress 
         <Text style={styles.title} numberOfLines={1}>
           {expense.title}
         </Text>
-        <Text style={styles.sub}>{paidByText(expense, userId, people)}</Text>
+        <Text style={styles.sub} numberOfLines={1}>
+          {groupName ? `${groupName} · ` : ''}
+          {paidByText(expense, userId, people)}
+        </Text>
       </View>
       <View style={styles.right}>
         <Text style={styles.amount}>{formatMoney(expense.amountCents, { currency })}</Text>
