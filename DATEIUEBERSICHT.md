@@ -71,7 +71,7 @@ SettlUp/
 ├── RESOURCES.md            Ressourcen + Lizenzen
 ├── AGENTS.md               Hinweise für KI-Assistenten
 ├── screens/                17 Bildschirme (je einer pro Figma-Screen)
-├── components/             22 wiederverwendbare Bausteine
+├── components/             21 wiederverwendbare Bausteine
 ├── logic/                  reine Rechenfunktionen ohne UI (+ Tests, Testdaten)
 ├── store/                  gemeinsamer Zustand (Login, Gruppen, Ausgaben)
 ├── services/               Zugriff auf Supabase (+ Mocks für Tests)
@@ -152,7 +152,6 @@ Zerlegung in Bausteine nach Folie 02 S. 49 (Components) und Folie 04 S. 20–21,
 | `StatsTab.js` | Reiter „Stats“ einer Gruppe (Figma 10): „Spending by category“ mit Donut und Legende, „Paid per person“ mit Balken, Kacheln „Per person“, „Expenses“, „Days“. Ohne Ausgaben „No expenses yet“. |
 | `DonutChart.js` | Ring-Diagramm mit `react-native-svg`, ein Bogen pro Kategorie, in der Mitte „Total“ und Betrag. |
 | `ItemsSplit.js` | Posten erfassen und Personen zuordnen (Figma 18), Anzeige „€62.00 of €96.00 assigned“. Antippen statt Drag-and-drop. Mülleimer in der Zeile des gewählten Postens, Hinweis „ADD AN ITEM FIRST“ / „TAP AN ITEM ABOVE“. |
-| `PlaceholderScreen.js` | Platzhalter für Tabs, die noch nicht gebaut sind. |
 | `NotFoundState.js` | „Group not found“ / „Expense not found“ mit „Go back“, wenn ein Screen eine gelöschte Gruppe oder Ausgabe öffnen soll. |
 | `ErrorBoundary.js` | Fängt Render-Fehler ab und zeigt „Something went wrong“ mit „Try again“ statt eines Absturzes. Liegt in `App.js` um die ganze App. |
 | `ReceiptPicker.js` | „Add receipt photo“ in Add/Edit expense: „Take photo“ oder „Choose from gallery“ (`expo-image-picker`), Vorschau mit „Replace“ und „Remove“. |
@@ -212,7 +211,6 @@ Tests austauschen.
 | `receiptService.js` | Belegfotos im privaten Bucket `receipts`: `attachReceipt` (hochladen), `detachReceipt`, `removeReceiptFile`, `receiptUrl` (signierter Link, 1 Stunde). |
 | `__mocks__/authService.js` | Ersatz für Tests: „Emanuel“ ist angemeldet, ohne Internet. |
 | `__mocks__/groupService.js` | Ersatz für Tests: liefert die Figma-Gruppen. |
-| `README.md` | Alte Notiz „kommt mit späteren Changes“ (inzwischen überholt). |
 
 ### 4.7 `theme/` – Aussehen
 
