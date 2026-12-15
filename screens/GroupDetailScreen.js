@@ -2,7 +2,7 @@
  * GroupDetailScreen.js
  * Detailseite einer Gruppe (Figma 06): Kopf mit „Total spent“, Mitgliedern und eigenem Saldo,
  * Reiter Expenses / Balances / Stats und die Ausgabenliste nach Tagen. Der Button
- * „Add expense“ öffnet Schritt 1 der neuen Ausgabe. Stats folgt mit add-statistics.
+ * „Add expense“ öffnet Schritt 1 der neuen Ausgabe.
  * Bekommt nur die groupId über Route-Params (Folie 05).
  * add-expense-storage: Nach unten ziehen lädt Gruppen und Ausgaben aus Supabase neu, damit man
  * sieht, was die anderen Mitglieder eingetragen haben.
@@ -10,7 +10,10 @@
  * fix-review-findings mit Icon „user-plus“ statt „⋯“, damit klar ist, was er tut.
  * add-balances-screen: Reiter „Balances“ mit Salden und Settle up (Figma 08, components/BalancesTab.js);
  * nach der letzten Zahlung öffnet All square (Figma 09). Dort gibt es keinen „Add expense“-Button.
+ * add-statistics: Reiter „Stats“ mit Kategorien, „Paid per person“ und Kennzahlen (Figma 10,
+ * components/StatsTab.js). Auch dort kein „Add expense“-Button.
  * Specs: openspec/specs/expenses/spec.md,
+ * openspec/specs/group-statistics/spec.md,
  * openspec/changes/add-balances-screen/specs/group-balances/spec.md
  */
 import { useState } from 'react';
@@ -23,6 +26,7 @@ import FloatingActionButton from '../components/FloatingActionButton';
 import MemberAvatar from '../components/MemberAvatar';
 import NotFoundState from '../components/NotFoundState';
 import SegmentedControl from '../components/SegmentedControl';
+import StatsTab from '../components/StatsTab';
 import {
   myBalance,
   useCurrentUser,
@@ -43,10 +47,6 @@ const TABS = [
   { value: 'balances', label: 'Balances' },
   { value: 'stats', label: 'Stats' },
 ];
-
-const COMING = {
-  stats: { icon: 'pie-chart', text: 'Stats come with add-statistics' },
-};
 
 export default function GroupDetailScreen({ navigation, route }) {
   useStatusBarStyle('light');
@@ -181,16 +181,18 @@ export default function GroupDetailScreen({ navigation, route }) {
           }
         />
       ) : (
-        <View style={styles.screen}>
-          {header}
-          <View style={styles.empty}>
-            <Feather name={COMING[tab].icon} size={36} color={colors.textMuted} />
-            <Text style={styles.note}>{COMING[tab].text}</Text>
-          </View>
-        </View>
+        <StatsTab
+          group={group}
+          people={people}
+          currentUserId={currentUser.id}
+          header={header}
+          bottomSpace={bottomSpace}
+          refreshing={loading}
+          onRefresh={reloadGroups}
+        />
       )}
 
-      {tab !== 'balances' && (
+      {tab === 'expenses' && (
         <FloatingActionButton
           label="Add expense"
           bottom={aboveTabBar(insets.bottom) + spacing.m}
