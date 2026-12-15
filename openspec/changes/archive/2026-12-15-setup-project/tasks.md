@@ -14,12 +14,12 @@
 
 ## 3. Lokal einrichten (jede Person)
 - [x] 3.1 `npm install` im Projektordner
-- [ ] 3.2 Android Studio, SDK Platform 36, Emulator, ANDROID_HOME, JDK 17 (siehe README)
+- [x] 3.2 Android Studio, SDK Platform 36, Emulator, ANDROID_HOME, JDK 17 (siehe README)
 - [x] 3.3 `npm test` grün
-- [ ] 3.4 `android/` in Android Studio öffnen, Gradle-Sync, ▶ Run: SettlUp startet im Emulator und zeigt den Startbildschirm
+- [x] 3.4 `android/` in Android Studio öffnen, Gradle-Sync, ▶ Run: SettlUp startet im Emulator und zeigt den Startbildschirm
 
 ## 4. Echtes Handy
-- [ ] 4.1 USB-Debugging am Handy aktivieren, `adb devices` zeigt das Gerät
+- [x] 4.1 USB-Debugging am Handy aktivieren, `adb devices` zeigt das Gerät
 - [x] 4.2 In Android Studio das Handy auswählen, ▶ Run installiert SettlUp auf dem Handy
 
 ## 5. Git und Supabase

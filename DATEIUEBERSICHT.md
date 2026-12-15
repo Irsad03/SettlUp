@@ -37,6 +37,8 @@ Die Abschnitte 3 bis 5 beschreiben diesen Ordner.
 | **Ausgabe aufteilen (Equal / Pie / Items)** | `screens/SplitExpenseScreen.js`, Torte: `components/PieSplit.js` + `logic/pieSplit.js`, Posten: `components/ItemsSplit.js` + `logic/itemSplit.js` |
 | **„Split done!“-Seite** | `screens/SplitDoneScreen.js`, `logic/splitSummary.js` |
 | **Detail einer Ausgabe, Bearbeiten, Löschen** | `screens/ExpenseDetailScreen.js` |
+| **Gruppe verwalten (Name, Icon, Währung, Mitglieder entfernen, verlassen, löschen)** | `screens/GroupSettingsScreen.js` (Zahnrad in der Gruppe), Regeln: `logic/groupSettings.js`, Supabase: `services/groupService.js`, SQL: `supabase/migrations/20261215120000_add_group_management.sql` |
+| **Belegfoto zu einer Ausgabe (ohne Texterkennung)** | Auswahl: `components/ReceiptPicker.js` (in Add/Edit expense), Anzeige: `components/ReceiptViewer.js` (im Detail), Supabase Storage: `services/receiptService.js`, SQL: `supabase/migrations/20261215130000_add_receipt_photos.sql` |
 | **Alle Ausgaben aller Gruppen (Tab „All expenses“)** | `screens/AllExpensesScreen.js`, Filter und Summen: `logic/allExpenses.js` |
 | **Verlauf aller Gruppen (Tab „Activity“)** | `screens/ActivityScreen.js`, Zeile: `components/ActivityRow.js`, Zusammenstellen: `logic/activityFeed.js` |
 | **Profil: Name, Standardwährung, Export (Tab „Profile“)** | `screens/ProfileScreen.js`, Kennzahlen und CSV: `logic/profile.js`, Speichern: `services/authService.js` (`updateProfile`) |
@@ -68,8 +70,8 @@ SettlUp/
 ├── README.md               Anleitung (Deutsch)
 ├── RESOURCES.md            Ressourcen + Lizenzen
 ├── AGENTS.md               Hinweise für KI-Assistenten
-├── screens/                13 Bildschirme (je einer pro Figma-Screen)
-├── components/             15 wiederverwendbare Bausteine
+├── screens/                17 Bildschirme (je einer pro Figma-Screen)
+├── components/             22 wiederverwendbare Bausteine
 ├── logic/                  reine Rechenfunktionen ohne UI (+ Tests, Testdaten)
 ├── store/                  gemeinsamer Zustand (Login, Gruppen, Ausgaben)
 ├── services/               Zugriff auf Supabase (+ Mocks für Tests)
@@ -78,7 +80,7 @@ SettlUp/
 ├── __tests__/              Tests der ganzen App (Klickabläufe)
 ├── openspec/               Spezifikationen, Changes, Aufgabenlisten
 ├── .agents/skills/         OpenSpec-Befehle für den KI-Assistenten
-├── assets/                 App-Icon, Splash (Expo-Vorlage)
+├── assets/                 App-Icon und Splash-Bild (SettlUp-Logo)
 └── android/                natives Android-Studio-Projekt
 ```
 
@@ -122,7 +124,8 @@ Dort steht auch, welcher Figma-Screen und welche Spec dazugehören.
 | `AddExpenseScreen.js` | 11 | Neue Ausgabe Schritt 1: Gruppe, Zahler, Betrag über Ziffernfeld, Titel mit vorgeschlagener Kategorie. Auch zum Bearbeiten einer bestehenden Ausgabe. |
 | `SplitExpenseScreen.js` | 16, 17, 18 | Schritt 2 „Split it“ mit drei Reitern: **Equal** (Häkchen pro Person), **Pie** (Torte), **Items** (Posten zuordnen). „Save expense“ speichert. |
 | `SplitDoneScreen.js` | 19 | „Split done!“: Beleg-Karte, Anteile, wer wem wie viel schuldet. „Done“ oder „Add another expense“. |
-| `ExpenseDetailScreen.js` | 07 | Detail einer Ausgabe: Betrag, Datum, Kategorie, „Paid by“, Anteile pro Person (bei Pie mit Prozent, bei Items mit Posten). Stift = bearbeiten, „Delete expense“ = löschen mit Rückfrage. |
+| `ExpenseDetailScreen.js` | 07 | Detail einer Ausgabe: Betrag, Datum, Kategorie, „Paid by“, Anteile pro Person (bei Pie mit Prozent, bei Items mit Posten), Belegfoto falls vorhanden. Stift = bearbeiten, „Delete expense“ = löschen mit Rückfrage (Foto wird mitgelöscht). |
+| `GroupSettingsScreen.js` | – | „Group settings“ über das Zahnrad: Admins ändern Name, Icon und Währung (nur ohne Ausgaben), entfernen Mitglieder mit Saldo 0 und löschen die Gruppe. Alle laden ein und verlassen die Gruppe mit Saldo 0, sonst „Settle up first“. |
 | `ProfileScreen.js` | 22 | Tab „Profile“: Kopf mit Pillen (Gruppen, Freunde, Mitglied seit), Name ändern, Standardwährung (vorausgewählt in New group), Language, „Export expenses“ als CSV über das Teilen-Menü, Version, „Log out“. Ohne Notifications (keine Push-Nachrichten). |
 | `ActivityScreen.js` | 20 | Tab „Activity“: was in allen Gruppen passiert ist (Ausgaben, Zahlungen, Beitritte), nach Tagen, Chips All / Expenses / Payments / Members. Eine Ausgabe antippen öffnet das Detail im eigenen Stack des Tabs. |
 | `AllExpensesScreen.js` | 21 | Tab „All expenses“: Ausgaben aller Gruppen nach Tag, Chips „All“ / pro Gruppe, Kacheln Total, Your share, Expenses (bei mehreren Währungen eine Zeile pro Währung). Antippen öffnet das Detail im eigenen Stack des Tabs. |
@@ -152,6 +155,8 @@ Zerlegung in Bausteine nach Folie 02 S. 49 (Components) und Folie 04 S. 20–21,
 | `PlaceholderScreen.js` | Platzhalter für Tabs, die noch nicht gebaut sind. |
 | `NotFoundState.js` | „Group not found“ / „Expense not found“ mit „Go back“, wenn ein Screen eine gelöschte Gruppe oder Ausgabe öffnen soll. |
 | `ErrorBoundary.js` | Fängt Render-Fehler ab und zeigt „Something went wrong“ mit „Try again“ statt eines Absturzes. Liegt in `App.js` um die ganze App. |
+| `ReceiptPicker.js` | „Add receipt photo“ in Add/Edit expense: „Take photo“ oder „Choose from gallery“ (`expo-image-picker`), Vorschau mit „Replace“ und „Remove“. |
+| `ReceiptViewer.js` | Belegfoto im Detail: Vorschau, Tippen öffnet Vollbild mit „Close“. Lädt über einen signierten Link (`useReceiptUrl`). |
 | `useStatusBarStyle.js` | Eigener Hook: setzt die Statusleiste hell oder dunkel, sobald ein Screen sichtbar wird. |
 
 ### 4.4 `logic/` – Rechenfunktionen (ohne UI, mit Tests)
@@ -177,6 +182,7 @@ deshalb lassen sie sich mit Jest ohne Emulator testen. **Alle Beträge sind ganz
 | `splitSummary.js` | Zeilen für „Split done!“: wer schuldet dem Zahler wie viel. |
 | `authForm.js` | Prüft Sign-up/Sign-in-Eingaben und übersetzt Supabase-Fehler in verständliche Meldungen. |
 | `groupRows.js` | Wandelt Supabase-Zeilen (Gruppen, Mitglieder, Profile) in das Format der Screens um. |
+| `groupSettings.js` | Regeln für Group settings: Admin?, Währung änderbar?, darf ein Mitglied entfernt werden / darf ich gehen (Saldo 0), Gruppenname prüfen. |
 | `memberColors.js` | Feste Avatar-Farbe pro Person (du = Primärfarbe, andere aus der Figma-Palette). |
 | `fixtures/mallorcaTrip.js` | Testdaten „Mallorca Trip“ aus Figma 06/08, damit die Salden exakt wie in Figma herauskommen. |
 | `__tests__/*.test.js` | Logik-Tests: `splitAmount`, `settlement` (Salden + Settle-up), `formatMoney`, `expenses`, `unequalSplits`, `authAndGroups`, `colors` (Kontrast der Textfarben ≥ 4,5:1), `allExpenses`, `groupStats`, `activityFeed`, `profile`. |
@@ -202,7 +208,8 @@ Tests austauschen.
 | --- | --- |
 | `supabase.js` | Erstellt den Supabase-Client mit URL/Key aus `.env`. Speichert die Session in AsyncStorage (Folie 04 S. 39–40) und reagiert auf `AppState` (Folie 05 S. 34). |
 | `authService.js` | `getCurrentUser`, `signUp`, `signIn`, `signOut` über Supabase Auth, `updateProfile` (Name, Standardwährung). |
-| `groupService.js` | `fetchGroups` (eigene Gruppen laden) und `createGroup`. |
+| `groupService.js` | `fetchGroups` (eigene Gruppen laden), `createGroup`, `updateGroup`, `removeMember`, `leaveGroup`, `deleteGroup`. |
+| `receiptService.js` | Belegfotos im privaten Bucket `receipts`: `attachReceipt` (hochladen), `detachReceipt`, `removeReceiptFile`, `receiptUrl` (signierter Link, 1 Stunde). |
 | `__mocks__/authService.js` | Ersatz für Tests: „Emanuel“ ist angemeldet, ohne Internet. |
 | `__mocks__/groupService.js` | Ersatz für Tests: liefert die Figma-Gruppen. |
 | `README.md` | Alte Notiz „kommt mit späteren Changes“ (inzwischen überholt). |
@@ -242,6 +249,9 @@ Einmal im Supabase-Dashboard unter **SQL Editor → New query → einfügen → 
 | --- | --- |
 | `20261129120000_add_auth.sql` | Tabelle `profiles` (Name, E-Mail, Währung, Sprache) zu jedem Konto, wird bei Registrierung automatisch angelegt; Zugriffsregeln (RLS). |
 | `20261129130000_add_groups.sql` | Tabellen `groups` und `group_members`, Funktion zum Anlegen einer Gruppe mit dir als Admin, Zugriffsregeln: man sieht nur eigene Gruppen. |
+| `20261215120000_add_group_management.sql` | Status `left`, Funktionen `update_group`, `remove_member`, `leave_group`, `delete_group`; prüft Admin-Rolle und Saldo 0 auf dem Server. |
+| `20261215130000_add_receipt_photos.sql` | Spalte `expenses.receipt_path`, privater Storage-Bucket `receipts`, nur Mitglieder der Gruppe dürfen Fotos sehen und ändern. |
+| `20261215140000_add_delete_settlement.sql` | Funktion `delete_settlement`: Zahler, Empfänger oder wer die Zahlung eingetragen hat, kann sie jederzeit löschen (Tab Activity). |
 
 ### 4.10 `openspec/` – Planung und Anforderungen
 
@@ -266,7 +276,7 @@ Offene Changes: `setup-project` (Grundgerüst), `add-settle-up-engine` (Rechenlo
 | --- | --- |
 | `.agents/skills/openspec-*` | Befehle für den KI-Assistenten (propose, apply, archive …), von OpenSpec erzeugt. |
 | `android/` | Natives Projekt für Android Studio (Folie 03 S. 17), von Expo erzeugt. Claude hat nur `android/gradle.properties` angepasst: `android.cmakeVersion=3.31.6` (Windows-Fix für lange Pfade) und `reactNativeArchitectures=arm64-v8a,x86_64` (schnellerer Build). |
-| `assets/` | App-Icon und Splash aus der Expo-Vorlage (Folie 03 S. 12), noch nicht ersetzt. |
+| `assets/` | App-Icon und Splash-Bild mit dem SettlUp-Logo (Quelle `design/icon-final/`), eingebunden über `app.json`. |
 
 ---
 

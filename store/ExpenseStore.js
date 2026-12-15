@@ -9,6 +9,9 @@
  * bei einem Fehler nichts Falsches angezeigt wird.
  * add-balances-screen: Ausgleichszahlungen kommen aus Supabase (services/settlementService.js);
  * „Mark as paid“ und „Undo“ warten ebenfalls auf den Server.
+ * add-group-management: Gruppe bearbeiten, Mitglied entfernen, verlassen, löschen.
+ * add-receipt-photos: Belegfoto einer gespeicherten Ausgabe setzen, ersetzen oder entfernen;
+ * beim Löschen einer Ausgabe wird ihr Foto mitgelöscht.
  * Specs: openspec/specs/expenses/spec.md, openspec/specs/groups/spec.md,
  * openspec/changes/add-balances-screen/specs/group-balances/spec.md
  */
@@ -16,6 +19,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer 
 import * as groupService from '../services/groupService';
 import * as expenseService from '../services/expenseService';
 import * as settlementService from '../services/settlementService';
+import * as receiptService from '../services/receiptService';
 import { computeBalances } from '../logic/computeBalances';
 
 const StoreContext = createContext(null);
@@ -139,9 +143,32 @@ export function ExpenseStoreProvider({ children, currentUser }) {
         dispatch({ type: 'update', groupId, expense: saved });
         return saved;
       },
-      async deleteExpense(groupId, expenseId) {
+      /** `receiptPath` der Ausgabe mitgeben, damit ihr Foto ebenfalls gelöscht wird. */
+      async deleteExpense(groupId, expenseId, receiptPath = null) {
         await expenseService.deleteExpense(expenseId);
         dispatch({ type: 'delete', groupId, expenseId });
+        await receiptService.removeReceiptFile(receiptPath);
+      },
+      /**
+       * Foto einer schon gespeicherten Ausgabe: `uri` lädt ein neues hoch (ersetzt ein altes),
+       * `null` entfernt es. Gibt die Ausgabe mit dem neuen `receiptPath` zurück.
+       */
+      async setReceipt(groupId, expense, uri) {
+        const { receiptPath: oldPath, ...rest } = expense;
+        let updated = rest;
+        if (uri) {
+          // Der Pfad bleibt beim Ersetzen gleich; receiptVersion sorgt dafür, dass die Detailansicht
+          // einen neuen signierten Link holt und nicht das alte Foto weiter zeigt.
+          updated = {
+            ...rest,
+            receiptPath: await receiptService.attachReceipt(groupId, expense.id, uri),
+            receiptVersion: Date.now(),
+          };
+        } else if (oldPath) {
+          await receiptService.detachReceipt(expense.id, oldPath);
+        }
+        dispatch({ type: 'update', groupId, expense: updated });
+        return updated;
       },
       /** Vorschlag `{ from, to, amountCents }` als bezahlt eintragen; gibt die gespeicherte Zahlung zurück. */
       async markAsPaid(groupId, payment) {
@@ -149,9 +176,32 @@ export function ExpenseStoreProvider({ children, currentUser }) {
         dispatch({ type: 'addSettlement', groupId, settlement });
         return settlement;
       },
+      /** fix-emulator-findings: Zahlung später löschen, z. B. aus dem Tab Activity. */
+      async deleteSettlement(groupId, settlementId) {
+        await settlementService.deleteSettlement(settlementId);
+        dispatch({ type: 'removeSettlement', groupId, settlementId });
+      },
       async undoSettlement(groupId, settlementId) {
         await settlementService.undoSettlement(settlementId);
         dispatch({ type: 'removeSettlement', groupId, settlementId });
+      },
+      // add-group-management: nach jeder Änderung werden die Gruppen neu geladen, damit
+      // Rollen, Mitglieder und Namen genau dem Stand der Datenbank entsprechen.
+      async updateGroup(groupId, form) {
+        await groupService.updateGroup(groupId, form);
+        await reloadGroups();
+      },
+      async removeMember(groupId, userId) {
+        await groupService.removeMember(groupId, userId);
+        await reloadGroups();
+      },
+      async leaveGroup(groupId) {
+        await groupService.leaveGroup(groupId);
+        await reloadGroups();
+      },
+      async deleteGroup(groupId) {
+        await groupService.deleteGroup(groupId);
+        await reloadGroups();
       },
     }),
     [reloadGroups, currentUser],

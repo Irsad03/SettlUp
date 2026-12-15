@@ -4,7 +4,7 @@
  * Screens rufen nur diese Funktionen auf, nie Supabase direkt. In Tests ersetzt
  * services/__mocks__/authService.js diese Datei.
  * add-profile: Profil mit Standardwährung und Registrierungsdatum, `updateProfile` (Figma 22).
- * Spec: openspec/changes/add-auth/specs/auth/spec.md,
+ * Spec: openspec/specs/auth/spec.md,
  * openspec/specs/profile/spec.md
  */
 import { requireSupabase } from './supabase';

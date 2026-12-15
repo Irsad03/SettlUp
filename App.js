@@ -14,6 +14,7 @@
  * add-balances-screen: „All square!“ (Figma 09) als Modal nach der letzten Zahlung.
  * add-all-expenses: eigener Stack im Tab All expenses (Liste → Detail einer Ausgabe, Figma 21/07).
  * add-activity: ebenso ein Stack im Tab Activity (Verlauf → Detail einer Ausgabe, Figma 20/07).
+ * add-group-management: „Group settings“ im Groups-Stack (Zahnrad in der Gruppe).
  * Navigation mit React Navigation wie in Folie 05 (Hands On Pt. 2).
  * fix-review-findings: Eine Error Boundary um die App zeigt bei Render-Fehlern
  * „Something went wrong“ mit „Try again“ statt die App zu schließen.
@@ -27,6 +28,7 @@ import { Feather } from '@expo/vector-icons';
 
 import GroupListScreen from './screens/GroupListScreen';
 import GroupDetailScreen from './screens/GroupDetailScreen';
+import GroupSettingsScreen from './screens/GroupSettingsScreen';
 import AddExpenseScreen from './screens/AddExpenseScreen';
 import SplitExpenseScreen from './screens/SplitExpenseScreen';
 import SplitDoneScreen from './screens/SplitDoneScreen';
@@ -68,6 +70,7 @@ function GroupsStackScreen() {
       <GroupsStack.Screen name="GroupList" component={GroupListScreen} />
       <GroupsStack.Screen name="GroupDetail" component={GroupDetailScreen} />
       <GroupsStack.Screen name="ExpenseDetail" component={ExpenseDetailScreen} />
+      <GroupsStack.Screen name="GroupSettings" component={GroupSettingsScreen} />
     </GroupsStack.Navigator>
   );
 }

@@ -5,11 +5,14 @@
  * Eine Ausgabe antippen öffnet die Detailseite im eigenen Stack des Tabs, „Back“ kommt hierher
  * zurück. Daten aus dem ExpenseStore; nach unten ziehen lädt neu. Zusammenstellen und Texte in
  * logic/activityFeed.js.
+ * fix-emulator-findings: Eine Zahlung, an der man beteiligt ist, lässt sich antippen und nach
+ * „Delete payment?“ löschen (auch nach den 5 Sekunden „Undo“).
  * Spec: openspec/specs/activity/spec.md
  */
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -25,6 +28,7 @@ import PrimaryButton from '../components/PrimaryButton';
 import useStatusBarStyle from '../components/useStatusBarStyle';
 import {
   ACTIVITY_FILTERS,
+  activityText,
   buildActivity,
   filterActivity,
   groupActivityByDay,
@@ -47,8 +51,45 @@ export default function ActivityScreen({ navigation }) {
   const people = usePeople();
   const currentUser = useCurrentUser();
   const { loading, error } = useGroupsStatus();
-  const { reloadGroups } = useExpenseActions();
+  const { reloadGroups, deleteSettlement } = useExpenseActions();
   const [filter, setFilter] = useState('all');
+
+  function canDeletePayment(payment) {
+    return [payment.from, payment.to, payment.createdBy].includes(currentUser.id);
+  }
+
+  function askDeletePayment(entry) {
+    const { sentence } = activityText(entry, currentUser.id, people);
+    Alert.alert(
+      'Delete payment?',
+      `"${sentence}" in ${entry.groupName} is removed for everyone and the balances are updated.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteSettlement(entry.groupId, entry.payment.id);
+            } catch (e) {
+              Alert.alert('Could not delete the payment', e.message);
+            }
+          },
+        },
+      ],
+    );
+  }
+
+  function onPressEntry(item) {
+    if (item.kind === 'expense') {
+      return () =>
+        navigation.navigate('ExpenseDetail', { groupId: item.groupId, expenseId: item.expense.id });
+    }
+    if (item.kind === 'payment' && canDeletePayment(item.payment)) {
+      return () => askDeletePayment(item);
+    }
+    return undefined;
+  }
 
   const sections = groupActivityByDay(filterActivity(buildActivity(groups), filter));
 
@@ -122,15 +163,7 @@ export default function ActivityScreen({ navigation }) {
               entry={item}
               userId={currentUser.id}
               people={people}
-              onPress={
-                item.kind === 'expense'
-                  ? () =>
-                      navigation.navigate('ExpenseDetail', {
-                        groupId: item.groupId,
-                        expenseId: item.expense.id,
-                      })
-                  : undefined
-              }
+              onPress={onPressEntry(item)}
             />
           </View>
         )}

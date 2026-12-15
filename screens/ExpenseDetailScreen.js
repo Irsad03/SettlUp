@@ -9,6 +9,8 @@
  * und Button zusammen sichtbar bleiben.
  * fix-review-findings: Gibt es die Ausgabe nicht mehr (anderswo gelöscht), zeigt der Screen
  * „Expense not found“ mit „Go back“ statt einer leeren Seite.
+ * add-receipt-photos: Hat die Ausgabe ein Belegfoto, zeigt „RECEIPT“ eine Vorschau (Tippen = Vollbild);
+ * beim Löschen der Ausgabe wird das Foto mitgelöscht.
  * Specs: openspec/specs/expenses/spec.md,
  * openspec/changes/fix-review-findings/specs/app-shell/spec.md
  */
@@ -19,6 +21,7 @@ import { Feather } from '@expo/vector-icons';
 import CategoryIcon from '../components/CategoryIcon';
 import MemberAvatar from '../components/MemberAvatar';
 import NotFoundState from '../components/NotFoundState';
+import ReceiptViewer from '../components/ReceiptViewer';
 import { useCurrentUser, useExpenseActions, useGroup, usePeople } from '../store/ExpenseStore';
 import { formatMoney } from '../logic/formatMoney';
 import { formatDay } from '../logic/expenseList';
@@ -62,7 +65,7 @@ export default function ExpenseDetailScreen({ navigation, route }) {
     setDeleting(true);
     setDeleteError(null);
     try {
-      await deleteExpense(groupId, expenseId);
+      await deleteExpense(groupId, expenseId, expense.receiptPath ?? null);
       navigation.goBack();
     } catch (error) {
       setDeleteError(error.message);
@@ -172,6 +175,12 @@ export default function ExpenseDetailScreen({ navigation, route }) {
             ))}
           </View>
         </>
+      )}
+
+      {expense.receiptPath && (
+        <View style={styles.receipt}>
+          <ReceiptViewer path={expense.receiptPath} version={expense.receiptVersion} />
+        </View>
       )}
 
       {deleteError && (
@@ -288,6 +297,10 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.xl,
     marginTop: spacing.xxl,
     marginBottom: spacing.s,
+  },
+  receipt: {
+    marginHorizontal: spacing.xl,
+    marginTop: spacing.s,
   },
   card: {
     backgroundColor: colors.card,

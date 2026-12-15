@@ -4,6 +4,18 @@ Ausgaben in Gruppen teilen und mit möglichst wenigen Zahlungen ausgleichen.
 React Native + Expo (JavaScript), Backend Supabase, Spec-Driven Development mit OpenSpec.
 Kursprojekt Mobile App Development, FHV WS2026/27.
 
+## Funktionen
+
+- Registrieren, anmelden, angemeldet bleiben (Supabase Auth)
+- Gruppen anlegen, per Code oder QR-Code beitreten, Gruppe bearbeiten (Name, Icon, Währung),
+  Mitglieder entfernen, Gruppe verlassen oder löschen
+- Ausgaben erfassen mit Kategorie-Vorschlag, gleich, per Tortendiagramm (Pie) oder nach Posten (Items) aufteilen
+- Belegfoto mit Kamera oder aus der Galerie, privat in Supabase Storage
+- Salden pro Gruppe, „Settle up“ mit möglichst wenigen Zahlungen
+- Alle Ausgaben, Aktivitäts-Feed, Statistik-Tab, Profil mit CSV-Export
+
+Nicht umgesetzt (Konzept „Could“): mehrere Währungen pro Ausgabe, Erinnerungen, PDF-Export.
+
 ## Voraussetzungen (einmal pro Laptop)
 
 Quelle: docs.expo.dev/workflow/android-studio-emulator, Kursfolien 03_HandsOnPt1 S. 3.
@@ -43,6 +55,9 @@ Neu bauen muss man nur, wenn eine Bibliothek mit nativem Code dazukommt.
    - `supabase/migrations/20261209120000_add_expenses.sql`
    - `supabase/migrations/20261209130000_add_group_invites.sql`
    - `supabase/migrations/20261209140000_add_settlements.sql`
+   - `supabase/migrations/20261215120000_add_group_management.sql`
+   - `supabase/migrations/20261215130000_add_receipt_photos.sql` (legt auch den privaten Bucket `receipts` an)
+   - `supabase/migrations/20261215140000_add_delete_settlement.sql`
 3. Zum Testen einfacher: **Authentication → Sign In / Providers → Email → „Confirm email“ aus**.
    Sonst muss jede neue Person erst den Link in der Bestätigungs-Mail öffnen.
 4. Nach einer Änderung an `.env` den Dev-Server neu starten (`npm start`).
@@ -117,7 +132,8 @@ die Bibliothek ein Config-Plugin in `app.json` braucht (z. B. Kamera-Rechte). **
 ## Spec-Driven mit OpenSpec
 
 Jede Funktion ist ein Change in `openspec/changes/<name>/` (proposal, specs, design, tasks).
-Nach dem Archivieren stehen die Anforderungen in `openspec/specs/`.
+Nach dem Archivieren stehen die Anforderungen in `openspec/specs/`. Stand 15.12.: alle Changes
+archiviert (`openspec/changes/archive/`), 14 Specs in `openspec/specs/`.
 
 ```bash
 openspec list                 # offene Changes

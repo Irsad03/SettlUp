@@ -150,7 +150,7 @@ describe('Requirement: All square', () => {
       title: 'Boat tour',
       paidBy: 'anna',
       amountCents: 12035,
-      spentAt: localDate(7),
+      spentAt: localDate(6), // erster Ausgabentag und heute mitgezählt: 7 days
       category: 'activities',
       splitMode: 'equal',
       shares: { lisa: 2195, max: 9840 },

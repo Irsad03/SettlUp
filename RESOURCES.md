@@ -15,6 +15,7 @@ Kursfolie 01 S. 8: Alle verwendeten Ressourcen mit Herkunft und Lizenz auflisten
 | @react-native-async-storage/async-storage 2 | Angemeldet bleiben (Session auf dem Gerät) | https://github.com/react-native-async-storage/async-storage | MIT |
 | react-native-url-polyfill 4 | URL-Unterstützung für supabase-js | https://github.com/charpeni/react-native-url-polyfill | MIT |
 | react-native-qrcode-svg 6 | QR-Code mit dem Join-Code auf Invite people (Figma 04) | https://github.com/Expensify/react-native-qrcode-svg | MIT |
+| expo-image-picker | Belegfoto mit Kamera oder aus der Galerie (add-receipt-photos) | https://docs.expo.dev/versions/latest/sdk/imagepicker/ | MIT |
 | expo-clipboard | „Copy code“ auf Invite people (Figma 04) | https://docs.expo.dev/versions/latest/sdk/clipboard/ | MIT |
 | Supabase | Backend (Auth, Postgres) | https://supabase.com | Dienst, Free Plan |
 | Farben und Layout | Design | Figma „SplitSmart – Prototype“, eigenes Team-Design | eigenes Werk |
@@ -22,4 +23,5 @@ Kursfolie 01 S. 8: Alle verwendeten Ressourcen mit Herkunft und Lizenz auflisten
 | Jest, jest-expo | Tests | https://jestjs.io | MIT |
 | OpenSpec | Spec-Driven Development | https://openspec.dev | MIT |
 | App-Icon (`assets/icon.png`, `android-icon-*.png`, `favicon.png`; Quelle `design/icon-final/`) | Geteiltes „S“ in Weiß, Koralle, Mint | KI-generiert mit Recraft (recraft.ai, Modell recraftv4.1), Free-Plan | Nutzung laut Recraft-Bedingungen für den Free-Plan (vor Store-Veröffentlichung prüfen) |
-| Splash-Icon `assets/splash-icon.png` | Splash (wird noch ersetzt) | Expo Blank-Template | MIT |
+| Splash-Icon `assets/splash-icon.png` (Kopie von `design/icon-final/settlup-icon-1024.png`) | Splash-Screen beim App-Start, Hintergrund `#1F114D` | KI-generiert mit Recraft (wie App-Icon) | wie App-Icon |
+| expo-splash-screen | Splash-Screen konfigurieren (Config-Plugin in `app.json`) | https://docs.expo.dev/versions/v58.0.0/sdk/splash-screen/ | MIT |

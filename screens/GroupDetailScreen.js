@@ -12,6 +12,7 @@
  * nach der letzten Zahlung öffnet All square (Figma 09). Dort gibt es keinen „Add expense“-Button.
  * add-statistics: Reiter „Stats“ mit Kategorien, „Paid per person“ und Kennzahlen (Figma 10,
  * components/StatsTab.js). Auch dort kein „Add expense“-Button.
+ * add-group-management: Zahnrad oben rechts öffnet Group settings (screens/GroupSettingsScreen.js).
  * Specs: openspec/specs/expenses/spec.md,
  * openspec/specs/group-statistics/spec.md,
  * openspec/changes/add-balances-screen/specs/group-balances/spec.md
@@ -86,15 +87,26 @@ export default function GroupDetailScreen({ navigation, route }) {
             </Text>
             <Text style={styles.breadcrumb}>Group › {TABS.find((t) => t.value === tab).label}</Text>
           </View>
-          <Pressable
-            style={styles.iconButton}
-            onPress={() => navigation.navigate('InvitePeople', { groupId: group.id })}
-            hitSlop={4}
-            accessibilityRole="button"
-            accessibilityLabel="Invite people"
-          >
-            <Feather name="user-plus" size={20} color={colors.onDark} />
-          </Pressable>
+          <View style={styles.rightButtons}>
+            <Pressable
+              style={styles.iconButton}
+              onPress={() => navigation.navigate('InvitePeople', { groupId: group.id })}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel="Invite people"
+            >
+              <Feather name="user-plus" size={20} color={colors.onDark} />
+            </Pressable>
+            <Pressable
+              style={styles.iconButton}
+              onPress={() => navigation.navigate('GroupSettings', { groupId: group.id })}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel="Group settings"
+            >
+              <Feather name="settings" size={20} color={colors.onDark} />
+            </Pressable>
+          </View>
         </View>
 
         <View style={styles.summaryRow}>
@@ -218,6 +230,10 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  rightButtons: {
+    flexDirection: 'row',
+    gap: spacing.s,
   },
   iconButton: {
     width: 40,

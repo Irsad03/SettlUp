@@ -42,6 +42,7 @@ export function __reset() {
   fetchSettlements.mockClear();
   markAsPaid.mockClear();
   undoSettlement.mockClear();
+  deleteSettlement.mockClear();
 }
 
 export function __failNext(message) {
@@ -75,6 +76,14 @@ export const markAsPaid = jest.fn(async (groupId, payment) => {
   };
   (data[groupId] ??= []).push(saved);
   return clone(saved);
+});
+
+export const deleteSettlement = jest.fn(async (id) => {
+  maybeFail();
+  const data = all();
+  for (const groupId of Object.keys(data)) {
+    data[groupId] = data[groupId].filter((s) => s.id !== id);
+  }
 });
 
 export const undoSettlement = jest.fn(async (id) => {

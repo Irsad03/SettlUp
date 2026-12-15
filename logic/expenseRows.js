@@ -5,6 +5,8 @@
  * zusätzlich `percents`, bei Items `items`), das Datum heißt `spent_at`.
  * App: `{ id, title, amountCents, paidBy, spentAt, category, splitMode, shares, percents?, items?,
  * createdBy, createdAt }` wie seit add-expenses.
+ * add-receipt-photos: `receipt_path` wird zu `receiptPath` (nur wenn ein Foto da ist). Beim Speichern
+ * bleibt die Spalte unberührt; das Foto setzt services/receiptService.js.
  * Spec: openspec/specs/expenses/spec.md
  */
 
@@ -24,6 +26,7 @@ export function expenseFromRow(row) {
   };
   if (expense.splitMode === 'pie' && row.percents) expense.percents = row.percents;
   if (expense.splitMode === 'items' && Array.isArray(row.items)) expense.items = row.items;
+  if (row.receipt_path) expense.receiptPath = row.receipt_path;
   return expense;
 }
 
