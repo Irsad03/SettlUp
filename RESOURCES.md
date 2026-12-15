@@ -21,4 +21,5 @@ Kursfolie 01 S. 8: Alle verwendeten Ressourcen mit Herkunft und Lizenz auflisten
 | Testing Library (React Native) | Navigationstests | https://callstack.github.io/react-native-testing-library | MIT |
 | Jest, jest-expo | Tests | https://jestjs.io | MIT |
 | OpenSpec | Spec-Driven Development | https://openspec.dev | MIT |
-| Platzhalter-Icons in `assets/` | App-Icon, Splash (werden in release-polish ersetzt) | Expo Blank-Template | MIT |
+| App-Icon (`assets/icon.png`, `android-icon-*.png`, `favicon.png`; Quelle `design/icon-final/`) | Geteiltes „S“ in Weiß, Koralle, Mint | KI-generiert mit Recraft (recraft.ai, Modell recraftv4.1), Free-Plan | Nutzung laut Recraft-Bedingungen für den Free-Plan (vor Store-Veröffentlichung prüfen) |
+| Splash-Icon `assets/splash-icon.png` | Splash (wird noch ersetzt) | Expo Blank-Template | MIT |
