@@ -37,6 +37,7 @@ Die Abschnitte 3 bis 5 beschreiben diesen Ordner.
 | **Ausgabe aufteilen (Equal / Pie / Items)** | `screens/SplitExpenseScreen.js`, Torte: `components/PieSplit.js` + `logic/pieSplit.js`, Posten: `components/ItemsSplit.js` + `logic/itemSplit.js` |
 | **„Split done!“-Seite** | `screens/SplitDoneScreen.js`, `logic/splitSummary.js` |
 | **Detail einer Ausgabe, Bearbeiten, Löschen** | `screens/ExpenseDetailScreen.js` |
+| **Alle Ausgaben aller Gruppen (Tab „All expenses“)** | `screens/AllExpensesScreen.js`, Filter und Summen: `logic/allExpenses.js` |
 | **Rechenlogik: Anteile, Salden, Settle-up** | `logic/splitAmount.js`, `logic/computeBalances.js`, `logic/settleUp.js` |
 | **Beträge als „€96.00“ anzeigen** | `logic/formatMoney.js` |
 | **Gemeinsamer Zustand (Gruppen, Ausgaben)** | `store/ExpenseStore.js` (Context + useReducer, Folie 04 S. 38) |
@@ -121,7 +122,7 @@ Dort steht auch, welcher Figma-Screen und welche Spec dazugehören.
 | `ExpenseDetailScreen.js` | 07 | Detail einer Ausgabe: Betrag, Datum, Kategorie, „Paid by“, Anteile pro Person (bei Pie mit Prozent, bei Items mit Posten). Stift = bearbeiten, „Delete expense“ = löschen mit Rückfrage. |
 | `SettingsScreen.js` | 22 (Teil) | Tab „Profile“: Name, E-Mail, „Log out“. Rest von Figma 22 kommt später. |
 | `ActivityScreen.js` | – | Tab „Activity“, vorerst Platzhalter. |
-| `AllExpensesScreen.js` | – | Tab „All expenses“, vorerst Platzhalter. |
+| `AllExpensesScreen.js` | 21 | Tab „All expenses“: Ausgaben aller Gruppen nach Tag, Chips „All“ / pro Gruppe, Kacheln Total, Your share, Expenses (bei mehreren Währungen eine Zeile pro Währung). Antippen öffnet das Detail im eigenen Stack des Tabs. |
 
 ### 4.3 `components/` – wiederverwendbare Bausteine
 
@@ -138,7 +139,7 @@ Zerlegung in Bausteine nach Folie 02 S. 49 (Components) und Folie 04 S. 20–21,
 | `GroupCard.js` | Karte einer Gruppe in der Liste: Icon, Name, Mitglieder, eigener Saldo in Grün/Rot/Grau. |
 | `GroupIcon.js` | Zeichnet eines der sechs Gruppen-Icons. |
 | `MemberAvatar.js` | Runder Avatar mit Anfangsbuchstaben, optional überlappend. |
-| `ExpenseRow.js` | Eine Zeile der Ausgabenliste: Kategorie-Icon, Titel, „Anna paid“, „you owe“/„you lent“. |
+| `ExpenseRow.js` | Eine Zeile der Ausgabenliste: Kategorie-Icon, Titel, „Anna paid“, „you owe“/„you lent“. Mit `groupName` (All expenses) „Mallorca Trip · Anna paid“. |
 | `CategoryIcon.js` | Quadratische Kachel mit Kategorie-Icon (Essen, Einkauf, Auto …). |
 | `PieSplit.js` | Tortendiagramm zum Aufteilen (Figma 17): ziehbare Griffe, Personen antippen zum Entfernen. Zeichnet mit `react-native-svg`, Ziehen mit `PanResponder`. |
 | `ItemsSplit.js` | Posten erfassen und Personen zuordnen (Figma 18), Anzeige „€62.00 of €96.00 assigned“. Antippen statt Drag-and-drop. Mülleimer in der Zeile des gewählten Postens, Hinweis „ADD AN ITEM FIRST“ / „TAP AN ITEM ABOVE“. |
@@ -161,6 +162,7 @@ deshalb lassen sie sich mit Jest ohne Emulator testen. **Alle Beträge sind ganz
 | `amountInput.js` | Logik des Ziffernfelds: Tastendruck verarbeiten, Text ↔ Cent umrechnen. |
 | `suggestCategory.js` | Schlägt aus dem Titel eine Kategorie vor („Dinner“ → Food). Vergleicht ganze Wörter. |
 | `expenseList.js` | Ausgabenliste nach Tag gruppieren, Datumstexte, „you owe / you lent“ für die angemeldete Person. |
+| `allExpenses.js` | Tab „All expenses“: Ausgaben aller Gruppen sammeln (`collectExpenses`), Filter-Chips, Summen pro Währung (`expenseTotals`). |
 | `pieSplit.js` | Mathematik der Torte: Prozent ↔ Winkel, Griffe verschieben, Prozente ergeben immer 100. |
 | `itemSplit.js` | Posten: Betrag einlesen („22,5“ → 2250), Personen zuordnen, prüfen ob alles zugeordnet ist. |
 | `splitSummary.js` | Zeilen für „Split done!“: wer schuldet dem Zahler wie viel. |
@@ -168,7 +170,7 @@ deshalb lassen sie sich mit Jest ohne Emulator testen. **Alle Beträge sind ganz
 | `groupRows.js` | Wandelt Supabase-Zeilen (Gruppen, Mitglieder, Profile) in das Format der Screens um. |
 | `memberColors.js` | Feste Avatar-Farbe pro Person (du = Primärfarbe, andere aus der Figma-Palette). |
 | `fixtures/mallorcaTrip.js` | Testdaten „Mallorca Trip“ aus Figma 06/08, damit die Salden exakt wie in Figma herauskommen. |
-| `__tests__/*.test.js` | Logik-Tests: `splitAmount`, `settlement` (Salden + Settle-up), `formatMoney`, `expenses`, `unequalSplits`, `authAndGroups`, `colors` (Kontrast der Textfarben ≥ 4,5:1). |
+| `__tests__/*.test.js` | Logik-Tests: `splitAmount`, `settlement` (Salden + Settle-up), `formatMoney`, `expenses`, `unequalSplits`, `authAndGroups`, `colors` (Kontrast der Textfarben ≥ 4,5:1), `allExpenses`. |
 
 ### 4.5 `store/` – gemeinsamer Zustand
 

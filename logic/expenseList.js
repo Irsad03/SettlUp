@@ -83,5 +83,7 @@ export function myPart(expense, userId) {
 
 /** "You paid" / "Anna paid" */
 export function paidByText(expense, userId, people) {
-  return expense.paidBy === userId ? 'You paid' : `${people[expense.paidBy].name} paid`;
+  if (expense.paidBy === userId) return 'You paid';
+  const name = people?.[expense.paidBy]?.name;
+  return name ? `${name} paid` : 'Someone paid';
 }
