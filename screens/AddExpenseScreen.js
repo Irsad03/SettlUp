@@ -5,6 +5,8 @@
  * „Next: split …“ führt zu SplitExpenseScreen. Die Karte „Scan receipt“ ist entfernt,
  * weil der Belegscan gestrichen ist (fix-review-findings).
  * Mit `expenseId` in den Route-Params wird eine bestehende Ausgabe bearbeitet.
+ * add-receipt-photos: optional ein Belegfoto (components/ReceiptPicker.js). Es reist im Entwurf
+ * mit (`draft.receipt`) und wird erst nach dem Speichern in SplitExpenseScreen hochgeladen.
  * Specs: openspec/specs/expenses/spec.md,
  * openspec/changes/fix-review-findings/specs/expenses/spec.md
  */
@@ -12,9 +14,12 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
+import GroupIcon from '../components/GroupIcon';
 import MemberAvatar from '../components/MemberAvatar';
 import NotFoundState from '../components/NotFoundState';
 import PrimaryButton from '../components/PrimaryButton';
+import ReceiptPicker from '../components/ReceiptPicker';
+import { useReceiptUrl } from '../components/ReceiptViewer';
 import { useCurrentUser, useGroup, usePeople } from '../store/ExpenseStore';
 import { centsToText, pressKey, textToCents } from '../logic/amountInput';
 import { nextCategory, suggestCategory } from '../logic/suggestCategory';
@@ -48,6 +53,10 @@ export default function AddExpenseScreen({ navigation, route }) {
   const [manualCategory, setManualCategory] = useState(existing?.category ?? null);
   const [paidBy, setPaidBy] = useState(existing?.paidBy ?? currentUser.id);
   const [choosingPayer, setChoosingPayer] = useState(false);
+  // Neues lokales Foto oder null; `receiptRemoved` merkt, dass das gespeicherte weg soll.
+  const [receiptUri, setReceiptUri] = useState(null);
+  const [receiptRemoved, setReceiptRemoved] = useState(false);
+  const savedReceiptUrl = useReceiptUrl(receiptRemoved ? null : existing?.receiptPath);
 
   if (!group) {
     return <NotFoundState message="Group not found" onBack={() => navigation.goBack()} />;
@@ -58,11 +67,22 @@ export default function AddExpenseScreen({ navigation, route }) {
   const categoryInfo = getCategory(category);
   const canContinue = amountCents > 0 && title.trim().length > 0;
 
+  let receipt = null;
+  if (receiptUri) receipt = { uri: receiptUri };
+  else if (receiptRemoved && existing?.receiptPath) receipt = { remove: true };
+
+  const changeReceipt = (uri) => {
+    setReceiptUri(uri);
+    if (!uri) setReceiptRemoved(true);
+  };
+  const shownReceipt =
+    receiptUri ?? (existing?.receiptPath && !receiptRemoved ? savedReceiptUrl ?? '' : null);
+
   const next = () => {
     navigation.navigate('SplitExpense', {
       groupId,
       expenseId,
-      draft: { title: title.trim(), amountCents, category, paidBy },
+      draft: { title: title.trim(), amountCents, category, paidBy, receipt },
     });
   };
 
@@ -91,7 +111,7 @@ export default function AddExpenseScreen({ navigation, route }) {
       >
         <View style={styles.chips}>
           <View style={styles.chip}>
-            <Feather name={group.icon} size={14} color={colors.primary} />
+            <GroupIcon icon={group.icon} size={14} color={colors.primary} />
             <Text style={styles.chipText}>{group.name}</Text>
           </View>
           <Pressable
@@ -168,6 +188,8 @@ export default function AddExpenseScreen({ navigation, route }) {
             ? 'Tap the category to change it'
             : 'Category is suggested from the title'}
         </Text>
+
+        <ReceiptPicker uri={shownReceipt} onChange={changeReceipt} />
 
         <View style={styles.keypad}>
           {KEYS.map((row) => (

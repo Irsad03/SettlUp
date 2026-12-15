@@ -5,6 +5,7 @@
  * WG Dornbirn mit Beitrittszeiten; Zahlungen setzt der Test selbst.
  * Spec: openspec/specs/activity/spec.md
  */
+import { Alert } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import App from '../App';
 import * as groupService from '../services/groupService';
@@ -102,9 +103,51 @@ describe('Requirement: Open an expense from the activity', () => {
     expect(await screen.findByText('Everything that happened in your groups')).toBeTruthy();
   });
 
-  test('Payments and members are not tappable', async () => {
+  test('Members are not tappable', async () => {
     await openActivity();
     const row = screen.getByLabelText(/^Sara joined WG Dornbirn/);
+    expect(row.props.accessibilityRole).toBeUndefined();
+  });
+});
+
+describe('Requirement: Delete a payment from the activity', () => {
+  const othersPayment = () =>
+    settlementService.__setSettlements('mallorca-trip', [
+      { id: 'p2', from: 'max', to: 'anna', amountCents: 9840, createdBy: 'max', createdAt: new Date().toISOString() },
+    ]);
+
+  test('Scenario: Delete a wrong payment', async () => {
+    paymentToMe();
+    const alertSpy = jest.spyOn(Alert, 'alert');
+    await openActivity();
+    await fireEvent.press(screen.getByText('Lisa paid you €64.20'));
+    const [title, , buttons] = alertSpy.mock.calls.at(-1);
+    expect(title).toBe('Delete payment?');
+    await act(async () => {
+      await buttons.find((b) => b.text === 'Delete').onPress();
+    });
+    expect(settlementService.deleteSettlement).toHaveBeenCalledWith('p1');
+    expect(screen.queryByText('Lisa paid you €64.20')).toBeNull();
+    expect(settlementService.__stored()['mallorca-trip']).toEqual([]);
+    alertSpy.mockRestore();
+  });
+
+  test('Scenario: Keep the payment', async () => {
+    paymentToMe();
+    const alertSpy = jest.spyOn(Alert, 'alert');
+    await openActivity();
+    await fireEvent.press(screen.getByText('Lisa paid you €64.20'));
+    const [, , buttons] = alertSpy.mock.calls.at(-1);
+    expect(buttons.find((b) => b.text === 'Cancel').style).toBe('cancel');
+    expect(settlementService.deleteSettlement).not.toHaveBeenCalled();
+    expect(screen.getByText('Lisa paid you €64.20')).toBeTruthy();
+    alertSpy.mockRestore();
+  });
+
+  test('Scenario: Payment between others', async () => {
+    othersPayment();
+    await openActivity();
+    const row = screen.getByLabelText(/^Max paid Anna €98.40/);
     expect(row.props.accessibilityRole).toBeUndefined();
   });
 });

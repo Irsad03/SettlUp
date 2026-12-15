@@ -10,12 +10,14 @@
  * („Saving…“); schlägt es fehl, bleibt der Screen mit allen Werten offen und zeigt die Meldung.
  * fix-review-findings: Kopfzeile bei Equal aus den echten Anteilen („€33.33–€33.34“);
  * fehlt die Gruppe, „Group not found“ statt Absturz.
+ * add-receipt-photos: Nach dem Speichern wird ein Belegfoto aus `draft.receipt` hochgeladen (oder
+ * entfernt). Scheitert das, bleibt die Ausgabe gespeichert und eine Meldung erscheint.
  * Specs: openspec/specs/expense-splitting/spec.md,
- * openspec/changes/add-unequal-splits/specs/expense-splitting/spec.md,
+ * openspec/specs/expense-splitting/spec.md,
  * openspec/specs/expenses/spec.md
  */
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import ItemsSplit from '../components/ItemsSplit';
@@ -44,7 +46,7 @@ export default function SplitExpenseScreen({ navigation, route }) {
   useStatusBarStyle('dark');
   const { groupId, expenseId, draft } = route.params;
   const group = useGroup(groupId);
-  const { addExpense, updateExpense } = useExpenseActions();
+  const { addExpense, updateExpense, setReceipt } = useExpenseActions();
   const currentUser = useCurrentUser();
   const people = usePeople();
   const existing = group?.expenses.find((e) => e.id === expenseId);
@@ -95,9 +97,20 @@ export default function SplitExpenseScreen({ navigation, route }) {
     setPercents(equalPercents(next));
   };
 
+  // Das Foto kommt erst nach der Ausgabe, weil der Pfad ihre ID braucht.
+  const saveReceipt = async (saved, receipt) => {
+    if (!receipt) return;
+    try {
+      await setReceipt(groupId, saved, receipt.uri ?? null);
+    } catch {
+      Alert.alert('Receipt photo', 'The receipt photo could not be uploaded.');
+    }
+  };
+
   const save = async () => {
     if (saving) return;
-    const expense = { ...draft, splitMode: mode, shares };
+    const { receipt, ...fields } = draft;
+    const expense = { ...fields, splitMode: mode, shares };
     if (mode === 'pie') expense.percents = percents;
     if (mode === 'items') expense.items = items;
     setSaving(true);
@@ -105,10 +118,12 @@ export default function SplitExpenseScreen({ navigation, route }) {
     try {
       if (existing) {
         const { percents: _p, items: _i, ...rest } = existing;
-        await updateExpense(groupId, { ...rest, ...expense });
+        const saved = await updateExpense(groupId, { ...rest, ...expense });
+        await saveReceipt(saved, receipt);
         navigation.pop(2);
       } else {
         const created = await addExpense(groupId, { ...expense, spentAt: toDateKey() });
+        await saveReceipt(created, receipt);
         navigation.replace('SplitDone', { groupId, expenseId: created.id });
       }
     } catch (error) {

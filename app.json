@@ -22,7 +22,24 @@
     },
     "plugins": [
       "expo-font",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow SettlUp to use the camera to take a photo of a receipt.",
+          "photosPermission": "Allow SettlUp to pick a receipt photo from your library.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#1F114D"
+        }
+      ]
     ]
   }
 }

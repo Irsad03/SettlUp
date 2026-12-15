@@ -4,7 +4,7 @@
  * ziehbare Griffe zwischen den Stücken und darunter die Personen mit Betrag und Prozent.
  * Antippen einer Person nimmt sie heraus oder wieder dazu.
  * Zeichnen mit react-native-svg, Ziehen mit dem PanResponder aus React Native.
- * Spec: openspec/changes/add-unequal-splits/specs/expense-splitting/spec.md
+ * Spec: openspec/specs/expense-splitting/spec.md
  */
 import { useMemo, useRef } from 'react';
 import { PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';

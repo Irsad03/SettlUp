@@ -57,7 +57,7 @@ describe('all square (Figma 09)', () => {
     expect(isAllSquare(groupSettlement(group).balances)).toBe(false);
   });
 
-  test('3 payments, €184.55 settled, 7 days', () => {
+  test('3 payments, €184.55 settled, 7 days (2 to 8 Dec, both counted)', () => {
     const settled = {
       members: ['you', 'anna', 'lisa', 'max'],
       expenses: [{ spentAt: '2026-12-02', paidBy: 'anna', amountCents: 400, shares: { anna: 100, you: 100, lisa: 100, max: 100 } }],
@@ -67,7 +67,7 @@ describe('all square (Figma 09)', () => {
         { from: 'lisa', to: 'anna', amountCents: 2195 },
       ],
     };
-    expect(allSquareSummary(settled, new Date(2026, 11, 9))).toEqual({
+    expect(allSquareSummary(settled, new Date(2026, 11, 8))).toEqual({
       payments: 3,
       settledCents: 18455,
       days: 7,

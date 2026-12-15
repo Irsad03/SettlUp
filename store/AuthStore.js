@@ -5,7 +5,7 @@
  * entweder `{ id, name, email }` oder null. App.js zeigt je nachdem Welcome oder die Tabs.
  * add-profile: `user` hat zusätzlich `defaultCurrency` und `memberSince`; `updateProfile` speichert
  * Name oder Standardwährung und setzt den neuen User (Figma 22).
- * Spec: openspec/changes/add-auth/specs/auth/spec.md
+ * Spec: openspec/specs/auth/spec.md
  */
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import * as authService from '../services/authService';

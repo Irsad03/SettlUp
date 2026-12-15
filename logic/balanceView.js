@@ -55,8 +55,8 @@ export function isAllSquare(balances) {
 }
 
 /**
- * Zahlen für „All square!“: Anzahl Zahlungen, Summe und ganze Tage von der ersten Ausgabe bis
- * heute (mindestens 1).
+ * Zahlen für „All square!“: Anzahl Zahlungen, Summe und Tage von der ersten Ausgabe bis heute,
+ * beide Tage mitgezählt wie im Stats-Tab (fix-emulator-findings).
  */
 export function allSquareSummary(group, today = new Date()) {
   const settlements = group.settlements ?? [];
@@ -64,6 +64,6 @@ export function allSquareSummary(group, today = new Date()) {
   const dates = (group.expenses ?? []).map((e) => Date.parse(`${e.spentAt}T00:00:00Z`)).filter(Number.isFinite);
   const start = dates.length > 0 ? Math.min(...dates) : null;
   const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  const days = start === null ? 1 : Math.max(1, Math.round((todayUtc - start) / DAY));
+  const days = start === null ? 1 : Math.max(1, Math.round((todayUtc - start) / DAY) + 1);
   return { payments: settlements.length, settledCents, days };
 }

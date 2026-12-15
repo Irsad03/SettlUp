@@ -8,7 +8,7 @@
  * Die Karte „Notifications“ aus Figma fehlt bewusst: die App verschickt keine Push-Nachrichten.
  * Rechnen und CSV in logic/profile.js.
  * Specs: openspec/specs/profile/spec.md,
- * openspec/changes/add-auth/specs/auth/spec.md
+ * openspec/specs/auth/spec.md
  */
 import { useState } from 'react';
 import {

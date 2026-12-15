@@ -4,7 +4,7 @@
  * Person und wer dem Zahler wie viel schuldet. „Done“ schließt das Modal,
  * „Add another expense“ startet eine neue, leere Ausgabe in derselben Gruppe.
  * fix-review-findings: fehlt die Ausgabe, „Expense not found“ mit „Go back“.
- * Specs: openspec/changes/add-unequal-splits/specs/expense-splitting/spec.md,
+ * Specs: openspec/specs/expense-splitting/spec.md,
  * openspec/changes/fix-review-findings/specs/app-shell/spec.md
  */
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';

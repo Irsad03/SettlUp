@@ -2,7 +2,7 @@
  * authForm.js
  * Prüfungen für Sign up / Sign in und verständliche Fehlermeldungen (Change add-auth).
  * Reine Funktionen ohne Supabase, damit sie mit Jest testbar sind.
- * Spec: openspec/changes/add-auth/specs/auth/spec.md
+ * Spec: openspec/specs/auth/spec.md
  */
 
 export const MIN_PASSWORD = 6;

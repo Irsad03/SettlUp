@@ -3,7 +3,7 @@
  * Erster Screen ohne Anmeldung (Figma 01 Welcome): Logo, Slogan, Beispielkarte
  * „Mallorca Trip“ und das Blatt „Welcome“ mit „Get started“ (→ Sign up) und
  * „I already have an account“ (→ Sign in).
- * Spec: openspec/changes/add-auth/specs/auth/spec.md
+ * Spec: openspec/specs/auth/spec.md
  */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

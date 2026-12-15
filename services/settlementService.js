@@ -44,6 +44,12 @@ export async function markAsPaid(groupId, payment) {
 }
 
 /** Nur für die Person, die eingetragen hat, innerhalb von 5 Minuten. */
+/** fix-emulator-findings: Zahlung jederzeit löschen (Zahler, Empfänger oder wer sie eingetragen hat). */
+export async function deleteSettlement(id) {
+  const { error } = await requireSupabase().rpc('delete_settlement', { p_id: id });
+  if (error) fail(error, 'delete the payment');
+}
+
 export async function undoSettlement(id) {
   const { error } = await requireSupabase().rpc('undo_settlement', { p_id: id });
   if (error) fail(error, 'undo the payment');

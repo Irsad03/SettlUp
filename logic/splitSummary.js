@@ -1,7 +1,7 @@
 /**
  * splitSummary.js
  * Zeilen für „Split done!“ (Figma 19): wer nach dieser Ausgabe wem wie viel schuldet.
- * Spec: openspec/changes/add-unequal-splits/specs/expense-splitting/spec.md
+ * Spec: openspec/specs/expense-splitting/spec.md
  */
 
 /**

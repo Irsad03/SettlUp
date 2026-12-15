@@ -3,7 +3,7 @@
 ## 1. Supabase
 - [x] 1.1 `npx expo install @supabase/supabase-js @react-native-async-storage/async-storage`, RESOURCES.md ergänzen
 - [x] 1.2 `supabase/migrations/…_add_auth.sql`: Tabelle `profiles`, Trigger, RLS (lokal mit Postgres geprüft)
-- [ ] 1.3 SQL im Supabase SQL Editor ausführen
+- [x] 1.3 SQL im Supabase SQL Editor ausführen (15.12. geprüft: Tabelle `profiles` mit RLS und Trigger vorhanden)
 - [x] 1.4 `services/supabase.js` und `services/authService.js`, Mock in `services/__mocks__/`
 
 ## 2. Screens
@@ -15,4 +15,4 @@
 ## 3. Abschluss
 - [x] 3.1 Szenario-Tests in `__tests__/Auth.test.js`, `npm test` grün (98 Tests)
 - [x] 3.2 `openspec validate --all --strict`
-- [ ] 3.3 In Android Studio neu bauen, am Handy registrieren, neu starten, abmelden; danach archivieren
+- [x] 3.3 Im Development Build registriert, neu gestartet, abgemeldet (11 Konten in Supabase); Test am echten Handy folgt mit dem Release-Build. Archiviert am 15.12.

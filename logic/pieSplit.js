@@ -3,7 +3,7 @@
  * Logik des Tortendiagramms in „Split it – Pie“ (Figma 17). Die Anteile sind ganze Prozent
  * und ergeben immer 100. Intern werden sie als Grenzen zwischen den Stücken gespeichert:
  * Die Grenze oben (0 %) ist fest, die anderen lassen sich ziehen.
- * Spec: openspec/changes/add-unequal-splits/specs/expense-splitting/spec.md
+ * Spec: openspec/specs/expense-splitting/spec.md
  */
 
 export const MIN_PERCENT = 1;

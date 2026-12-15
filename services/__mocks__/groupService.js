@@ -23,6 +23,7 @@ export function __current() {
 export function __reset() {
   groups = null;
   nextId = 1;
+  [updateGroup, removeMember, leaveGroup, deleteGroup].forEach((fn) => fn.mockClear());
 }
 
 export const fetchGroups = jest.fn(async (currentUser) => {
@@ -47,4 +48,25 @@ export const createGroup = jest.fn(async ({ name, icon, currency }, currentUser)
   };
   groups = [...(groups ?? clone(figmaGroups)), group];
   return clone(group);
+});
+
+// add-group-management
+function changeGroup(groupId, change) {
+  groups = (groups ?? clone(figmaGroups)).map((g) => (g.id === groupId ? { ...g, ...change(g) } : g));
+}
+
+export const updateGroup = jest.fn(async (groupId, { name, icon, currency }) => {
+  changeGroup(groupId, () => ({ name: name.trim(), icon, iconColor: getGroupIcon(icon).color, currency }));
+});
+
+export const removeMember = jest.fn(async (groupId, userId) => {
+  changeGroup(groupId, (g) => ({ members: g.members.filter((id) => id !== userId) }));
+});
+
+export const leaveGroup = jest.fn(async (groupId) => {
+  groups = (groups ?? clone(figmaGroups)).filter((g) => g.id !== groupId);
+});
+
+export const deleteGroup = jest.fn(async (groupId) => {
+  groups = (groups ?? clone(figmaGroups)).filter((g) => g.id !== groupId);
 });

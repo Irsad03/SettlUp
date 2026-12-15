@@ -5,7 +5,7 @@
  * Vereinfachung: Antippen statt Drag-and-drop (siehe proposal.md von add-unequal-splits).
  * Der Mülleimer steht in der Zeile des ausgewählten Postens; über den Personen steht, was als
  * Nächstes zu tun ist (fix-review-findings, nach Lehrer-Feedback zur Vorabgabe).
- * Specs: openspec/changes/add-unequal-splits/specs/expense-splitting/spec.md,
+ * Specs: openspec/specs/expense-splitting/spec.md,
  * openspec/changes/fix-review-findings/specs/expense-splitting/spec.md
  */
 import { useState } from 'react';

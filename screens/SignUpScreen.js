@@ -3,7 +3,7 @@
  * Konto anlegen (Change add-auth): Name, E-Mail, Passwort und „Create account“.
  * Der Button ist erst aktiv, wenn alles passt (logic/authForm.js). Verlangt Supabase eine
  * Bestätigung per E-Mail, sagt die App das und öffnet Sign in.
- * Spec: openspec/changes/add-auth/specs/auth/spec.md
+ * Spec: openspec/specs/auth/spec.md
  */
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text } from 'react-native';

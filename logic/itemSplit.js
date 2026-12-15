@@ -2,7 +2,7 @@
  * itemSplit.js
  * Logik für „Split it – Items“ (Figma 18): Posten von Hand erfassen, Personen zuordnen,
  * prüfen ob alles zugeordnet ist. Die Aufteilung selbst macht splitByItems (splitAmount.js).
- * Spec: openspec/changes/add-unequal-splits/specs/expense-splitting/spec.md
+ * Spec: openspec/specs/expense-splitting/spec.md
  */
 import { splitByItems } from './splitAmount';
 
