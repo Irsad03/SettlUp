@@ -1,6 +1,6 @@
 # SettlUp – Dateiübersicht
 
-Stand: 2. Dezember 2026. Diese Datei erklärt jede Datei, die Claude im SettlUp-Projekt erstellt oder
+Stand: 15. Dezember 2026. Diese Datei erklärt jede Datei, die Claude im SettlUp-Projekt erstellt oder
 bearbeitet hat, und sagt, wo du was findest.
 
 Quellenangaben in Klammern beziehen sich auf die Kursfolien im Ordner `Slides`
@@ -14,10 +14,6 @@ Quellenangaben in Klammern beziehen sich auf die Kursfolien im Ordner `Slides`
 | Ort | Was ist das? | Damit arbeiten? |
 | --- | --- | --- |
 | `C:\Users\irsad\FHV\semester_5\Mobile_Anwendungsentwicklung\SettlUp` | **Die echte App.** Gleicher Ordner wie das GitHub-Repo `Irsad03/SettlUp`. Hier öffnest du VS Code und `android/` in Android Studio. | **Ja, das ist die Hauptquelle.** |
-| Projektdateien in Claude: `settlup-sync/auth-groups/` | Übergabeordner mit dem Stand von Login + Gruppen (29.11.). Inhaltlich gleich wie die Dateien auf deinem Laptop. | Nur zum Nachschauen |
-| Projektdateien in Claude: `settlup-sync/files/` | Älterer Übergabestand von „Pie/Items-Aufteilung“ (vor Login). Einige Screens sind dort veraltet. | Nein |
-| Projektdateien in Claude: `settlup-app/` | Erster Zwischenstand vom 26.11. (nur App-Grundgerüst). | Nein |
-| Projektdateien in Claude: `settlup-dashboard/spec-board.html` | Quelle der Status-Übersicht „SettlUp Spec-Board“ (https://claude.ai/artifact/MbCHQQUiCqzFH2FbD112PZ). | Zum Anschauen |
 
 **Kurz:** Alles, was du abgeben oder ändern willst, liegt im Ordner `SettlUp` auf deinem Laptop.
 Die Abschnitte 3 bis 5 beschreiben diesen Ordner.
@@ -298,35 +294,18 @@ mit `GroupCard` an.
 
 ---
 
-## 6. Dateien in den Claude-Projektdateien (nicht auf deinem Laptop)
-
-| Pfad | Was ist das? |
-| --- | --- |
-| `settlup-app/` | Erster Stand vom 26.11.: App-Shell mit Tabs, Gruppenliste, Platzhaltern, Logik-Tests, Change `add-app-shell`. Inzwischen überholt. |
-| `settlup-sync/README.md` | Ältere Fassung des README (ohne Supabase-Abschnitt). |
-| `settlup-sync/build.gradle` | Kopie von `android/build.gradle`, gleich wie auf deinem Laptop. |
-| `settlup-sync/supabase-setup.sql` | Beide Migrationen in einer Datei, zum Einfügen „alles auf einmal“. |
-| `settlup-sync/auth-groups/` | Übergabe Login + Gruppen (29.11.), gleich wie dein Laptop-Stand. |
-| `settlup-sync/files/` | Ältere Übergabe Pie/Items. `App.js`, `ExpenseDetailScreen.js`, `SplitDoneScreen.js`, `SplitExpenseScreen.js` sind dort **veraltet**. |
-| `settlup-dashboard/spec-board.html` | Status-Board aller 15 geplanten Changes (Figma-Abdeckung, Fortschritt). |
-
-## 7. Nicht von Claude
+## 6. Nicht von Claude
 
 - `Mobile_Anwendungsentwicklung/Slides/*` – Kursfolien
 - `SettlUp-App-Concept.docx`, `SettlUp-Intermediate-with-QA.pptx` – euer Konzept und die Präsentation
-- `index.js`, `assets/`, der Großteil von `android/` – Expo-Vorlage bzw. von Expo erzeugt
+- `index.js`, der Großteil von `android/` – Expo-Vorlage bzw. von Expo erzeugt
 - `.agents/skills/` – von OpenSpec erzeugt
 
 ---
 
-## 8. Hinweis zum Git-Stand
+## 7. Hinweis zur Abgabe
 
-Auf deinem Laptop sind 42 Dateien geändert oder neu, aber noch **nicht committet** (nur der erste
-Commit „Initial commit: SettlUp Expo app“ ist auf GitHub). Dazu gehören alle Login- und
-Gruppen-Dateien (`screens/SignInScreen.js`, `services/`, `supabase/`, `store/AuthStore.js` …).
-Vor der Vorabgabe am 6.12. solltest du sie committen und pushen.
-
-Für die Abgabe als ZIP: `node_modules` weglassen (Folie 01 S. 9).
+Für die Abgabe als ZIP: `node_modules` und `.env` weglassen (Folie 01 S. 9; `.env` enthält die Supabase-Zugangsdaten).
 
 ---
 
