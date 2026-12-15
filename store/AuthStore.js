@@ -3,6 +3,8 @@
  * Wer ist angemeldet? React Context für die ganze App (Change add-auth).
  * Beim Start wird die gespeicherte Session geladen (`loading`), danach ist `user`
  * entweder `{ id, name, email }` oder null. App.js zeigt je nachdem Welcome oder die Tabs.
+ * add-profile: `user` hat zusätzlich `defaultCurrency` und `memberSince`; `updateProfile` speichert
+ * Name oder Standardwährung und setzt den neuen User (Figma 22).
  * Spec: openspec/changes/add-auth/specs/auth/spec.md
  */
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
@@ -51,6 +53,11 @@ export function AuthProvider({ children }) {
         const signedIn = await authService.signIn(form);
         setUser(signedIn);
         return signedIn;
+      },
+      async updateProfile(changes) {
+        const updated = await authService.updateProfile(changes);
+        setUser(updated);
+        return updated;
       },
       async signOut() {
         await authService.signOut();

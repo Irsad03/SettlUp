@@ -3,6 +3,7 @@
  * Wandelt die Zeilen aus Supabase (groups mit group_members und profiles) in das Format,
  * das die Screens seit add-app-shell nutzen: `members: [userId]` und eine Tabelle
  * `people[userId] = { name, color }` (Change add-groups).
+ * add-activity: `joinedAt[userId]` (ISO-Text) für den Verlauf im Tab Activity.
  * Spec: openspec/specs/groups/spec.md
  */
 import { assignColors } from './memberColors';
@@ -24,6 +25,7 @@ export function groupFromRow(row) {
     createdBy: row.created_by,
     members: active.map((m) => m.user_id),
     roles: Object.fromEntries(active.map((m) => [m.user_id, m.role])),
+    joinedAt: Object.fromEntries(active.filter((m) => m.joined_at).map((m) => [m.user_id, m.joined_at])),
     expenses: [],
     settlements: [],
   };

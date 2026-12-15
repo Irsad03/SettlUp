@@ -4,6 +4,7 @@
  * Standardwährung, Mitglieder („You · Admin“) und die Karte „Invite people“
  * (Hinweis: erst anlegen, dann in der Gruppe über „⋯“ einladen – add-group-invites, Figma 04).
  * „Create group“ speichert in Supabase und öffnet die neue Gruppe.
+ * add-profile: die Standardwährung aus dem Profil ist vorausgewählt.
  * Specs: openspec/specs/groups/spec.md,
  * openspec/specs/group-invites/spec.md
  */
@@ -33,7 +34,7 @@ export default function NewGroupScreen({ navigation }) {
   const { createGroup } = useExpenseActions();
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('sun');
-  const [currency, setCurrency] = useState('EUR');
+  const [currency, setCurrency] = useState(currentUser.defaultCurrency ?? 'EUR');
   const [choosingCurrency, setChoosingCurrency] = useState(false);
   const [busy, setBusy] = useState(false);
 

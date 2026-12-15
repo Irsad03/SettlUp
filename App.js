@@ -13,6 +13,7 @@
  * add-group-invites: „Invite people“ (Figma 04) und „Join group“ (Figma 05) als Modals.
  * add-balances-screen: „All square!“ (Figma 09) als Modal nach der letzten Zahlung.
  * add-all-expenses: eigener Stack im Tab All expenses (Liste → Detail einer Ausgabe, Figma 21/07).
+ * add-activity: ebenso ein Stack im Tab Activity (Verlauf → Detail einer Ausgabe, Figma 20/07).
  * Navigation mit React Navigation wie in Folie 05 (Hands On Pt. 2).
  * fix-review-findings: Eine Error Boundary um die App zeigt bei Render-Fehlern
  * „Something went wrong“ mit „Try again“ statt die App zu schließen.
@@ -32,7 +33,7 @@ import SplitDoneScreen from './screens/SplitDoneScreen';
 import ExpenseDetailScreen from './screens/ExpenseDetailScreen';
 import ActivityScreen from './screens/ActivityScreen';
 import AllExpensesScreen from './screens/AllExpensesScreen';
-import SettingsScreen from './screens/SettingsScreen';
+import ProfileScreen from './screens/ProfileScreen';
 import WelcomeScreen from './screens/WelcomeScreen';
 import SignUpScreen from './screens/SignUpScreen';
 import SignInScreen from './screens/SignInScreen';
@@ -51,6 +52,7 @@ import { AuthProvider, useAuth } from './store/AuthStore';
 const RootStack = createNativeStackNavigator();
 const GroupsStack = createNativeStackNavigator();
 const AllExpensesStack = createNativeStackNavigator();
+const ActivityStack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 const TAB_ICONS = {
@@ -79,6 +81,15 @@ function AllExpensesStackScreen() {
   );
 }
 
+function ActivityStackScreen() {
+  return (
+    <ActivityStack.Navigator screenOptions={{ headerShown: false }}>
+      <ActivityStack.Screen name="ActivityList" component={ActivityScreen} />
+      <ActivityStack.Screen name="ExpenseDetail" component={ExpenseDetailScreen} />
+    </ActivityStack.Navigator>
+  );
+}
+
 function MainTabs() {
   const insets = useSafeAreaInsets();
 
@@ -98,13 +109,13 @@ function MainTabs() {
       })}
     >
       <Tab.Screen name="Groups" component={GroupsStackScreen} />
-      <Tab.Screen name="Activity" component={ActivityScreen} />
+      <Tab.Screen name="Activity" component={ActivityStackScreen} />
       <Tab.Screen
         name="AllExpenses"
         component={AllExpensesStackScreen}
         options={{ title: 'All expenses' }}
       />
-      <Tab.Screen name="Profile" component={SettingsScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );
 }
