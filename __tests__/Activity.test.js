@@ -1,0 +1,139 @@
+/**
+ * Activity.test.js
+ * Szenarien der Capability activity (Change add-activity) ohne Emulator.
+ * Die Mocks liefern Mallorca Trip (Ausgaben ohne Zeitstempel → Mittag des Ausgabentags) und
+ * WG Dornbirn mit Beitrittszeiten; Zahlungen setzt der Test selbst.
+ * Spec: openspec/specs/activity/spec.md
+ */
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import App from '../App';
+import * as groupService from '../services/groupService';
+import * as expenseService from '../services/expenseService';
+import * as settlementService from '../services/settlementService';
+
+async function openActivity() {
+  await render(<App />);
+  await screen.findByText('Your groups');
+  await fireEvent.press(screen.getByText('Activity'));
+  await screen.findByText('Everything that happened in your groups');
+}
+
+const labels = () =>
+  screen.getAllByLabelText(/ · \d\d:\d\d/).map((n) => n.props.accessibilityLabel);
+
+const paymentToMe = () =>
+  settlementService.__setSettlements('mallorca-trip', [
+    {
+      id: 'p1',
+      from: 'lisa',
+      to: 'you',
+      amountCents: 6420,
+      createdBy: 'lisa',
+      createdAt: new Date().toISOString(),
+    },
+  ]);
+
+describe('Requirement: Activity feed', () => {
+  test('Scenario: New expense from another member', async () => {
+    await openActivity();
+    expect(
+      screen.getByLabelText('Anna added Dinner at Can Paco, Mallorca Trip · 12:00, −€24.00, you owe'),
+    ).toBeTruthy();
+    expect(screen.getAllByText('14 JUN')).toHaveLength(1);
+  });
+
+  test('Scenario: Own expense', async () => {
+    await openActivity();
+    expect(
+      screen.getByLabelText('You added Groceries Mercadona, Mallorca Trip · 12:00, +€43.80, you lent'),
+    ).toBeTruthy();
+  });
+
+  test('Scenario: Payment to me', async () => {
+    paymentToMe();
+    await openActivity();
+    expect(screen.getByText('TODAY')).toBeTruthy();
+    expect(screen.getByText('Lisa paid you €64.20')).toBeTruthy();
+    expect(labels()[0]).toMatch(
+      /^Lisa paid you €64.20, Mallorca Trip · \d\d:\d\d, \+€64.20, received$/,
+    );
+  });
+
+  test('Scenario: Member joined', async () => {
+    await openActivity();
+    expect(screen.getByText('Sara joined WG Dornbirn')).toBeTruthy();
+    expect(screen.getByText('You joined WG Dornbirn')).toBeTruthy();
+    expect(screen.getByText('Jonas created WG Dornbirn')).toBeTruthy();
+  });
+
+  test('newest first: WG Dornbirn (Nov) before Mallorca Trip (Jun)', async () => {
+    await openActivity();
+    expect(labels()[0].startsWith('Jonas added Cleaning supplies')).toBe(true);
+  });
+});
+
+describe('Requirement: Activity filters', () => {
+  test('Scenario: Only payments', async () => {
+    paymentToMe();
+    await openActivity();
+    await fireEvent.press(screen.getByRole('button', { name: 'Payments' }));
+    expect(screen.getByRole('button', { name: 'Payments' }).props.accessibilityState).toEqual({
+      selected: true,
+    });
+    expect(labels()).toHaveLength(1);
+    expect(screen.getByText('Lisa paid you €64.20')).toBeTruthy();
+    expect(screen.queryByText('Sara joined WG Dornbirn')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Members' }));
+    expect(labels()).toHaveLength(3);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'All' }));
+    expect(screen.getByText('Lisa paid you €64.20')).toBeTruthy();
+    expect(screen.getByText('Anna added Dinner at Can Paco')).toBeTruthy();
+  });
+});
+
+describe('Requirement: Open an expense from the activity', () => {
+  test('Scenario: Open detail', async () => {
+    await openActivity();
+    await fireEvent.press(screen.getByText('Anna added Dinner at Can Paco'));
+    expect(await screen.findByText('Dinner at Can Paco')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Back'));
+    expect(await screen.findByText('Everything that happened in your groups')).toBeTruthy();
+  });
+
+  test('Payments and members are not tappable', async () => {
+    await openActivity();
+    const row = screen.getByLabelText(/^Sara joined WG Dornbirn/);
+    expect(row.props.accessibilityRole).toBeUndefined();
+  });
+});
+
+describe('Requirement: Empty activity and refresh', () => {
+  test('Scenario: No groups', async () => {
+    groupService.__setGroups([]);
+    await render(<App />);
+    await fireEvent.press(await screen.findByText('Activity'));
+    expect(await screen.findByText('Nothing happened yet')).toBeTruthy();
+  });
+
+  test('Scenario: Pull to refresh', async () => {
+    await openActivity();
+    expect(screen.queryByText('TODAY')).toBeNull();
+    await expenseService.saveExpense('mallorca-trip', {
+      title: 'Taxi',
+      amountCents: 4000,
+      paidBy: 'max',
+      createdBy: 'max',
+      spentAt: '2026-06-15',
+      category: 'transport',
+      splitMode: 'equal',
+      shares: { you: 1000, anna: 1000, lisa: 1000, max: 1000 },
+    });
+    await act(async () => {
+      await screen.getByTestId('activityList').props.refreshControl.props.onRefresh();
+    });
+    expect(screen.getByText('TODAY')).toBeTruthy();
+    expect(screen.getByText('Max added Taxi')).toBeTruthy();
+  });
+});

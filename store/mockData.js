@@ -4,6 +4,7 @@
  * diese Daten nutzen nur noch die Tests (services/__mocks__/groupService.js).
  * Gruppen, Namen und Beträge aus Figma 02 (Groups). Die Salden werden mit der echten
  * Logik aus logic/ berechnet, nicht fest eingetragen.
+ * add-activity: WG Dornbirn hat Ersteller und Beitrittszeiten für den Verlauf im Tab Activity.
  */
 import { splitEqual } from '../logic/splitAmount';
 import * as mallorca from '../logic/fixtures/mallorcaTrip';
@@ -37,6 +38,12 @@ export const groups = [
     icon: 'home',
     iconColor: '#4F46E5',
     roles: { jonas: 'admin' },
+    createdBy: 'jonas',
+    joinedAt: {
+      jonas: '2026-11-01T08:00:00.000Z',
+      you: '2026-11-02T09:00:00.000Z',
+      sara: '2026-11-03T08:15:00.000Z',
+    },
     currency: 'EUR',
     members: wgMembers,
     expenses: [

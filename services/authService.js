@@ -3,7 +3,9 @@
  * Anmelden, Registrieren und Abmelden über Supabase Auth (Change add-auth).
  * Screens rufen nur diese Funktionen auf, nie Supabase direkt. In Tests ersetzt
  * services/__mocks__/authService.js diese Datei.
- * Spec: openspec/changes/add-auth/specs/auth/spec.md
+ * add-profile: Profil mit Standardwährung und Registrierungsdatum, `updateProfile` (Figma 22).
+ * Spec: openspec/changes/add-auth/specs/auth/spec.md,
+ * openspec/specs/profile/spec.md
  */
 import { requireSupabase } from './supabase';
 import { authErrorMessage } from '../logic/authForm';
@@ -16,11 +18,17 @@ function fail(error) {
 
 async function toUser(authUser) {
   const supabase = requireSupabase();
-  const { data } = await supabase.from('profiles').select('name').eq('id', authUser.id).maybeSingle();
+  const { data } = await supabase
+    .from('profiles')
+    .select('name, default_currency, created_at')
+    .eq('id', authUser.id)
+    .maybeSingle();
   return {
     id: authUser.id,
     email: authUser.email,
     name: data?.name ?? authUser.user_metadata?.name ?? authUser.email.split('@')[0],
+    defaultCurrency: data?.default_currency ?? 'EUR',
+    memberSince: data?.created_at ?? authUser.created_at ?? null,
   };
 }
 
@@ -59,6 +67,33 @@ export async function signOut() {
   const supabase = requireSupabase();
   const { error } = await supabase.auth.signOut();
   if (error) fail(error);
+}
+
+/**
+ * Ändert Name und/oder Standardwährung des eigenen Profils (RLS „Update own profile“).
+ * @param {{ name?: string, defaultCurrency?: string }} changes
+ * @returns {Promise<object>} der neue User
+ */
+export async function updateProfile(changes) {
+  const supabase = requireSupabase();
+  const { data: auth } = await supabase.auth.getSession();
+  if (!auth.session) throw new Error('You are not signed in.');
+  const patch = {};
+  if (changes.name !== undefined) patch.name = changes.name.trim();
+  if (changes.defaultCurrency !== undefined) patch.default_currency = changes.defaultCurrency;
+  const { data, error } = await supabase
+    .from('profiles')
+    .update(patch)
+    .eq('id', auth.session.user.id)
+    .select('id');
+  if (error || !data?.length) {
+    const message = String(error?.message ?? '').toLowerCase();
+    if (message.includes('fetch') || message.includes('network')) {
+      throw new Error('No connection to the server. Check your internet.');
+    }
+    throw new Error('Could not save your profile. Try again.');
+  }
+  return toUser(auth.session.user);
 }
 
 /** Meldet, wenn die Session von außen endet (z. B. abgelaufen). Gibt eine Abmelde-Funktion zurück. */
