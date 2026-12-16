@@ -1,9 +1,4 @@
-/**
- * suggestCategory.js
- * Schlägt aus dem Titel einer Ausgabe eine Kategorie vor (Figma 11: „Category is suggested
- * from the title“). Vergleicht ganze Wörter (auch Mehrzahl), damit „bar“ nicht in „Barcelona“ trifft.
- * Spec: openspec/changes/add-expenses/specs/expenses/spec.md
- */
+// Kategorie aus Titel vorschlagen (ganze Wörter)
 
 export const CATEGORY_IDS = [
   'food',
@@ -143,10 +138,7 @@ function matches(titleWords, keyword) {
   return false;
 }
 
-/**
- * @param {string} title z. B. "Dinner at Can Paco"
- * @returns {string} Kategorie-ID, z. B. "food"; ohne Treffer "other"
- */
+// Titel → Kategorie-ID, sonst "other"
 export function suggestCategory(title) {
   const titleWords = words(title ?? '');
   if (titleWords.length === 0) return 'other';
@@ -156,7 +148,7 @@ export function suggestCategory(title) {
   return 'other';
 }
 
-/** Nächste Kategorie beim Antippen des Chips (manuelle Korrektur). */
+// nächste Kategorie beim Antippen
 export function nextCategory(category) {
   const index = CATEGORY_IDS.indexOf(category);
   return CATEGORY_IDS[(index + 1) % CATEGORY_IDS.length];

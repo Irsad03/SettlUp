@@ -1,12 +1,4 @@
-/**
- * settlementService.js
- * Ausgleichszahlungen laden, eintragen („Mark as paid“) und rückgängig machen (Change
- * add-balances-screen). Eintragen und Undo laufen über die Funktionen mark_as_paid und
- * undo_settlement in Supabase, die prüfen, wer das darf. In Tests ersetzt
- * services/__mocks__/settlementService.js diese Datei.
- * SQL: supabase/migrations/20261209140000_add_settlements.sql
- * Spec: openspec/changes/add-balances-screen/specs/group-balances/spec.md
- */
+// Supabase: Ausgleichszahlungen laden, eintragen, löschen
 import { requireSupabase } from './supabase';
 import { settlementFromRow, settlementsByGroup } from '../logic/settlementRows';
 
@@ -19,7 +11,7 @@ function fail(error, what) {
   throw new Error(`Could not ${what}. ${message}`.trim());
 }
 
-/** @returns {Promise<Record<string, object[]>>} Zahlungen je Gruppe, älteste zuerst */
+// Zahlungen pro Gruppe, älteste zuerst
 export async function fetchSettlements(groupIds) {
   if (groupIds.length === 0) return {};
   const { data, error } = await requireSupabase()
@@ -31,7 +23,7 @@ export async function fetchSettlements(groupIds) {
   return settlementsByGroup(data ?? [], groupIds);
 }
 
-/** Trägt einen Vorschlag `{ from, to, amountCents }` als bezahlt ein. */
+// Vorschlag als bezahlt eintragen
 export async function markAsPaid(groupId, payment) {
   const { data, error } = await requireSupabase().rpc('mark_as_paid', {
     p_group_id: groupId,
@@ -43,8 +35,7 @@ export async function markAsPaid(groupId, payment) {
   return settlementFromRow(data);
 }
 
-/** Nur für die Person, die eingetragen hat, innerhalb von 5 Minuten. */
-/** fix-emulator-findings: Zahlung jederzeit löschen (Zahler, Empfänger oder wer sie eingetragen hat). */
+// Zahlung löschen
 export async function deleteSettlement(id) {
   const { error } = await requireSupabase().rpc('delete_settlement', { p_id: id });
   if (error) fail(error, 'delete the payment');

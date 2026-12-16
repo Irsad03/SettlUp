@@ -1,9 +1,4 @@
-/**
- * authForm.js
- * Prüfungen für Sign up / Sign in und verständliche Fehlermeldungen (Change add-auth).
- * Reine Funktionen ohne Supabase, damit sie mit Jest testbar sind.
- * Spec: openspec/specs/auth/spec.md
- */
+// Sign up / Sign in: Prüfungen und Fehlermeldungen
 
 export const MIN_PASSWORD = 6;
 export const MAX_NAME = 40;
@@ -12,7 +7,7 @@ export function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 }
 
-/** Hinweise unter den Feldern von Sign up; leeres Objekt heißt: alles in Ordnung. */
+// Hinweise unter den Feldern, leer = alles ok
 export function signUpProblems({ name, email, password }) {
   const problems = {};
   if (name.trim().length === 0) problems.name = 'Enter your name';
@@ -26,7 +21,7 @@ export function canSignIn({ email, password }) {
   return isValidEmail(email) && password.length > 0;
 }
 
-/** Übersetzt Fehler von Supabase Auth in einen kurzen Satz für die Oberfläche. */
+// Supabase-Fehler → kurzer Satz
 export function authErrorMessage(error) {
   const code = error?.code ?? '';
   const message = String(error?.message ?? '').toLowerCase();

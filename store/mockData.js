@@ -1,11 +1,4 @@
-/**
- * mockData.js
- * Beispieldaten aus Figma 02/06. Seit add-groups kommen die echten Gruppen aus Supabase;
- * diese Daten nutzen nur noch die Tests (services/__mocks__/groupService.js).
- * Gruppen, Namen und Beträge aus Figma 02 (Groups). Die Salden werden mit der echten
- * Logik aus logic/ berechnet, nicht fest eingetragen.
- * add-activity: WG Dornbirn hat Ersteller und Beitrittszeiten für den Verlauf im Tab Activity.
- */
+// Beispieldaten für Tests
 import { splitEqual } from '../logic/splitAmount';
 import * as mallorca from '../logic/fixtures/mallorcaTrip';
 

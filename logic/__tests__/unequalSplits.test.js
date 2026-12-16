@@ -1,8 +1,4 @@
-/**
- * unequalSplits.test.js
- * Logik-Tests zu add-unequal-splits: Tortendiagramm (Figma 17), Posten (Figma 18),
- * Zusammenfassung „Split done!“ (Figma 19).
- */
+// Tests: Pie, Items, Split-done-Zusammenfassung
 import {
   angleToPercent,
   boundariesFromPercents,

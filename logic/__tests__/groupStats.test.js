@@ -1,8 +1,4 @@
-/**
- * groupStats.test.js
- * Rechenlogik des Reiters „Stats“ (Figma 10) mit den Testdaten von Mallorca Trip.
- * Spec: openspec/specs/group-statistics/spec.md
- */
+// Tests: Reiter Stats
 import { groupKeyFigures, paidPerPerson, spendingByCategory, wholePercents } from '../groupStats';
 import { expenses, members } from '../fixtures/mallorcaTrip';
 

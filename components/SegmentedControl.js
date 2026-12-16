@@ -1,8 +1,4 @@
-/**
- * SegmentedControl.js
- * Umschalter mit mehreren Reitern (Figma 06: Expenses / Balances / Stats,
- * Figma 16: Equal / Pie / Items). Deaktivierte Reiter sind ausgegraut.
- */
+// Umschalter mit Reitern
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';

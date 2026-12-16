@@ -1,11 +1,4 @@
-/**
- * ExpenseRow.js
- * Eine Zeile der Ausgabenliste (Figma 06): Kategorie-Icon, Titel, „Anna paid“,
- * Betrag und „you owe“ (rot) bzw. „you lent“ (grün).
- * add-all-expenses: optional groupName → zweite Zeile „Mallorca Trip · Anna paid“ (Figma 21).
- * improve-lists-and-invites: „only you“, wenn man selbst bezahlt hat und alles selbst trägt;
- * prefix ersetzt den Gruppennamen in der zweiten Zeile (in „By group“ das Datum: „12 Jun · …“).
- */
+// Zeile der Ausgabenliste: Icon, Titel, Zahler, Betrag, owe/lent
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import CategoryIcon from './CategoryIcon';
 import { formatMoney } from '../logic/formatMoney';

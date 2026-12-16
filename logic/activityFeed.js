@@ -1,14 +1,4 @@
-/**
- * activityFeed.js
- * Tab „Activity“ (Figma 20): Verlauf aller eigenen Gruppen aus den vorhandenen Daten.
- * - Ausgaben: wer sie angelegt hat (`createdBy`, sonst Zahler), Zeit aus `createdAt`
- * - Zahlungen: „Lisa paid you €64.20“, Zeit aus `createdAt` (ohne Zeit nicht gelistet)
- * - Mitglieder: „Jonas joined WG Dornbirn“ bzw. „created“ für den Ersteller, Zeit aus `joinedAt`
- * Geänderte und gelöschte Einträge kennt die Datenbank nicht; gelöschte fehlen einfach.
- * Reine Funktionen ohne UI. Beträge in ganzen Cent.
- * improve-lists-and-invites: groupActivityByGroup für die Ansicht „By group“.
- * Spec: openspec/specs/activity/spec.md
- */
+// Activity: Verlauf aller Gruppen, Filter, Tage, Gruppen
 import { formatMoney } from './formatMoney';
 import { dayHeading, myPart, toDateKey } from './expenseList';
 
@@ -28,16 +18,13 @@ function toMillis(value) {
   return Number.isNaN(ms) ? null : ms;
 }
 
-/** Ausgabe ohne Zeitstempel: Mittag des Ausgabentags (lokale Zeit). */
+// ohne Zeitstempel: Mittag des Ausgabentags
 function noonOf(dateKey) {
   const [y, m, d] = dateKey.split('-').map(Number);
   return new Date(y, m - 1, d, 12, 0, 0).getTime();
 }
 
-/**
- * Alle Einträge aller Gruppen, neueste zuerst.
- * @returns {{ id, kind, at, groupId, groupName, currency, actorId, expense?, payment?, created? }[]}
- */
+// alle Einträge aller Gruppen, neueste zuerst
 export function buildActivity(groups) {
   const entries = [];
   for (const group of groups) {
@@ -80,13 +67,13 @@ export function buildActivity(groups) {
   return entries.sort((a, b) => b.at - a.at || a.id.localeCompare(b.id));
 }
 
-/** @param {'all'|'expenses'|'payments'|'members'} filter */
+// Filter: all, expenses, payments, members
 export function filterActivity(entries, filter) {
   const kind = KIND_OF_FILTER[filter];
   return kind ? entries.filter((e) => e.kind === kind) : entries;
 }
 
-/** Abschnitte „Today“, „Yesterday“, „12 Jun“ für die SectionList. */
+// Abschnitte Today, Yesterday, Datum
 export function groupActivityByDay(entries, now = new Date()) {
   const todayKey = toDateKey(now);
   const sections = [];
@@ -99,12 +86,7 @@ export function groupActivityByDay(entries, now = new Date()) {
   return sections;
 }
 
-/**
- * Ansicht „By group“: ein Abschnitt pro Gruppe mit Einträgen, in der Reihenfolge von
- * „Your groups“. Offene Gruppen listen ihre Einträge (schon neueste zuerst), geschlossene keine.
- * @param {Record<string, boolean>} open welche Gruppen aufgeklappt sind
- * @returns {{ groupId, title, icon, count, open, data: object[] }[]}
- */
+// Ansicht „By group“: ein Abschnitt pro Gruppe
 export function groupActivityByGroup(entries, groups, open = {}) {
   const sections = [];
   for (const group of groups) {
@@ -123,21 +105,18 @@ export function groupActivityByGroup(entries, groups, open = {}) {
   return sections;
 }
 
-/** Zweite Zeile in „By group“: „Today · 19:42“, „12 Jun · 19:42“. */
+// "Today · 19:42", "12 Jun · 19:42"
 export function activityDayTime(at, now = new Date()) {
   return `${dayHeading(toDateKey(new Date(at)), toDateKey(now))} · ${activityTime(at)}`;
 }
 
-/** "19:42" in lokaler Zeit */
+// "19:42"
 export function activityTime(at) {
   const date = new Date(at);
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
-/**
- * Was die Zeile zeigt.
- * @returns {{ sentence: string, detail: string, amountText: string|null, amountWord: string|null, tone: 'positive'|'negative'|'neutral' }}
- */
+// Satz, Detail, Betrag und Farbe einer Zeile
 export function activityText(entry, userId, people) {
   const name = (id, subject = true) => {
     if (id === userId) return subject ? 'You' : 'you';

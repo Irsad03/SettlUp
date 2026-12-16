@@ -1,11 +1,4 @@
-/**
- * PieSplit.js
- * Reiter „Pie“ in „Split it“ (Figma 17): Tortendiagramm mit einem Stück pro Person,
- * ziehbare Griffe zwischen den Stücken und darunter die Personen mit Betrag und Prozent.
- * Antippen einer Person nimmt sie heraus oder wieder dazu.
- * Zeichnen mit react-native-svg, Ziehen mit dem PanResponder aus React Native.
- * Spec: openspec/specs/expense-splitting/spec.md
- */
+// Split „Pie“: Tortendiagramm mit ziehbaren Anteilen
 import { useMemo, useRef } from 'react';
 import { PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -32,7 +25,7 @@ const AVATAR_RING = OUTER + 24;
 const HANDLE = 22;
 
 function arcPath(startPct, endPct) {
-  // ein voller Kreis lässt sich nicht als einzelner Bogen zeichnen
+  // voller Kreis nicht als ein Bogen möglich
   const end = endPct - startPct >= 100 ? startPct + 99.999 : endPct;
   const large = end - startPct > 50 ? 1 : 0;
   const o1 = percentToPoint(startPct, OUTER, CENTER, CENTER);
@@ -63,13 +56,12 @@ export default function PieSplit({
   const boundaries = boundariesFromPercents(included, percents);
   const shares = included.length > 0 ? splitByPercent(amountCents, percents) : {};
 
-  // aktuelle Werte für den PanResponder (wird nur einmal erzeugt)
+  // aktuelle Werte für den PanResponder
   const latest = useRef({});
   latest.current = { boundaries, included, onChangePercents, onDragStateChange };
   const dragging = useRef(-1);
 
-  // Alle Kinder des Diagramms haben pointerEvents="none", deshalb bezieht sich
-  // locationX/locationY immer auf das Diagramm selbst (auch wenn die Seite gescrollt ist).
+  // locationX/Y relativ zum Diagramm
   const percentAt = (evt) => {
     const dx = evt.nativeEvent.locationX - CENTER;
     const dy = evt.nativeEvent.locationY - CENTER;

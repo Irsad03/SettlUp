@@ -1,11 +1,4 @@
-/**
- * ActivityRow.js
- * Eine Zeile im Tab „Activity“ (Figma 20): Avatar der Person, Satz („Anna added Dinner at
- * Can Paco“), darunter „Mallorca Trip · 19:42“, rechts Betrag und Wort („−€24.00 you owe“).
- * Texte und Farben kommen aus logic/activityFeed.js. Antippbar sind Ausgaben und eigene Zahlungen.
- * improve-lists-and-invites: detail ersetzt die zweite Zeile (in „By group“: „12 Jun · 19:42“).
- * Spec: openspec/specs/activity/spec.md
- */
+// Zeile im Tab Activity: Avatar, Satz, Zeit, Betrag
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import MemberAvatar from './MemberAvatar';
 import { activityText } from '../logic/activityFeed';

@@ -1,7 +1,4 @@
-/**
- * Tests zu fix-emulator-findings: gleiche Namen, unterscheidbare Farben, Tage bei „All square!“.
- * Spec: openspec/specs/groups/spec.md, openspec/specs/group-balances/spec.md
- */
+// Tests: gleiche Namen, Farben, Tage bei All square
 import { OWN_COLOR, PALETTE, assignColors } from '../memberColors';
 import { groupsFromRows, numberSameNames } from '../groupRows';
 import { allSquareSummary } from '../balanceView';

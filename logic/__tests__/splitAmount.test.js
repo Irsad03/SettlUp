@@ -1,3 +1,4 @@
+// Tests: Betrag aufteilen
 import { shareRange, splitEqual, splitByPercent, splitByItems } from '../splitAmount';
 
 const sum = (shares) => Object.values(shares).reduce((a, b) => a + b, 0);

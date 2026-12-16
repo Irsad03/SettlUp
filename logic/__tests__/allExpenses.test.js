@@ -1,8 +1,4 @@
-/**
- * allExpenses.test.js
- * Logik des Tabs „All expenses“ (Figma 21): Liste über alle Gruppen, Filter, Summen.
- * Spec: openspec/specs/all-expenses/spec.md
- */
+// Tests: All expenses, Filter, Summen, Gruppen
 import {
   collectExpenses,
   expenseTotals,

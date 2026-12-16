@@ -1,10 +1,4 @@
-/**
- * Activity.test.js
- * Szenarien der Capability activity (Change add-activity) ohne Emulator.
- * Die Mocks liefern Mallorca Trip (Ausgaben ohne Zeitstempel → Mittag des Ausgabentags) und
- * WG Dornbirn mit Beitrittszeiten; Zahlungen setzt der Test selbst.
- * Spec: openspec/specs/activity/spec.md
- */
+// Tests: Tab Activity, Filter, Ansicht nach Gruppe
 import { Alert } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import App from '../App';
@@ -105,7 +99,7 @@ describe('Requirement: Activity by group', () => {
     await fireEvent.press(wgHeader);
     expect(screen.getByText('Sara joined WG Dornbirn')).toBeTruthy();
     expect(screen.queryByText('Anna added Dinner at Can Paco')).toBeNull();
-    // zweite Zeile mit Tag statt Gruppenname
+    // zweite Zeile mit Tag
     expect(screen.getAllByText(/^(Today|Yesterday|\d{1,2} [A-Z][a-z]{2}) · \d\d:\d\d$/).length).toBeGreaterThan(0);
   });
 

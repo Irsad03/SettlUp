@@ -1,8 +1,4 @@
-/**
- * Auth.test.js
- * Szenarien der Capability auth (Change add-auth) ohne Emulator.
- * Supabase ist durch services/__mocks__/authService.js ersetzt.
- */
+// Tests: Welcome, Sign up, Sign in, Log out
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import App from '../App';
 import * as authService from '../services/authService';
@@ -82,7 +78,7 @@ describe('Requirement: Sign in', () => {
 
 describe('Requirement: Stay signed in', () => {
   test('Scenario: Restart the app', async () => {
-    authService.__reset(); // Emanuel hat eine gespeicherte Session
+    authService.__reset(); // gespeicherte Session
     await render(<App />);
     expect(await screen.findByText('Hi, Emanuel')).toBeTruthy();
     expect(screen.queryByText('Get started')).toBeNull();

@@ -1,19 +1,4 @@
-/**
- * ExpenseDetailScreen.js
- * Detail einer Ausgabe (Figma 07): Kopf mit Kategorie-Icon, Titel, Betrag, Datum und Kategorie,
- * Karte „Paid by“ mit „Split equally“, darunter die Anteile pro Person. Der Stift öffnet das
- * Bearbeiten (gleiche Screens wie Neuanlage), „Delete expense“ löscht nach einer Rückfrage.
- * Zeigt die Aufteilungsart, bei Pie die Prozente, bei Items die Posten (add-unequal-splits).
- * add-expense-storage: Löschen wartet auf Supabase („Deleting…“); schlägt es fehl, bleibt die
- * Ausgabe stehen und eine Meldung erscheint; die Ansicht scrollt dann ans Ende, damit Meldung
- * und Button zusammen sichtbar bleiben.
- * fix-review-findings: Gibt es die Ausgabe nicht mehr (anderswo gelöscht), zeigt der Screen
- * „Expense not found“ mit „Go back“ statt einer leeren Seite.
- * add-receipt-photos: Hat die Ausgabe ein Belegfoto, zeigt „RECEIPT“ eine Vorschau (Tippen = Vollbild);
- * beim Löschen der Ausgabe wird das Foto mitgelöscht.
- * Specs: openspec/specs/expenses/spec.md,
- * openspec/changes/fix-review-findings/specs/app-shell/spec.md
- */
+// Detail einer Ausgabe: Betrag, Zahler, Anteile, Beleg, Bearbeiten, Löschen
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -56,7 +41,7 @@ export default function ExpenseDetailScreen({ navigation, route }) {
   }, [deleteError]);
 
   if (!expense) {
-    // Nach dem eigenen Löschen geht es ohnehin zurück; nur fremdes Löschen zeigt „not found“.
+    // nur fremdes Löschen zeigt „not found“
     if (deleting) return null;
     return <NotFoundState message="Expense not found" onBack={() => navigation.goBack()} />;
   }

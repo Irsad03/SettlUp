@@ -1,10 +1,4 @@
-/**
- * GroupSettings.test.js
- * Szenarien der Capability group-management (Change add-group-management) ohne Emulator.
- * Mock-Gruppen: Mallorca Trip (Emanuel Admin, mit Ausgaben, alle Salden ≠ 0), WG Dornbirn
- * (Jonas Admin, Emanuel schuldet Geld) und Ski Weekend Lech (Anna Admin, keine Ausgaben).
- * Spec: openspec/specs/group-management/spec.md
- */
+// Tests: Gruppeneinstellungen, Mitglieder, Verlassen, Löschen
 import { Alert } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import App from '../App';
@@ -19,7 +13,7 @@ async function openSettings(groupName) {
   await screen.findByText('MEMBERS');
 }
 
-/** Ski Weekend Lech mit Emanuel als Admin (alle Salden 0). */
+// Ski Weekend Lech mit Emanuel als Admin
 function skiWithMeAsAdmin() {
   const list = JSON.parse(JSON.stringify(mockGroups));
   list.find((g) => g.id === 'ski-weekend-lech').roles = { you: 'admin', anna: 'member' };

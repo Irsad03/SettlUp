@@ -1,14 +1,4 @@
-/**
- * AllExpensesScreen.js
- * Tab „All expenses“ (Figma 21): Ausgaben aller Gruppen, neueste zuerst und nach Tag gruppiert.
- * Oben Chips „All“ / pro Gruppe, darunter die Kacheln „Total“, „Your share“, „Expenses“.
- * Antippen öffnet die Detailseite (Figma 07) im eigenen Stack des Tabs, „Back“ kommt hierher
- * zurück. Daten aus dem ExpenseStore, keine eigene Abfrage; nach unten ziehen lädt neu.
- * Mehrere Währungen werden nicht addiert: eine Zeile pro Währung in den Kacheln.
- * improve-lists-and-invites: Umschalter „By day“ / „By group“; in „By group“ klappt ein Tipp auf
- * den Gruppenkopf die Ausgaben dieser Gruppe auf oder zu (am Anfang alle zu).
- * Spec: openspec/specs/all-expenses/spec.md
- */
+// Tab „All expenses“: Ausgaben aller Gruppen, Filter, Kacheln
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -49,7 +39,7 @@ import { colors } from '../theme/colors';
 import { aboveTabBar } from '../theme/layout';
 import { radius, spacing, typography } from '../theme/typography';
 
-/** Beträge einer Kachel: eine Zeile pro Währung, ohne Ausgaben „€0.00“. */
+// Beträge einer Kachel, eine Zeile pro Währung
 function moneyLines(sums) {
   if (sums.length === 0) return [formatMoney(0)];
   return sums.map((s) => formatMoney(s.cents, { currency: s.currency }));
@@ -82,7 +72,7 @@ export default function AllExpensesScreen({ navigation }) {
   const byGroup = view === 'group';
   const toggleGroup = (id) => setOpen((o) => ({ ...o, [id]: !o[id] }));
 
-  // Gruppe verlassen oder gelöscht → zurück auf „All“.
+  // Gruppe weg → zurück auf „All“
   const groupId = groups.some((g) => g.id === selected) ? selected : null;
   const expenses = collectExpenses(groups, groupId);
   const totals = expenseTotals(expenses, currentUser.id);

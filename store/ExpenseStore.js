@@ -1,20 +1,4 @@
-/**
- * ExpenseStore.js
- * Gemeinsamer Zustand aller Gruppen, Personen und Ausgaben.
- * add-expenses: React Context + useReducer für Ausgaben (noch im Speicher).
- * add-groups: Gruppen und Personen kommen aus Supabase (services/groupService.js) für die
- * angemeldete Person.
- * add-expense-storage: Auch die Ausgaben kommen aus Supabase (services/expenseService.js).
- * Anlegen, Ändern und Löschen warten auf den Server und ändern den Zustand erst danach, damit
- * bei einem Fehler nichts Falsches angezeigt wird.
- * add-balances-screen: Ausgleichszahlungen kommen aus Supabase (services/settlementService.js);
- * „Mark as paid“ und „Undo“ warten ebenfalls auf den Server.
- * add-group-management: Gruppe bearbeiten, Mitglied entfernen, verlassen, löschen.
- * add-receipt-photos: Belegfoto einer gespeicherten Ausgabe setzen, ersetzen oder entfernen;
- * beim Löschen einer Ausgabe wird ihr Foto mitgelöscht.
- * Specs: openspec/specs/expenses/spec.md, openspec/specs/groups/spec.md,
- * openspec/changes/add-balances-screen/specs/group-balances/spec.md
- */
+// Store: Gruppen, Personen, Ausgaben, Zahlungen (Context + useReducer)
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
 import * as groupService from '../services/groupService';
 import * as expenseService from '../services/expenseService';
@@ -91,14 +75,11 @@ export function expenseReducer(state, action) {
   }
 }
 
-/** Saldo einer Person in einer Gruppe, in Cent. */
+// eigener Saldo in Cent
 export function myBalance(group, userId) {
   return computeBalances(group.expenses, group.settlements, group.members)[userId] ?? 0;
 }
 
-/**
- * @param {{ currentUser: { id: string, name: string } }} props angemeldete Person aus dem AuthStore
- */
 export function ExpenseStoreProvider({ children, currentUser }) {
   const [state, dispatch] = useReducer(expenseReducer, emptyState);
 
@@ -143,22 +124,18 @@ export function ExpenseStoreProvider({ children, currentUser }) {
         dispatch({ type: 'update', groupId, expense: saved });
         return saved;
       },
-      /** `receiptPath` der Ausgabe mitgeben, damit ihr Foto ebenfalls gelöscht wird. */
+      // Ausgabe löschen, Foto mit
       async deleteExpense(groupId, expenseId, receiptPath = null) {
         await expenseService.deleteExpense(expenseId);
         dispatch({ type: 'delete', groupId, expenseId });
         await receiptService.removeReceiptFile(receiptPath);
       },
-      /**
-       * Foto einer schon gespeicherten Ausgabe: `uri` lädt ein neues hoch (ersetzt ein altes),
-       * `null` entfernt es. Gibt die Ausgabe mit dem neuen `receiptPath` zurück.
-       */
+      // Foto hochladen (uri) oder entfernen (null)
       async setReceipt(groupId, expense, uri) {
         const { receiptPath: oldPath, ...rest } = expense;
         let updated = rest;
         if (uri) {
-          // Der Pfad bleibt beim Ersetzen gleich; receiptVersion sorgt dafür, dass die Detailansicht
-          // einen neuen signierten Link holt und nicht das alte Foto weiter zeigt.
+          // receiptVersion: neuer Link für ersetztes Foto
           updated = {
             ...rest,
             receiptPath: await receiptService.attachReceipt(groupId, expense.id, uri),
@@ -170,13 +147,13 @@ export function ExpenseStoreProvider({ children, currentUser }) {
         dispatch({ type: 'update', groupId, expense: updated });
         return updated;
       },
-      /** Vorschlag `{ from, to, amountCents }` als bezahlt eintragen; gibt die gespeicherte Zahlung zurück. */
+      // Vorschlag als bezahlt eintragen
       async markAsPaid(groupId, payment) {
         const settlement = await settlementService.markAsPaid(groupId, payment);
         dispatch({ type: 'addSettlement', groupId, settlement });
         return settlement;
       },
-      /** fix-emulator-findings: Zahlung später löschen, z. B. aus dem Tab Activity. */
+      // Zahlung löschen
       async deleteSettlement(groupId, settlementId) {
         await settlementService.deleteSettlement(settlementId);
         dispatch({ type: 'removeSettlement', groupId, settlementId });
@@ -185,8 +162,7 @@ export function ExpenseStoreProvider({ children, currentUser }) {
         await settlementService.undoSettlement(settlementId);
         dispatch({ type: 'removeSettlement', groupId, settlementId });
       },
-      // add-group-management: nach jeder Änderung werden die Gruppen neu geladen, damit
-      // Rollen, Mitglieder und Namen genau dem Stand der Datenbank entsprechen.
+      // nach jeder Änderung Gruppen neu laden
       async updateGroup(groupId, form) {
         await groupService.updateGroup(groupId, form);
         await reloadGroups();
@@ -228,17 +204,17 @@ export function useGroup(groupId) {
   return useStore().groups.find((group) => group.id === groupId);
 }
 
-/** Namen und Avatar-Farben aller Personen: people[userId] = { name, color }. */
+// Namen und Farben: people[userId]
 export function usePeople() {
   return useStore().people;
 }
 
-/** Angemeldete Person `{ id, name, email }`. */
+// angemeldete Person
 export function useCurrentUser() {
   return useStore().currentUser;
 }
 
-/** `{ loading, error }` beim Laden der Gruppen. */
+// Ladezustand der Gruppen
 export function useGroupsStatus() {
   const { loading, error } = useStore();
   return { loading, error };

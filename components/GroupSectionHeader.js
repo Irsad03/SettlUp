@@ -1,8 +1,4 @@
-/**
- * GroupSectionHeader.js
- * Kopf einer Gruppe in der Ansicht „By group“ von „Activity“ und „All expenses“
- * (improve-lists-and-invites): Icon, Name, Anzahl und Pfeil. Antippen klappt auf oder zu.
- */
+// Aufklappbarer Gruppenkopf in der Ansicht „By group“
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import GroupIcon from './GroupIcon';

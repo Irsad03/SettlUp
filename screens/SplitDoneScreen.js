@@ -1,12 +1,4 @@
-/**
- * SplitDoneScreen.js
- * „Split done!“ nach dem Speichern einer neuen Ausgabe (Figma 19): Beleg-Karte, Anteile pro
- * Person und wer dem Zahler wie viel schuldet. „Done“ schließt das Modal,
- * „Add another expense“ startet eine neue, leere Ausgabe in derselben Gruppe.
- * fix-review-findings: fehlt die Ausgabe, „Expense not found“ mit „Go back“.
- * Specs: openspec/specs/expense-splitting/spec.md,
- * openspec/changes/fix-review-findings/specs/app-shell/spec.md
- */
+// „Split done!“: Anteile und Schulden nach dem Speichern
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
@@ -46,7 +38,7 @@ export default function SplitDoneScreen({ navigation, route }) {
   const debts = debtsFromExpense(expense, group.members);
   const count = participantCount(expense);
 
-  // schließt Schritt 1 und „Split done!“ gemeinsam
+  // schließt Schritt 1 und „Split done!“
   const close = () => navigation.popTo('Main');
   const addAnother = () => {
     navigation.popTo('Main');

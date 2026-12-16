@@ -1,9 +1,4 @@
-/**
- * groupIcons.js
- * Die sechs Gruppen-Icons aus Figma 03 (New group): Sonne, Haus, Berg, Leute, Ticket, Auto.
- * Feather-Icons wie im Rest der App; Ticket und Auto gibt es dort nicht, die kommen aus
- * MaterialCommunityIcons (beide in @expo/vector-icons, siehe RESOURCES.md).
- */
+// Die sechs Gruppen-Icons
 export const GROUP_ICONS = [
   { id: 'sun', label: 'Sun', set: 'feather', glyph: 'sun', color: '#C2410C' },
   { id: 'home', label: 'Home', set: 'feather', glyph: 'home', color: '#4F46E5' },

@@ -1,22 +1,4 @@
-/**
- * GroupDetailScreen.js
- * Detailseite einer Gruppe (Figma 06): Kopf mit „Total spent“, Mitgliedern und eigenem Saldo,
- * Reiter Expenses / Balances / Stats und die Ausgabenliste nach Tagen. Der Button
- * „Add expense“ öffnet Schritt 1 der neuen Ausgabe.
- * Bekommt nur die groupId über Route-Params (Folie 05).
- * add-expense-storage: Nach unten ziehen lädt Gruppen und Ausgaben aus Supabase neu, damit man
- * sieht, was die anderen Mitglieder eingetragen haben.
- * add-group-invites: der Button oben rechts öffnet Invite people (Figma 04); seit
- * fix-review-findings mit Icon „user-plus“ statt „⋯“, damit klar ist, was er tut.
- * add-balances-screen: Reiter „Balances“ mit Salden und Settle up (Figma 08, components/BalancesTab.js);
- * nach der letzten Zahlung öffnet All square (Figma 09). Dort gibt es keinen „Add expense“-Button.
- * add-statistics: Reiter „Stats“ mit Kategorien, „Paid per person“ und Kennzahlen (Figma 10,
- * components/StatsTab.js). Auch dort kein „Add expense“-Button.
- * add-group-management: Zahnrad oben rechts öffnet Group settings (screens/GroupSettingsScreen.js).
- * Specs: openspec/specs/expenses/spec.md,
- * openspec/specs/group-statistics/spec.md,
- * openspec/changes/add-balances-screen/specs/group-balances/spec.md
- */
+// Gruppendetail: Total spent, Saldo, Reiter Expenses / Balances / Stats
 import { useState } from 'react';
 import { Pressable, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

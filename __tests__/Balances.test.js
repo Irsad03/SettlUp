@@ -1,10 +1,4 @@
-/**
- * Balances.test.js
- * Szenarien der Capability group-balances (Change add-balances-screen) ohne Emulator.
- * Die Mocks spielen Supabase: „Mallorca Trip“ ergibt mit Ausgaben und Zahlungen die Salden aus
- * Figma 08 (Anna +120.35, You +64.20, Lisa −86.15, Max −98.40).
- * Spec: openspec/changes/add-balances-screen/specs/group-balances/spec.md
- */
+// Tests: Balances, Settle up, Mark as paid, All square
 import { Share } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import App from '../App';
@@ -141,7 +135,7 @@ describe('Requirement: Undo a payment', () => {
 });
 
 describe('Requirement: All square', () => {
-  // Gruppe mit genau den Salden aus Figma 08, aber ohne frühere Zahlungen; erste Ausgabe vor 7 Tagen.
+  // Salden aus Figma 08, erste Ausgabe vor 7 Tagen
   async function settleAlmostAll() {
     const { groups } = await groupService.fetchGroups({ id: 'you', name: 'Emanuel' });
     const mallorca = groups.find((g) => g.id === 'mallorca-trip');
@@ -150,7 +144,7 @@ describe('Requirement: All square', () => {
       title: 'Boat tour',
       paidBy: 'anna',
       amountCents: 12035,
-      spentAt: localDate(6), // erster Ausgabentag und heute mitgezählt: 7 days
+      spentAt: localDate(6), // beide Tage mitgezählt
       category: 'activities',
       splitMode: 'equal',
       shares: { lisa: 2195, max: 9840 },

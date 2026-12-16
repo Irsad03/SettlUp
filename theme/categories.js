@@ -1,9 +1,4 @@
-/**
- * categories.js
- * Darstellung der Ausgaben-Kategorien: Name, Icon und Farben.
- * Icons aus MaterialCommunityIcons (@expo/vector-icons), passend zu Figma 06 und 11
- * (Besteck, Einkaufswagen, Ticket, Auto, Bett). Farben nach Figma 11 („Food“-Chip).
- */
+// Kategorien: Name, Icon, Farben
 export const categories = {
   food: { label: 'Food', icon: 'silverware-fork-knife', color: '#C2410C', soft: '#FFEDD5' },
   groceries: { label: 'Groceries', icon: 'cart-outline', color: '#B45309', soft: '#FEF3C7' },

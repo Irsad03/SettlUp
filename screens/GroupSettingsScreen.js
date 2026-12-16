@@ -1,13 +1,4 @@
-/**
- * GroupSettingsScreen.js
- * „Group settings“ (Change add-group-management), geöffnet über das Zahnrad im Kopf einer Gruppe.
- * Admins ändern Name, Icon und Währung (Währung nur ohne Ausgaben), entfernen Mitglieder mit Saldo 0
- * und löschen die Gruppe. Alle können Leute einladen und die Gruppe mit Saldo 0 verlassen.
- * Die Regeln stehen in logic/groupSettings.js; die Datenbank prüft sie noch einmal.
- * remove-export-and-invite-card: Mitglieder ohne Admin-Rolle sehen den Hinweis, dass nur der Admin
- * Name, Icon und Währung ändern kann.
- * Spec: openspec/specs/group-management/spec.md
- */
+// Gruppeneinstellungen: Name, Icon, Währung, Mitglieder, Verlassen, Löschen
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -63,7 +54,7 @@ export default function GroupSettingsScreen({ navigation, route }) {
   const [busy, setBusy] = useState(false);
   const [left, setLeft] = useState(false);
 
-  // Nach dem Neuladen (z. B. Umbenennen durch jemand anderen) die Felder angleichen.
+  // Felder nach dem Neuladen angleichen
   useEffect(() => {
     if (!group) return;
     setName(group.name);

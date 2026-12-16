@@ -1,11 +1,4 @@
-/**
- * NotFoundState.js
- * Wird gezeigt, wenn ein Screen eine Gruppe oder Ausgabe öffnen soll, die es nicht mehr gibt
- * (z. B. gelöscht, während der Screen noch im Stack lag). Statt einer leeren Seite: kurzer
- * Text und „Go back“. Während der ExpenseStore noch lädt, bleibt der Screen leer, damit beim
- * Start nicht kurz „not found“ aufblitzt.
- * Spec: openspec/changes/fix-review-findings/specs/app-shell/spec.md („Missing group or expense“)
- */
+// Hinweis „not found“ mit „Go back“
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';

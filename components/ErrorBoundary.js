@@ -1,11 +1,4 @@
-/**
- * ErrorBoundary.js
- * Fängt Fehler, die beim Rendern eines Screens passieren, und zeigt statt eines Absturzes
- * „Something went wrong“ mit „Try again“. „Try again“ setzt den Fehler zurück und rendert die
- * Screens neu. Muss eine Klassenkomponente sein, weil React Render-Fehler nur mit
- * getDerivedStateFromError/componentDidCatch abfangen kann (kein Hook dafür).
- * Spec: openspec/changes/fix-review-findings/specs/app-shell/spec.md („Error fallback“)
- */
+// Fängt Renderfehler ab: „Something went wrong“ mit „Try again“
 import { Component } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import PrimaryButton from './PrimaryButton';
@@ -24,7 +17,7 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
-    // Im Development Build zusätzlich in der Metro-Konsole sichtbar.
+    // auch in der Metro-Konsole
     console.error('SettlUp screen error', error, info?.componentStack);
   }
 

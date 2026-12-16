@@ -1,16 +1,6 @@
-/**
- * expenseRows.js
- * Wandelt Ausgaben zwischen Supabase und dem Format der Screens um (Change add-expense-storage).
- * Die Tabelle `expenses` in Supabase speichert die Anteile direkt als JSON (`shares`, bei Pie
- * zusätzlich `percents`, bei Items `items`), das Datum heißt `spent_at`.
- * App: `{ id, title, amountCents, paidBy, spentAt, category, splitMode, shares, percents?, items?,
- * createdBy, createdAt }` wie seit add-expenses.
- * add-receipt-photos: `receipt_path` wird zu `receiptPath` (nur wenn ein Foto da ist). Beim Speichern
- * bleibt die Spalte unberührt; das Foto setzt services/receiptService.js.
- * Spec: openspec/specs/expenses/spec.md
- */
+// Ausgaben ↔ Supabase-Zeilen
 
-/** @param {object} row Zeile aus `from('expenses').select('*')` */
+// DB-Zeile → Ausgabe
 export function expenseFromRow(row) {
   const expense = {
     id: row.id,
@@ -30,7 +20,7 @@ export function expenseFromRow(row) {
   return expense;
 }
 
-/** Ausgaben mehrerer Gruppen: `{ [groupId]: expense[] }`, jede Gruppe aus `groupIds` ist dabei. */
+// Ausgaben pro Gruppe
 export function expensesByGroup(rows, groupIds = []) {
   const result = Object.fromEntries(groupIds.map((id) => [id, []]));
   for (const row of rows) {
@@ -39,11 +29,7 @@ export function expensesByGroup(rows, groupIds = []) {
   return result;
 }
 
-/**
- * Spalten für insert/update in `expenses`. `id`, `created_by` und `created_at` setzt die Datenbank.
- * @param {string} groupId
- * @param {object} expense Ausgabe im App-Format
- */
+// Ausgabe → DB-Zeile
 export function expenseToRow(groupId, expense) {
   const splitMode = expense.splitMode ?? 'equal';
   return {

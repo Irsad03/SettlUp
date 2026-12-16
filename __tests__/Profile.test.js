@@ -1,10 +1,4 @@
-/**
- * Profile.test.js
- * Szenarien der Capability profile (Change add-profile) ohne Emulator.
- * Mock-User: Emanuel, registriert 2026, Standardwährung EUR. Mock-Gruppen: Mallorca Trip,
- * WG Dornbirn, Ski Weekend Lech mit zusammen 5 anderen Personen.
- * Spec: openspec/specs/profile/spec.md
- */
+// Tests: Tab Profile, Name, Standardwährung
 import { Alert } from 'react-native';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import App from '../App';

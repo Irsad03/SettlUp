@@ -1,9 +1,4 @@
-/**
- * Mock von services/expenseService.js für Jest (Change add-expense-storage).
- * Startet mit den Ausgaben der Beispielgruppen aus Figma 02/06 (store/mockData.js) und merkt sich
- * Änderungen bis zum nächsten __reset(). __failNext('...') lässt den nächsten Aufruf mit dieser
- * Meldung scheitern (z. B. kein Internet).
- */
+// Test-Mock: Ausgaben ohne Supabase
 import { groups as figmaGroups } from '../../store/mockData';
 
 const clone = (value) => JSON.parse(JSON.stringify(value));

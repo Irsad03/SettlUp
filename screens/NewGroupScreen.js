@@ -1,14 +1,4 @@
-/**
- * NewGroupScreen.js
- * Neue Gruppe anlegen (Figma 03 New group): Icon-Vorschau und Gruppenname, sechs Icons,
- * Standardwährung, Mitglieder („You · Admin“)
- * remove-export-and-invite-card: keine Karte „Invite people“ mehr; sie legte die Gruppe sofort an,
- * danach ließ sich nichts mehr ändern. Eingeladen wird in der Gruppe (Personen-Symbol im Kopf).
- * „Create group“ speichert in Supabase und öffnet die neue Gruppe.
- * add-profile: die Standardwährung aus dem Profil ist vorausgewählt.
- * Specs: openspec/specs/groups/spec.md,
- * openspec/specs/group-invites/spec.md
- */
+// Neue Gruppe: Name, Icon, Währung
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

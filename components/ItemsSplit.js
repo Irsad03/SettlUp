@@ -1,13 +1,4 @@
-/**
- * ItemsSplit.js
- * Reiter „Items“ in „Split it“ (Figma 18): Posten von Hand erfassen, einen Posten antippen und
- * dann die Personen, die ihn hatten, oder „All“. Unten der Stand „€62.00 of €96.00 assigned“.
- * Vereinfachung: Antippen statt Drag-and-drop (siehe proposal.md von add-unequal-splits).
- * Der Mülleimer steht in der Zeile des ausgewählten Postens; über den Personen steht, was als
- * Nächstes zu tun ist (fix-review-findings, nach Lehrer-Feedback zur Vorabgabe).
- * Specs: openspec/specs/expense-splitting/spec.md,
- * openspec/changes/fix-review-findings/specs/expense-splitting/spec.md
- */
+// Split „Items“: Posten erfassen, Personen zuordnen
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -47,7 +38,7 @@ export default function ItemsSplit({
 
   const summary = itemsSummary(items, amountCents);
   const totals = totalsByPerson(items);
-  // Abgeleitet statt gespeichert: zeigt selectedId auf einen gelöschten Posten, ist nichts gewählt.
+  // gelöschter Posten = nichts gewählt
   const selected = items.find((item) => item.id === selectedId) ?? null;
   const canAdd = newName.trim() !== '' && parseAmount(newAmount) > 0;
   const name = (id) => (id === currentUserId ? 'You' : people[id].name);

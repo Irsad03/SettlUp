@@ -1,8 +1,4 @@
-/**
- * expenseRows.test.js
- * Umwandeln der Ausgaben zwischen der Supabase-Tabelle `expenses` und der App
- * (Change add-expense-storage), mit Beispielwerten aus Figma 06/07/17/18.
- */
+// Tests: Ausgaben ↔ Supabase-Zeilen
 import { expenseFromRow, expenseToRow, expensesByGroup } from '../expenseRows';
 import { splitByItems, splitByPercent } from '../splitAmount';
 

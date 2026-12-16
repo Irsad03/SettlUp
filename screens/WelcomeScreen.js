@@ -1,10 +1,4 @@
-/**
- * WelcomeScreen.js
- * Erster Screen ohne Anmeldung (Figma 01 Welcome): Logo, Slogan, Beispielkarte
- * „Mallorca Trip“ und das Blatt „Welcome“ mit „Get started“ (→ Sign up) und
- * „I already have an account“ (→ Sign in).
- * Spec: openspec/specs/auth/spec.md
- */
+// Welcome: Logo, Slogan, Get started, Sign in
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -15,7 +9,7 @@ import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
 import useStatusBarStyle from '../components/useStatusBarStyle';
 
-// Beispielkarte aus Figma 01, nur Anzeige
+// Beispielkarte, nur Anzeige
 const SAMPLE_MEMBERS = [
   { name: 'Emanuel', color: '#4F46E5' },
   { name: 'Anna', color: '#BE4B6E' },

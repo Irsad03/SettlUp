@@ -1,8 +1,4 @@
-/**
- * Expenses.test.js
- * Prüft die Szenarien der Capabilities expenses und expense-splitting (Change add-expenses)
- * ohne Emulator, mit den Beispieldaten aus Figma 06.
- */
+// Tests: Ausgaben anlegen, bearbeiten, löschen
 import { Alert } from 'react-native';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import App from '../App';

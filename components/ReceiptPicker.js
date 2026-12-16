@@ -1,17 +1,11 @@
-/**
- * ReceiptPicker.js
- * Zeile „Add receipt photo“ in Add/Edit expense (Change add-receipt-photos). Tippen fragt
- * „Take photo“ oder „Choose from gallery“ (expo-image-picker); danach zeigt eine kleine Vorschau
- * das Foto mit „Remove“. Höchstens ein Foto, der Inhalt wird nicht gelesen.
- * Spec: openspec/specs/receipt-photos/spec.md
- */
+// Belegfoto wählen: Kamera oder Galerie, Vorschau, Remove
 import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
 
-// Belege brauchen keine volle Auflösung; 0.5 hält den Upload klein.
+// halbe Qualität reicht für Belege
 const OPTIONS = { mediaTypes: ['images'], quality: 0.5 };
 
 export const CAMERA_DENIED = 'Allow camera access in the settings to take a photo.';
@@ -25,11 +19,7 @@ async function takePhoto() {
   return ImagePicker.launchCameraAsync(OPTIONS);
 }
 
-/**
- * @param {{ uri: string|null, onChange: (uri: string|null) => void }} props
- *   `uri` ist ein neues lokales Foto oder der signierte Link eines gespeicherten; '' = lädt noch,
- *   null = kein Foto.
- */
+// uri: neues Foto oder signierter Link; '' = lädt, null = keins
 export default function ReceiptPicker({ uri, onChange }) {
   const pick = (launch) => async () => {
     const result = await launch();

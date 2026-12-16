@@ -1,9 +1,4 @@
-/**
- * Statistics.test.js
- * Szenarien der Capability group-statistics (Change add-statistics) ohne Emulator.
- * Mallorca Trip aus den Mocks: 6 Ausgaben vom 12. bis 14. Juni, 4 Mitglieder, €1,248.60.
- * Spec: openspec/specs/group-statistics/spec.md
- */
+// Tests: Reiter Stats
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import App from '../App';
 import { groups as figmaGroups } from '../store/mockData';
@@ -90,7 +85,7 @@ describe('Requirement: Stats without expenses', () => {
   test('Scenario: No add button on Stats', async () => {
     await openStats();
     expect(screen.queryByLabelText('Add expense')).toBeNull();
-    // erster Treffer ist der Reiter im Kopf, der zweite die Kachel
+    // Reiter und Kachel
     await fireEvent.press(screen.getAllByText('Expenses')[0]);
     expect(screen.getByLabelText('Add expense')).toBeTruthy();
   });

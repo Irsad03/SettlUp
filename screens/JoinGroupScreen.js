@@ -1,13 +1,4 @@
-/**
- * JoinGroupScreen.js
- * Join group (Figma 05, Change add-group-invites): Join-Code in 8 Kästchen eingeben (ein
- * unsichtbares TextInput liegt darüber). Sobald 8 Zeichen da sind, zeigt „You are joining“
- * Gruppe, „Invited by … · N members“ und Avatare. „Join group“ macht die Person sofort zum
- * Mitglied, lädt die Gruppen neu und öffnet die Gruppe. Kein QR-Scan und keine Anfrage an den
- * Admin (im Team gestrichen).
- * Geöffnet über „Join with code“ auf Your groups (GroupListScreen).
- * Spec: openspec/specs/group-invites/spec.md
- */
+// Join group: Code eingeben, Vorschau, Beitreten
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -33,7 +24,7 @@ export default function JoinGroupScreen({ navigation }) {
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState(null);
 
-  // Vorschau laden, sobald der Code vollständig ist; ältere Antworten werden verworfen.
+  // Vorschau laden, ältere Antworten verwerfen
   useEffect(() => {
     setPreview(null);
     setError(null);

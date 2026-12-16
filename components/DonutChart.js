@@ -1,12 +1,4 @@
-/**
- * DonutChart.js
- * Ring-Diagramm für „Spending by category“ (Figma 10): ein Bogen pro Eintrag in dessen Farbe,
- * in der Mitte eine Beschriftung („Total“) und ein Betrag. Gezeichnet mit react-native-svg wie
- * PieSplit, ohne Diagramm-Bibliothek. Ein einziger Eintrag ergibt einen vollen Ring (ein Bogen
- * über 360° lässt sich nicht zeichnen). Sehr kleine Stücke bekommen in der Grafik mindestens 1 %,
- * damit sie sichtbar bleiben; die echten Zahlen stehen in der Legende.
- * Spec: openspec/specs/group-statistics/spec.md
- */
+// Ringdiagramm für „Spending by category“
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { percentToPoint } from '../logic/pieSplit';
@@ -14,7 +6,7 @@ import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 
 const MIN_VISIBLE = 1;
-const GAP = 0.6; // kleine Lücke zwischen den Stücken, in Prozent des Kreises
+const GAP = 0.6; // Lücke zwischen den Stücken in Prozent
 
 function arcPath(startPct, endPct, size, outer, inner) {
   const c = size / 2;
@@ -32,7 +24,7 @@ function arcPath(startPct, endPct, size, outer, inner) {
   ].join(' ');
 }
 
-/** Anteile für die Grafik: proportional, kleine Stücke mindestens MIN_VISIBLE, Summe 100. */
+// Anteile für die Grafik, kleine Stücke sichtbar, Summe 100
 function visibleShares(values) {
   const total = values.reduce((sum, v) => sum + v, 0);
   if (total <= 0) return values.map(() => 0);
@@ -41,9 +33,6 @@ function visibleShares(values) {
   return raw.map((v) => (v * 100) / sum);
 }
 
-/**
- * @param {{ key: string, value: number, color: string }[]} segments
- */
 export default function DonutChart({ segments, label, value, size = 150, thickness = 26 }) {
   const outer = size / 2;
   const inner = outer - thickness;

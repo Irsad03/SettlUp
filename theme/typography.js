@@ -1,8 +1,4 @@
-/**
- * typography.js
- * Schriftgrößen und -gewichte nach Figma. Vorerst Systemschrift; die Figma-Schrift
- * kann später mit expo-font eingebunden werden (Lizenz in RESOURCES.md eintragen).
- */
+// Schriftgrößen, Gewichte, Abstände, Radien
 export const typography = {
   hero: { fontSize: 40, fontWeight: '800' },
   title: { fontSize: 22, fontWeight: '800' },

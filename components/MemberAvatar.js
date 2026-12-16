@@ -1,9 +1,4 @@
-/**
- * MemberAvatar.js
- * Runder Avatar mit dem Anfangsbuchstaben eines Mitglieds (Figma 02, 06).
- * Mehrere Avatare überlappen sich leicht, wenn `overlap` gesetzt ist.
- * Die Initiale ist immer groß geschrieben („anna“ → „A“).
- */
+// Runder Avatar mit Anfangsbuchstabe
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 

@@ -1,11 +1,4 @@
-/**
- * inviteService.js
- * Join-Codes und Beitreten über Supabase-Funktionen (Change add-group-invites). Alles Prüfen und
- * Schreiben passiert auf dem Server (get_invite_code, reset_invite_code, preview_group_by_code,
- * join_group_with_code). In Tests ersetzt services/__mocks__/inviteService.js diese Datei.
- * SQL: supabase/migrations/20261209130000_add_group_invites.sql
- * Spec: openspec/specs/group-invites/spec.md
- */
+// Supabase: Join-Codes, Vorschau, Beitreten
 import { requireSupabase } from './supabase';
 import { normalizeCode } from '../logic/inviteCode';
 
@@ -24,21 +17,21 @@ function toInvite(data) {
   return { code: data.code, expiresAt: data.expires_at, isAdmin: Boolean(data.is_admin) };
 }
 
-/** @returns {Promise<{ code, expiresAt, isAdmin }>} */
+// Code der Gruppe laden
 export async function getInviteCode(groupId) {
   const { data, error } = await requireSupabase().rpc('get_invite_code', { p_group_id: groupId });
   if (error) fail(error, 'load the join code');
   return toInvite(data);
 }
 
-/** Nur für den Admin; der alte Code gilt danach nicht mehr. */
+// neuer Code (Admin)
 export async function resetInviteCode(groupId) {
   const { data, error } = await requireSupabase().rpc('reset_invite_code', { p_group_id: groupId });
   if (error) fail(error, 'reset the code');
   return toInvite(data);
 }
 
-/** Vorschau für „You are joining“, `null` bei ungültigem oder abgelaufenem Code. */
+// Vorschau, null bei ungültigem Code
 export async function previewGroup(code) {
   const { data, error } = await requireSupabase().rpc('preview_group_by_code', {
     p_code: normalizeCode(code),
@@ -56,7 +49,7 @@ export async function previewGroup(code) {
   };
 }
 
-/** Tritt sofort bei (bzw. bleibt Mitglied) und gibt die id der Gruppe zurück. */
+// beitreten, gibt die Gruppen-ID zurück
 export async function joinGroup(code) {
   const { data, error } = await requireSupabase().rpc('join_group_with_code', {
     p_code: normalizeCode(code),

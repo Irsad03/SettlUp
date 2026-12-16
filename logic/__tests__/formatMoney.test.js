@@ -1,3 +1,4 @@
+// Tests: Beträge formatieren
 import { formatMoney } from '../formatMoney';
 
 describe('Requirement: Amount display', () => {
