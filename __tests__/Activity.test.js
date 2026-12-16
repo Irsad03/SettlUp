@@ -94,6 +94,32 @@ describe('Requirement: Activity filters', () => {
   });
 });
 
+describe('Requirement: Activity by group', () => {
+  test('Scenario: Open a group', async () => {
+    await openActivity();
+    await fireEvent.press(screen.getByRole('tab', { name: 'By group' }));
+    const wgHeader = screen.getByLabelText(/^WG Dornbirn, \d+ entr/);
+    expect(screen.getByLabelText(/^Mallorca Trip, \d+ entr/)).toBeTruthy();
+    expect(screen.queryByText('Anna added Dinner at Can Paco')).toBeNull();
+
+    await fireEvent.press(wgHeader);
+    expect(screen.getByText('Sara joined WG Dornbirn')).toBeTruthy();
+    expect(screen.queryByText('Anna added Dinner at Can Paco')).toBeNull();
+    // zweite Zeile mit Tag statt Gruppenname
+    expect(screen.getAllByText(/^(Today|Yesterday|\d{1,2} [A-Z][a-z]{2}) · \d\d:\d\d$/).length).toBeGreaterThan(0);
+  });
+
+  test('Scenario: Filter in the group view', async () => {
+    paymentToMe();
+    await openActivity();
+    await fireEvent.press(screen.getByRole('tab', { name: 'By group' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Payments' }));
+    expect(screen.queryByLabelText(/^WG Dornbirn, /)).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Mallorca Trip, 1 entry'));
+    expect(screen.getByText('Lisa paid you €64.20')).toBeTruthy();
+  });
+});
+
 describe('Requirement: Open an expense from the activity', () => {
   test('Scenario: Open detail', async () => {
     await openActivity();

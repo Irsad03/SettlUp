@@ -105,6 +105,20 @@ describe('Requirement: Expense list by day', () => {
     expect(myPart(groceries, 'you')).toEqual({ kind: 'lent', cents: 4380 });
   });
 
+  test('only you: paid alone and carries everything', () => {
+    expect(myPart({ paidBy: 'you', amountCents: 6000, shares: { you: 6000 } }, 'you')).toEqual({
+      kind: 'own',
+      cents: 6000,
+    });
+  });
+
+  test('paid for the others only counts as lent', () => {
+    expect(myPart({ paidBy: 'you', amountCents: 2000, shares: { anna: 2000 } }, 'you')).toEqual({
+      kind: 'lent',
+      cents: 2000,
+    });
+  });
+
   test('not involved', () => {
     expect(myPart({ paidBy: 'anna', amountCents: 1000, shares: { anna: 1000 } }, 'you')).toEqual({
       kind: 'none',

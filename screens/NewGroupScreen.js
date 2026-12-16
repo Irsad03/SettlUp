@@ -1,8 +1,9 @@
 /**
  * NewGroupScreen.js
  * Neue Gruppe anlegen (Figma 03 New group): Icon-Vorschau und Gruppenname, sechs Icons,
- * Standardwährung, Mitglieder („You · Admin“) und die Karte „Invite people“
- * (Hinweis: erst anlegen, dann in der Gruppe über „⋯“ einladen – add-group-invites, Figma 04).
+ * Standardwährung, Mitglieder („You · Admin“)
+ * remove-export-and-invite-card: keine Karte „Invite people“ mehr; sie legte die Gruppe sofort an,
+ * danach ließ sich nichts mehr ändern. Eingeladen wird in der Gruppe (Personen-Symbol im Kopf).
  * „Create group“ speichert in Supabase und öffnet die neue Gruppe.
  * add-profile: die Standardwährung aus dem Profil ist vorausgewählt.
  * Specs: openspec/specs/groups/spec.md,
@@ -23,10 +24,6 @@ import { radius, spacing, typography } from '../theme/typography';
 import useStatusBarStyle from '../components/useStatusBarStyle';
 
 const MAX_NAME = 40;
-
-function inviteAfterCreating() {
-  Alert.alert('Invite people', 'Create the group first, then tap ⋯ in the group to invite people.');
-}
 
 export default function NewGroupScreen({ navigation }) {
   useStatusBarStyle('dark');
@@ -68,7 +65,7 @@ export default function NewGroupScreen({ navigation }) {
         </Pressable>
         <View style={styles.titleBlock}>
           <Text style={styles.screenTitle}>New group</Text>
-          <Text style={styles.subtitle}>Name, icon and invite</Text>
+          <Text style={styles.subtitle}>Name, icon and currency</Text>
         </View>
         <View style={styles.closePlaceholder} />
       </View>
@@ -167,20 +164,6 @@ export default function NewGroupScreen({ navigation }) {
           </View>
         </View>
 
-        <Pressable
-          style={styles.invite}
-          onPress={inviteAfterCreating}
-          accessibilityRole="button"
-          accessibilityLabel="Invite people"
-        >
-          <View style={styles.inviteIcon}>
-            <Feather name="plus" size={22} color={colors.onDark} />
-          </View>
-          <View style={styles.flex}>
-            <Text style={styles.inviteTitle}>Invite people</Text>
-            <Text style={styles.inviteText}>Share a code or QR code – no email needed</Text>
-          </View>
-        </Pressable>
       </ScrollView>
 
       <View style={styles.footer}>
@@ -353,34 +336,6 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   memberRole: {
-    ...typography.caption,
-    color: colors.textSecondary,
-  },
-  invite: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.m,
-    marginTop: spacing.l,
-    padding: spacing.l,
-    borderRadius: radius.card,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
-  },
-  inviteIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: colors.header,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  inviteTitle: {
-    ...typography.body,
-    color: colors.text,
-  },
-  inviteText: {
     ...typography.caption,
     color: colors.textSecondary,
   },

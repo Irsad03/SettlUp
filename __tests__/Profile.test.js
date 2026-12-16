@@ -5,10 +5,9 @@
  * WG Dornbirn, Ski Weekend Lech mit zusammen 5 anderen Personen.
  * Spec: openspec/specs/profile/spec.md
  */
-import { Alert, Share } from 'react-native';
+import { Alert } from 'react-native';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import App from '../App';
-import { CSV_HEADER } from '../logic/profile';
 import * as authService from '../services/authService';
 import * as groupService from '../services/groupService';
 
@@ -93,33 +92,6 @@ describe('Requirement: Default currency', () => {
     await fireEvent.press(screen.getByText('Groups'));
     await fireEvent.press(await screen.findByLabelText('New group'));
     expect(await screen.findByText('CHF · Swiss franc')).toBeTruthy();
-  });
-});
-
-describe('Requirement: Export expenses', () => {
-  test('Scenario: Export', async () => {
-    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
-    await openProfile();
-    await fireEvent.press(screen.getByLabelText('Export expenses as CSV'));
-
-    await waitFor(() => expect(share).toHaveBeenCalled());
-    const { title, message } = share.mock.calls[0][0];
-    expect(title).toBe('SettlUp expenses');
-    const lines = message.split('\n');
-    expect(lines[0]).toBe(CSV_HEADER);
-    expect(lines[1]).toBe('2026-11-20,WG Dornbirn,Cleaning supplies,Household,Jonas,37.50,EUR,12.50');
-    expect(lines).toHaveLength(1 + 7);
-  });
-
-  test('Nothing to export', async () => {
-    groupService.__setGroups([]);
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    const share = jest.spyOn(Share, 'share');
-    await render(<App />);
-    await fireEvent.press(await screen.findByText('Profile'));
-    await fireEvent.press(await screen.findByLabelText('Export expenses as CSV'));
-    expect(alert).toHaveBeenCalledWith('No expenses to export', expect.any(String));
-    expect(share).not.toHaveBeenCalled();
   });
 });
 

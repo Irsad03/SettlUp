@@ -35,12 +35,11 @@ export function dayHeading(dateKey, todayKey) {
 }
 
 /**
- * Sortiert neueste zuerst und gruppiert nach Tag.
- * Am selben Tag steht die zuletzt angelegte Ausgabe oben; ohne createdAt bleibt die Reihenfolge.
- * @returns {{ title: string, dateKey: string, data: object[] }[]}
+ * Neueste zuerst: nach Ausgabentag, am selben Tag die zuletzt angelegte oben; ohne createdAt
+ * bleibt die Reihenfolge.
  */
-export function groupExpensesByDay(expenses, todayKey = toDateKey()) {
-  const sorted = expenses
+export function sortNewestFirst(expenses) {
+  return expenses
     .map((expense, index) => ({ expense, index }))
     .sort((a, b) => {
       if (a.expense.spentAt !== b.expense.spentAt) {
@@ -50,9 +49,15 @@ export function groupExpensesByDay(expenses, todayKey = toDateKey()) {
       return createdDiff !== 0 ? createdDiff : a.index - b.index;
     })
     .map(({ expense }) => expense);
+}
 
+/**
+ * Sortiert neueste zuerst und gruppiert nach Tag.
+ * @returns {{ title: string, dateKey: string, data: object[] }[]}
+ */
+export function groupExpensesByDay(expenses, todayKey = toDateKey()) {
   const sections = [];
-  for (const expense of sorted) {
+  for (const expense of sortNewestFirst(expenses)) {
     const last = sections[sections.length - 1];
     if (last && last.dateKey === expense.spentAt) {
       last.data.push(expense);
@@ -70,13 +75,15 @@ export function groupExpensesByDay(expenses, todayKey = toDateKey()) {
 /**
  * Was die Ausgabe für den User bedeutet (Figma 06, rechte Spalte).
  * Hat er bezahlt: „you lent“ = Betrag minus eigener Anteil. Sonst: „you owe“ = eigener Anteil.
- * @returns {{ kind: 'owe' | 'lent' | 'none', cents: number }}
+ * improve-lists-and-invites: selbst bezahlt und alles selbst getragen = 'own' („only you“),
+ * 'none' („not involved“) nur, wenn man weder bezahlt hat noch einen Anteil trägt.
+ * @returns {{ kind: 'owe' | 'lent' | 'own' | 'none', cents: number }}
  */
 export function myPart(expense, userId) {
   const myShare = expense.shares[userId] ?? 0;
   if (expense.paidBy === userId) {
     const lent = expense.amountCents - myShare;
-    return lent > 0 ? { kind: 'lent', cents: lent } : { kind: 'none', cents: 0 };
+    return lent > 0 ? { kind: 'lent', cents: lent } : { kind: 'own', cents: myShare };
   }
   return myShare > 0 ? { kind: 'owe', cents: myShare } : { kind: 'none', cents: 0 };
 }

@@ -101,6 +101,7 @@ describe('Requirement: Edit name, icon and currency', () => {
     expect(screen.queryByText('Save changes')).toBeNull();
     expect(screen.queryByLabelText('Delete group')).toBeNull();
     expect(screen.queryByLabelText(/^Remove /)).toBeNull();
+    expect(screen.getByText('Only the admin can change the name, icon and currency.')).toBeTruthy();
   });
 });
 

@@ -6,6 +6,7 @@
  * - Mitglieder: „Jonas joined WG Dornbirn“ bzw. „created“ für den Ersteller, Zeit aus `joinedAt`
  * Geänderte und gelöschte Einträge kennt die Datenbank nicht; gelöschte fehlen einfach.
  * Reine Funktionen ohne UI. Beträge in ganzen Cent.
+ * improve-lists-and-invites: groupActivityByGroup für die Ansicht „By group“.
  * Spec: openspec/specs/activity/spec.md
  */
 import { formatMoney } from './formatMoney';
@@ -98,6 +99,35 @@ export function groupActivityByDay(entries, now = new Date()) {
   return sections;
 }
 
+/**
+ * Ansicht „By group“: ein Abschnitt pro Gruppe mit Einträgen, in der Reihenfolge von
+ * „Your groups“. Offene Gruppen listen ihre Einträge (schon neueste zuerst), geschlossene keine.
+ * @param {Record<string, boolean>} open welche Gruppen aufgeklappt sind
+ * @returns {{ groupId, title, icon, count, open, data: object[] }[]}
+ */
+export function groupActivityByGroup(entries, groups, open = {}) {
+  const sections = [];
+  for (const group of groups) {
+    const own = entries.filter((e) => e.groupId === group.id);
+    if (own.length === 0) continue;
+    const isOpen = !!open[group.id];
+    sections.push({
+      groupId: group.id,
+      title: group.name,
+      icon: group.icon,
+      count: own.length,
+      open: isOpen,
+      data: isOpen ? own : [],
+    });
+  }
+  return sections;
+}
+
+/** Zweite Zeile in „By group“: „Today · 19:42“, „12 Jun · 19:42“. */
+export function activityDayTime(at, now = new Date()) {
+  return `${dayHeading(toDateKey(new Date(at)), toDateKey(now))} · ${activityTime(at)}`;
+}
+
 /** "19:42" in lokaler Zeit */
 export function activityTime(at) {
   const date = new Date(at);
@@ -126,6 +156,9 @@ export function activityText(entry, userId, people) {
     }
     if (part.kind === 'lent') {
       return { ...result, sentence, amountText: money(part.cents, true), amountWord: 'you lent', tone: 'positive' };
+    }
+    if (part.kind === 'own') {
+      return { ...result, sentence, amountText: money(expense.amountCents), amountWord: 'only you' };
     }
     return { ...result, sentence, amountText: money(expense.amountCents) };
   }

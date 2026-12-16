@@ -5,6 +5,8 @@
  * Antippen öffnet die Detailseite (Figma 07) im eigenen Stack des Tabs, „Back“ kommt hierher
  * zurück. Daten aus dem ExpenseStore, keine eigene Abfrage; nach unten ziehen lädt neu.
  * Mehrere Währungen werden nicht addiert: eine Zeile pro Währung in den Kacheln.
+ * improve-lists-and-invites: Umschalter „By day“ / „By group“; in „By group“ klappt ein Tipp auf
+ * den Gruppenkopf die Ausgaben dieser Gruppe auf oder zu (am Anfang alle zu).
  * Spec: openspec/specs/all-expenses/spec.md
  */
 import { useState } from 'react';
@@ -21,10 +23,20 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import ExpenseRow from '../components/ExpenseRow';
+import GroupSectionHeader from '../components/GroupSectionHeader';
+import ViewToggle from '../components/ViewToggle';
 import PrimaryButton from '../components/PrimaryButton';
 import useStatusBarStyle from '../components/useStatusBarStyle';
-import { collectExpenses, expenseTotals, filterChips } from '../logic/allExpenses';
-import { groupExpensesByDay } from '../logic/expenseList';
+import {
+  LIST_VIEWS,
+  collectExpenses,
+  expenseTotals,
+  filterChips,
+  groupExpensesByGroup,
+} from '../logic/allExpenses';
+import { formatDay, groupExpensesByDay } from '../logic/expenseList';
+import { countLabel } from '../logic/profile';
+
 import { formatMoney } from '../logic/formatMoney';
 import {
   useCurrentUser,
@@ -65,18 +77,25 @@ export default function AllExpensesScreen({ navigation }) {
   const { loading, error } = useGroupsStatus();
   const { reloadGroups } = useExpenseActions();
   const [selected, setSelected] = useState(null);
+  const [view, setView] = useState('day');
+  const [open, setOpen] = useState({});
+  const byGroup = view === 'group';
+  const toggleGroup = (id) => setOpen((o) => ({ ...o, [id]: !o[id] }));
 
   // Gruppe verlassen oder gelöscht → zurück auf „All“.
   const groupId = groups.some((g) => g.id === selected) ? selected : null;
   const expenses = collectExpenses(groups, groupId);
   const totals = expenseTotals(expenses, currentUser.id);
-  const sections = groupExpensesByDay(expenses);
+  const sections = byGroup
+    ? groupExpensesByGroup(expenses, groups, open)
+    : groupExpensesByDay(expenses);
 
   const header = (
     <>
       <View style={[styles.header, { paddingTop: insets.top + spacing.l }]}>
         <Text style={styles.title}>All expenses</Text>
         <Text style={styles.subtitle}>All expenses from all your groups</Text>
+        <ViewToggle options={LIST_VIEWS} value={view} onChange={setView} style={styles.toggle} />
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -128,6 +147,7 @@ export default function AllExpensesScreen({ navigation }) {
         testID="allExpenseList"
         sections={sections}
         keyExtractor={(item) => `${item.groupId}-${item.id}`}
+        extraData={open}
         ListHeaderComponent={header}
         stickySectionHeadersEnabled={false}
         contentContainerStyle={{ paddingBottom: aboveTabBar(insets.bottom) + spacing.l }}
@@ -138,9 +158,19 @@ export default function AllExpensesScreen({ navigation }) {
             tintColor={colors.onDark}
           />
         }
-        renderSectionHeader={({ section }) => (
-          <Text style={styles.sectionTitle}>{section.title.toUpperCase()}</Text>
-        )}
+        renderSectionHeader={({ section }) =>
+          byGroup ? (
+            <GroupSectionHeader
+              title={section.title}
+              icon={section.icon}
+              countText={countLabel(section.count, 'expense')}
+              open={section.open}
+              onPress={() => toggleGroup(section.groupId)}
+            />
+          ) : (
+            <Text style={styles.sectionTitle}>{section.title.toUpperCase()}</Text>
+          )
+        }
         renderItem={({ item }) => (
           <View style={styles.rowWrap}>
             <ExpenseRow
@@ -149,6 +179,7 @@ export default function AllExpensesScreen({ navigation }) {
               userId={currentUser.id}
               people={people}
               groupName={item.groupName}
+              prefix={byGroup ? formatDay(item.spentAt) : undefined}
               onPress={() =>
                 navigation.navigate('ExpenseDetail', { groupId: item.groupId, expenseId: item.id })
               }
@@ -194,8 +225,12 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     paddingHorizontal: spacing.xl,
   },
-  chipScroll: {
+  toggle: {
     marginTop: spacing.l,
+    marginHorizontal: spacing.xl,
+  },
+  chipScroll: {
+    marginTop: spacing.m,
   },
   chips: {
     gap: spacing.s,

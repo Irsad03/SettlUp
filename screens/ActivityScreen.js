@@ -7,6 +7,8 @@
  * logic/activityFeed.js.
  * fix-emulator-findings: Eine Zahlung, an der man beteiligt ist, lässt sich antippen und nach
  * „Delete payment?“ löschen (auch nach den 5 Sekunden „Undo“).
+ * improve-lists-and-invites: Umschalter „By day“ / „By group“; in „By group“ klappt ein Tipp auf
+ * den Gruppenkopf die Einträge dieser Gruppe auf oder zu (am Anfang alle zu).
  * Spec: openspec/specs/activity/spec.md
  */
 import { useState } from 'react';
@@ -24,15 +26,21 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import ActivityRow from '../components/ActivityRow';
+import GroupSectionHeader from '../components/GroupSectionHeader';
+import ViewToggle from '../components/ViewToggle';
 import PrimaryButton from '../components/PrimaryButton';
 import useStatusBarStyle from '../components/useStatusBarStyle';
 import {
   ACTIVITY_FILTERS,
+  activityDayTime,
   activityText,
   buildActivity,
   filterActivity,
   groupActivityByDay,
+  groupActivityByGroup,
 } from '../logic/activityFeed';
+import { LIST_VIEWS } from '../logic/allExpenses';
+
 import {
   useCurrentUser,
   useExpenseActions,
@@ -53,6 +61,10 @@ export default function ActivityScreen({ navigation }) {
   const { loading, error } = useGroupsStatus();
   const { reloadGroups, deleteSettlement } = useExpenseActions();
   const [filter, setFilter] = useState('all');
+  const [view, setView] = useState('day');
+  const [open, setOpen] = useState({});
+  const byGroup = view === 'group';
+  const toggleGroup = (groupId) => setOpen((o) => ({ ...o, [groupId]: !o[groupId] }));
 
   function canDeletePayment(payment) {
     return [payment.from, payment.to, payment.createdBy].includes(currentUser.id);
@@ -91,13 +103,17 @@ export default function ActivityScreen({ navigation }) {
     return undefined;
   }
 
-  const sections = groupActivityByDay(filterActivity(buildActivity(groups), filter));
+  const entries = filterActivity(buildActivity(groups), filter);
+  const sections = byGroup
+    ? groupActivityByGroup(entries, groups, open)
+    : groupActivityByDay(entries);
 
   const header = (
     <>
       <View style={[styles.header, { paddingTop: insets.top + spacing.l }]}>
         <Text style={styles.title}>Activity</Text>
         <Text style={styles.subtitle}>Everything that happened in your groups</Text>
+        <ViewToggle options={LIST_VIEWS} value={view} onChange={setView} style={styles.toggle} />
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -143,6 +159,7 @@ export default function ActivityScreen({ navigation }) {
         testID="activityList"
         sections={sections}
         keyExtractor={(item) => item.id}
+        extraData={open}
         ListHeaderComponent={header}
         stickySectionHeadersEnabled={false}
         initialNumToRender={20}
@@ -154,9 +171,19 @@ export default function ActivityScreen({ navigation }) {
             tintColor={colors.onDark}
           />
         }
-        renderSectionHeader={({ section }) => (
-          <Text style={styles.sectionTitle}>{section.title.toUpperCase()}</Text>
-        )}
+        renderSectionHeader={({ section }) =>
+          byGroup ? (
+            <GroupSectionHeader
+              title={section.title}
+              icon={section.icon}
+              countText={`${section.count} ${section.count === 1 ? 'entry' : 'entries'}`}
+              open={section.open}
+              onPress={() => toggleGroup(section.groupId)}
+            />
+          ) : (
+            <Text style={styles.sectionTitle}>{section.title.toUpperCase()}</Text>
+          )
+        }
         renderItem={({ item }) => (
           <View style={styles.rowWrap}>
             <ActivityRow
@@ -164,6 +191,7 @@ export default function ActivityScreen({ navigation }) {
               userId={currentUser.id}
               people={people}
               onPress={onPressEntry(item)}
+              detail={byGroup ? activityDayTime(item.at) : undefined}
             />
           </View>
         )}
@@ -207,8 +235,12 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     paddingHorizontal: spacing.xl,
   },
-  chipScroll: {
+  toggle: {
     marginTop: spacing.l,
+    marginHorizontal: spacing.xl,
+  },
+  chipScroll: {
+    marginTop: spacing.m,
   },
   chips: {
     gap: spacing.s,
