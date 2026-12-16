@@ -140,22 +140,6 @@ describe('Requirement: Join a group with a code', () => {
   });
 });
 
-describe('Requirement: New group points to inviting', () => {
-  test('Scenario: Tap Invite people on New group', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    await render(<App />);
-    await screen.findByText('Mallorca Trip');
-    await fireEvent.press(screen.getByLabelText('New group'));
-    await screen.findByText('Name, icon and invite');
-    await fireEvent.press(screen.getByLabelText('Invite people'));
-    expect(alert).toHaveBeenCalledWith(
-      'Invite people',
-      'Create the group first, then tap ⋯ in the group to invite people.',
-    );
-    alert.mockRestore();
-  });
-});
-
 afterEach(async () => {
   await act(async () => {});
 });

@@ -4,11 +4,13 @@
  * Spec: openspec/specs/activity/spec.md
  */
 import {
+  activityDayTime,
   activityText,
   activityTime,
   buildActivity,
   filterActivity,
   groupActivityByDay,
+  groupActivityByGroup,
 } from '../activityFeed';
 import { splitEqual } from '../splitAmount';
 
@@ -192,5 +194,36 @@ describe('filterActivity and groupActivityByDay', () => {
 
   test('time with leading zero', () => {
     expect(activityTime(at(13, '08:05'))).toBe('08:05');
+  });
+});
+
+describe('By group (improve-lists-and-invites)', () => {
+  const entries = [
+    { id: 'a', groupId: 'wg', at: at(14, '19:00') },
+    { id: 'b', groupId: 'mallorca', at: at(13, '10:00') },
+    { id: 'c', groupId: 'wg', at: at(12, '09:00') },
+  ];
+  const groups = [
+    { id: 'mallorca', name: 'Mallorca Trip', icon: 'sun' },
+    { id: 'wg', name: 'WG Dornbirn', icon: 'home' },
+    { id: 'ski', name: 'Ski Weekend', icon: 'mountain' },
+  ];
+
+  test('groups start closed and keep the order of Your groups; empty groups are left out', () => {
+    expect(groupActivityByGroup(entries, groups).map((x) => [x.title, x.count, x.data.length])).toEqual([
+      ['Mallorca Trip', 1, 0],
+      ['WG Dornbirn', 2, 0],
+    ]);
+  });
+
+  test('an open group lists its entries newest first', () => {
+    const sections = groupActivityByGroup(entries, groups, { wg: true });
+    expect(sections[1]).toMatchObject({ open: true, icon: 'home' });
+    expect(sections[1].data.map((e) => e.id)).toEqual(['a', 'c']);
+  });
+
+  test('day and time in the group view', () => {
+    expect(activityDayTime(at(12, '19:42'), new Date(at(14, '08:00')))).toBe('12 Jun · 19:42');
+    expect(activityDayTime(at(14, '07:05'), new Date(at(14, '08:00')))).toBe('Today · 07:05');
   });
 });

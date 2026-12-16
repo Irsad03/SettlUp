@@ -9,6 +9,7 @@ import { computeBalances } from './computeBalances';
 export const MAX_GROUP_NAME = 40;
 export const SETTLE_FIRST = 'Settle up first';
 export const CURRENCY_LOCKED = "Currency can't change once expenses exist";
+export const ADMIN_ONLY = 'Only the admin can change the name, icon and currency.';
 
 /** Ist die Person Admin der Gruppe? */
 export function isAdmin(group, userId) {

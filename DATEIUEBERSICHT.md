@@ -1,6 +1,6 @@
 # SettlUp – Dateiübersicht
 
-Stand: 15. Dezember 2026. Diese Datei erklärt jede Datei, die Claude im SettlUp-Projekt erstellt oder
+Stand: 16. Dezember 2026. Diese Datei erklärt jede Datei, die Claude im SettlUp-Projekt erstellt oder
 bearbeitet hat, und sagt, wo du was findest.
 
 Quellenangaben in Klammern beziehen sich auf die Kursfolien im Ordner `Slides`
@@ -37,7 +37,7 @@ Die Abschnitte 3 bis 5 beschreiben diesen Ordner.
 | **Belegfoto zu einer Ausgabe (ohne Texterkennung)** | Auswahl: `components/ReceiptPicker.js` (in Add/Edit expense), Anzeige: `components/ReceiptViewer.js` (im Detail), Supabase Storage: `services/receiptService.js`, SQL: `supabase/migrations/20261215130000_add_receipt_photos.sql` |
 | **Alle Ausgaben aller Gruppen (Tab „All expenses“)** | `screens/AllExpensesScreen.js`, Filter und Summen: `logic/allExpenses.js` |
 | **Verlauf aller Gruppen (Tab „Activity“)** | `screens/ActivityScreen.js`, Zeile: `components/ActivityRow.js`, Zusammenstellen: `logic/activityFeed.js` |
-| **Profil: Name, Standardwährung, Export (Tab „Profile“)** | `screens/ProfileScreen.js`, Kennzahlen und CSV: `logic/profile.js`, Speichern: `services/authService.js` (`updateProfile`) |
+| **Profil: Name, Standardwährung (Tab „Profile“)** | `screens/ProfileScreen.js`, Kennzahlen: `logic/profile.js`, Speichern: `services/authService.js` (`updateProfile`) |
 | **Statistik einer Gruppe (Reiter „Stats“)** | `components/StatsTab.js`, Donut: `components/DonutChart.js`, Rechnen: `logic/groupStats.js` |
 | **Rechenlogik: Anteile, Salden, Settle-up** | `logic/splitAmount.js`, `logic/computeBalances.js`, `logic/settleUp.js` |
 | **Beträge als „€96.00“ anzeigen** | `logic/formatMoney.js` |
@@ -67,7 +67,7 @@ SettlUp/
 ├── RESOURCES.md            Ressourcen + Lizenzen
 ├── AGENTS.md               Hinweise für KI-Assistenten
 ├── screens/                17 Bildschirme (je einer pro Figma-Screen)
-├── components/             21 wiederverwendbare Bausteine
+├── components/             23 wiederverwendbare Bausteine
 ├── logic/                  reine Rechenfunktionen ohne UI (+ Tests, Testdaten)
 ├── store/                  gemeinsamer Zustand (Login, Gruppen, Ausgaben)
 ├── services/               Zugriff auf Supabase (+ Mocks für Tests)
@@ -115,16 +115,16 @@ Dort steht auch, welcher Figma-Screen und welche Spec dazugehören.
 | `SignUpScreen.js` | 01/03-Stil | Konto anlegen: Name, E-Mail, Passwort (min. 6 Zeichen). Button erst aktiv, wenn alles passt. |
 | `SignInScreen.js` | 01/03-Stil | Anmelden mit E-Mail und Passwort, Fehlermeldung „Email or password is wrong“. |
 | `GroupListScreen.js` | 02 | Startseite im Tab Groups: Begrüßung, Gesamtsaldo („You get“ / „You owe“), Gruppenkarten. Lädt Gruppen aus Supabase, nach unten ziehen lädt neu, „+ New group“. |
-| `NewGroupScreen.js` | 03 | Neue Gruppe: Name, eines von sechs Icons, Währung (EUR/CHF/USD/GBP), Mitglieder „You · Admin“. „Create group“ speichert in Supabase. Einladen kommt später. |
+| `NewGroupScreen.js` | 03 | Neue Gruppe: Name, eines von sechs Icons, Währung (EUR/CHF/USD/GBP), Mitglieder „You · Admin“. „Create group“ speichert in Supabase. Eingeladen wird danach in der Gruppe. |
 | `GroupDetailScreen.js` | 06 | Gruppenseite: Kopf mit „Total spent“, Mitgliedern, eigenem Saldo; Reiter Expenses / Balances / Stats; Ausgabenliste nach Tagen („Today“, „Yesterday“). Button „Add expense“. Bekommt nur die `groupId` über Route-Params (Folie 05). |
 | `AddExpenseScreen.js` | 11 | Neue Ausgabe Schritt 1: Gruppe, Zahler, Betrag über Ziffernfeld, Titel mit vorgeschlagener Kategorie. Auch zum Bearbeiten einer bestehenden Ausgabe. |
 | `SplitExpenseScreen.js` | 16, 17, 18 | Schritt 2 „Split it“ mit drei Reitern: **Equal** (Häkchen pro Person), **Pie** (Torte), **Items** (Posten zuordnen). „Save expense“ speichert. |
 | `SplitDoneScreen.js` | 19 | „Split done!“: Beleg-Karte, Anteile, wer wem wie viel schuldet. „Done“ oder „Add another expense“. |
 | `ExpenseDetailScreen.js` | 07 | Detail einer Ausgabe: Betrag, Datum, Kategorie, „Paid by“, Anteile pro Person (bei Pie mit Prozent, bei Items mit Posten), Belegfoto falls vorhanden. Stift = bearbeiten, „Delete expense“ = löschen mit Rückfrage (Foto wird mitgelöscht). |
-| `GroupSettingsScreen.js` | – | „Group settings“ über das Zahnrad: Admins ändern Name, Icon und Währung (nur ohne Ausgaben), entfernen Mitglieder mit Saldo 0 und löschen die Gruppe. Alle laden ein und verlassen die Gruppe mit Saldo 0, sonst „Settle up first“. |
-| `ProfileScreen.js` | 22 | Tab „Profile“: Kopf mit Pillen (Gruppen, Freunde, Mitglied seit), Name ändern, Standardwährung (vorausgewählt in New group), Language, „Export expenses“ als CSV über das Teilen-Menü, Version, „Log out“. Ohne Notifications (keine Push-Nachrichten). |
-| `ActivityScreen.js` | 20 | Tab „Activity“: was in allen Gruppen passiert ist (Ausgaben, Zahlungen, Beitritte), nach Tagen, Chips All / Expenses / Payments / Members. Eine Ausgabe antippen öffnet das Detail im eigenen Stack des Tabs. |
-| `AllExpensesScreen.js` | 21 | Tab „All expenses“: Ausgaben aller Gruppen nach Tag, Chips „All“ / pro Gruppe, Kacheln Total, Your share, Expenses (bei mehreren Währungen eine Zeile pro Währung). Antippen öffnet das Detail im eigenen Stack des Tabs. |
+| `GroupSettingsScreen.js` | – | „Group settings“ über das Zahnrad: Admins ändern Name, Icon und Währung (nur ohne Ausgaben), entfernen Mitglieder mit Saldo 0 und löschen die Gruppe. Alle laden ein und verlassen die Gruppe mit Saldo 0, sonst „Settle up first“. Mitglieder ohne Admin-Rolle sehen „Only the admin can change …“. |
+| `ProfileScreen.js` | 22 | Tab „Profile“: Kopf mit Pillen (Gruppen, Freunde, Mitglied seit), Name ändern, Standardwährung (vorausgewählt in New group), Language, Version, „Log out“. Ohne Notifications (keine Push-Nachrichten). |
+| `ActivityScreen.js` | 20 | Tab „Activity“: was in allen Gruppen passiert ist (Ausgaben, Zahlungen, Beitritte), nach Tagen oder nach Gruppen (aufklappbar, Umschalter „By day | By group“), Chips All / Expenses / Payments / Members. Eine Ausgabe antippen öffnet das Detail im eigenen Stack des Tabs. |
+| `AllExpensesScreen.js` | 21 | Tab „All expenses“: Ausgaben aller Gruppen nach Tag oder nach Gruppen (aufklappbar), Chips „All“ / pro Gruppe, Kacheln Total, Your share, Expenses (bei mehreren Währungen eine Zeile pro Währung). Antippen öffnet das Detail im eigenen Stack des Tabs. |
 
 ### 4.3 `components/` – wiederverwendbare Bausteine
 
@@ -138,11 +138,13 @@ Zerlegung in Bausteine nach Folie 02 S. 49 (Components) und Folie 04 S. 20–21,
 | `PrimaryButton.js` | Breiter Hauptbutton unten („Next: split €96.00“, „Save expense“). |
 | `FloatingActionButton.js` | Schwebender Button „Add expense“ rechts unten (Figma 06). |
 | `SegmentedControl.js` | Umschalter mit Reitern (Expenses/Balances/Stats und Equal/Pie/Items). |
+| `ViewToggle.js` | Kleiner Umschalter „By day | By group“ im dunklen Kopf von Activity und All expenses. |
+| `GroupSectionHeader.js` | Aufklappbarer Gruppenkopf (Icon, Name, Anzahl, Pfeil) in der Ansicht „By group“. |
 | `GroupCard.js` | Karte einer Gruppe in der Liste: Icon, Name, Mitglieder, eigener Saldo in Grün/Rot/Grau. |
 | `GroupIcon.js` | Zeichnet eines der sechs Gruppen-Icons. |
 | `MemberAvatar.js` | Runder Avatar mit Anfangsbuchstaben, optional überlappend. |
 | `ActivityRow.js` | Eine Zeile im Tab Activity: Avatar, „Anna added Dinner at Can Paco“, „Mallorca Trip · 19:42“, rechts „−€24.00 you owe“. |
-| `ExpenseRow.js` | Eine Zeile der Ausgabenliste: Kategorie-Icon, Titel, „Anna paid“, „you owe“/„you lent“. Mit `groupName` (All expenses) „Mallorca Trip · Anna paid“. |
+| `ExpenseRow.js` | Eine Zeile der Ausgabenliste: Kategorie-Icon, Titel, „Anna paid“, „you owe“/„you lent“/„only you“/„not involved“. Mit `groupName` (All expenses) „Mallorca Trip · Anna paid“. |
 | `CategoryIcon.js` | Quadratische Kachel mit Kategorie-Icon (Essen, Einkauf, Auto …). |
 | `PieSplit.js` | Tortendiagramm zum Aufteilen (Figma 17): ziehbare Griffe, Personen antippen zum Entfernen. Zeichnet mit `react-native-svg`, Ziehen mit `PanResponder`. |
 | `StatsTab.js` | Reiter „Stats“ einer Gruppe (Figma 10): „Spending by category“ mit Donut und Legende, „Paid per person“ mit Balken, Kacheln „Per person“, „Expenses“, „Days“. Ohne Ausgaben „No expenses yet“. |
@@ -168,9 +170,9 @@ deshalb lassen sie sich mit Jest ohne Emulator testen. **Alle Beträge sind ganz
 | `amountInput.js` | Logik des Ziffernfelds: Tastendruck verarbeiten, Text ↔ Cent umrechnen. |
 | `suggestCategory.js` | Schlägt aus dem Titel eine Kategorie vor („Dinner“ → Food). Vergleicht ganze Wörter. |
 | `expenseList.js` | Ausgabenliste nach Tag gruppieren, Datumstexte, „you owe / you lent“ für die angemeldete Person. |
-| `activityFeed.js` | Tab „Activity“: Einträge aus Ausgaben, Zahlungen und Beitritten (`buildActivity`), Filter, Tage, Sätze und Beträge (`activityText`). |
-| `profile.js` | Tab „Profile“: Gruppen und Freunde zählen, Namen prüfen, alle Ausgaben als CSV (`expensesCsv`). |
-| `allExpenses.js` | Tab „All expenses“: Ausgaben aller Gruppen sammeln (`collectExpenses`), Filter-Chips, Summen pro Währung (`expenseTotals`). |
+| `activityFeed.js` | Tab „Activity“: Einträge aus Ausgaben, Zahlungen und Beitritten (`buildActivity`), Filter, Tage, nach Gruppen (`groupActivityByGroup`), Sätze und Beträge (`activityText`). |
+| `profile.js` | Tab „Profile“: Gruppen und Freunde zählen, Namen prüfen. |
+| `allExpenses.js` | Tab „All expenses“: Ausgaben aller Gruppen sammeln (`collectExpenses`), Filter-Chips, Summen pro Währung (`expenseTotals`), nach Gruppen (`groupExpensesByGroup`). |
 | `groupStats.js` | Reiter „Stats“: Summe und ganze Prozent pro Kategorie (`spendingByCategory`, Summe immer 100 %), bezahlt pro Person (`paidPerPerson`), Kennzahlen (`groupKeyFigures`). Nur Ausgaben, keine Ausgleichszahlungen. |
 | `pieSplit.js` | Mathematik der Torte: Prozent ↔ Winkel, Griffe verschieben, Prozente ergeben immer 100. |
 | `itemSplit.js` | Posten: Betrag einlesen („22,5“ → 2250), Personen zuordnen, prüfen ob alles zugeordnet ist. |

@@ -34,7 +34,7 @@ async function openNewGroup() {
   await render(<App />);
   await screen.findByText('Mallorca Trip');
   await fireEvent.press(screen.getByLabelText('New group'));
-  await screen.findByText('Name, icon and invite');
+  await screen.findByText('Name, icon and currency');
 }
 
 describe('Requirement: Create a group', () => {

@@ -70,11 +70,3 @@ active member right away and open the group, so they see all its expenses.
 #### Scenario: No connection while joining
 - **WHEN** the phone has no internet and the user taps "Join group"
 - **THEN** the screen stays open with the code and shows "No connection to the server. Check your internet."
-
-### Requirement: New group points to inviting
-The card "Invite people" on New group SHALL explain that people can be invited from the group right
-after it is created.
-
-#### Scenario: Tap Invite people on New group
-- **WHEN** the user taps "Invite people" while creating a group
-- **THEN** a note says "Create the group first, then tap ⋯ in the group to invite people."

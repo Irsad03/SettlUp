@@ -35,14 +35,6 @@ SHALL be preselected when creating a new group.
 - **WHEN** Emanuel picks "CHF" as default currency and then opens "New group"
 - **THEN** the currency of the new group is preset to CHF
 
-### Requirement: Export expenses
-"Export expenses" SHALL open the system share sheet with a CSV of all expenses of the person's
-groups (date, group, title, category, paid by, amount, currency, own share), newest first.
-
-#### Scenario: Export
-- **WHEN** Emanuel taps "Export expenses"
-- **THEN** the share sheet opens with a CSV whose first line is the column header
-
 ### Requirement: About
 "About SettlUp" SHALL show the app version from the app configuration.
 

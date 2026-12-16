@@ -3,6 +3,7 @@
  * Eine Zeile im Tab „Activity“ (Figma 20): Avatar der Person, Satz („Anna added Dinner at
  * Can Paco“), darunter „Mallorca Trip · 19:42“, rechts Betrag und Wort („−€24.00 you owe“).
  * Texte und Farben kommen aus logic/activityFeed.js. Antippbar sind Ausgaben und eigene Zahlungen.
+ * improve-lists-and-invites: detail ersetzt die zweite Zeile (in „By group“: „12 Jun · 19:42“).
  * Spec: openspec/specs/activity/spec.md
  */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -17,8 +18,9 @@ const TONE_COLOR = {
   neutral: colors.text,
 };
 
-export default function ActivityRow({ entry, userId, people, onPress }) {
-  const text = activityText(entry, userId, people);
+export default function ActivityRow({ entry, userId, people, onPress, detail }) {
+  const base = activityText(entry, userId, people);
+  const text = detail ? { ...base, detail } : base;
   const person = people[entry.actorId] ?? { name: '?', color: colors.textMuted };
   const label = [text.sentence, text.detail, text.amountText, text.amountWord]
     .filter(Boolean)

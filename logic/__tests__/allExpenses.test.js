@@ -3,7 +3,12 @@
  * Logik des Tabs „All expenses“ (Figma 21): Liste über alle Gruppen, Filter, Summen.
  * Spec: openspec/specs/all-expenses/spec.md
  */
-import { collectExpenses, expenseTotals, filterChips } from '../allExpenses';
+import {
+  collectExpenses,
+  expenseTotals,
+  filterChips,
+  groupExpensesByGroup,
+} from '../allExpenses';
 import { paidByText } from '../expenseList';
 
 const mallorca = {
@@ -88,4 +93,24 @@ test('paidByText: unknown person falls back to "Someone paid"', () => {
   expect(paidByText({ paidBy: 'ghost' }, 'you', {})).toBe('Someone paid');
   expect(paidByText({ paidBy: 'you' }, 'you', {})).toBe('You paid');
   expect(paidByText({ paidBy: 'anna' }, 'you', { anna: { name: 'Anna' } })).toBe('Anna paid');
+});
+
+describe('groupExpensesByGroup (improve-lists-and-invites)', () => {
+  const groups = [mallorca, wg, { id: 'empty', name: 'Empty', expenses: [] }];
+  const list = collectExpenses(groups);
+
+  test('one closed section per group with expenses, in the order of Your groups', () => {
+    const sections = groupExpensesByGroup(list, groups);
+    expect(sections.map((x) => [x.title, x.count, x.open, x.data.length])).toEqual([
+      ['Mallorca Trip', 2, false, 0],
+      ['WG Dornbirn', 1, false, 0],
+    ]);
+  });
+
+  test('an open group lists its expenses newest first', () => {
+    const reversed = [...list].reverse();
+    const [first] = groupExpensesByGroup(reversed, groups, { mallorca: true });
+    expect(first.open).toBe(true);
+    expect(first.data.map((e) => e.id)).toEqual(['dinner', 'groceries']);
+  });
 });

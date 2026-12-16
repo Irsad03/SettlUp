@@ -4,6 +4,8 @@
  * Admins ändern Name, Icon und Währung (Währung nur ohne Ausgaben), entfernen Mitglieder mit Saldo 0
  * und löschen die Gruppe. Alle können Leute einladen und die Gruppe mit Saldo 0 verlassen.
  * Die Regeln stehen in logic/groupSettings.js; die Datenbank prüft sie noch einmal.
+ * remove-export-and-invite-card: Mitglieder ohne Admin-Rolle sehen den Hinweis, dass nur der Admin
+ * Name, Icon und Währung ändern kann.
  * Spec: openspec/specs/group-management/spec.md
  */
 import { useEffect, useState } from 'react';
@@ -21,6 +23,7 @@ import {
   usePeople,
 } from '../store/ExpenseStore';
 import {
+  ADMIN_ONLY,
   CURRENCY_LOCKED,
   MAX_GROUP_NAME,
   canChangeCurrency,
@@ -175,6 +178,7 @@ export default function GroupSettingsScreen({ navigation, route }) {
           </View>
         </View>
         {nameError && <Text style={styles.error}>{nameError}</Text>}
+        {!admin && <Text style={styles.hint}>{ADMIN_ONLY}</Text>}
 
         {admin && (
           <>

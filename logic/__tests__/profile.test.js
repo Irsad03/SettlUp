@@ -1,12 +1,10 @@
 /**
  * profile.test.js
- * Pillen, Namensprüfung und CSV-Export des Tabs „Profile“ (Figma 22).
+ * Pillen und Namensprüfung des Tabs „Profile“ (Figma 22).
  * Spec: openspec/specs/profile/spec.md
  */
 import {
-  CSV_HEADER,
   countLabel,
-  expensesCsv,
   memberSinceYear,
   profileStats,
   validateName,
@@ -73,18 +71,4 @@ test('validateName', () => {
   expect(validateName('   ')).toBe('Please enter your name.');
   expect(validateName('x'.repeat(41))).toBe('Use at most 40 characters.');
   expect(validateName('x'.repeat(40))).toBeNull();
-});
-
-test('expensesCsv: header, newest first, quoting, plain amounts', () => {
-  const { csv, count } = expensesCsv(groups, 'you', people);
-  expect(count).toBe(2);
-  expect(csv.split('\n')).toEqual([
-    CSV_HEADER,
-    '2026-11-20,WG Dornbirn,"Soap, ""eco"", 2 pcs",Household,Emanuel,37.50,CHF,12.50',
-    '2026-06-14,Mallorca Trip,Dinner at Can Paco,Food,Anna,96.00,EUR,24.00',
-  ]);
-});
-
-test('expensesCsv without expenses is only the header', () => {
-  expect(expensesCsv([groups[2]], 'you', people)).toEqual({ csv: CSV_HEADER, count: 0 });
 });

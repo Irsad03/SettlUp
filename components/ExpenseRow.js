@@ -3,6 +3,8 @@
  * Eine Zeile der Ausgabenliste (Figma 06): Kategorie-Icon, Titel, „Anna paid“,
  * Betrag und „you owe“ (rot) bzw. „you lent“ (grün).
  * add-all-expenses: optional groupName → zweite Zeile „Mallorca Trip · Anna paid“ (Figma 21).
+ * improve-lists-and-invites: „only you“, wenn man selbst bezahlt hat und alles selbst trägt;
+ * prefix ersetzt den Gruppennamen in der zweiten Zeile (in „By group“ das Datum: „12 Jun · …“).
  */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import CategoryIcon from './CategoryIcon';
@@ -11,12 +13,23 @@ import { myPart, paidByText } from '../logic/expenseList';
 import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
 
-export default function ExpenseRow({ expense, currency, userId, people, onPress, groupName }) {
+export default function ExpenseRow({
+  expense,
+  currency,
+  userId,
+  people,
+  onPress,
+  groupName,
+  prefix,
+}) {
+  const lead = prefix ?? groupName;
   const part = myPart(expense, userId);
   const partText =
     part.kind === 'none'
       ? 'not involved'
-      : `you ${part.kind} ${formatMoney(part.cents, { currency })}`;
+      : part.kind === 'own'
+        ? 'only you'
+        : `you ${part.kind} ${formatMoney(part.cents, { currency })}`;
   const partColor =
     part.kind === 'owe'
       ? colors.negativeText
@@ -37,7 +50,7 @@ export default function ExpenseRow({ expense, currency, userId, people, onPress,
           {expense.title}
         </Text>
         <Text style={styles.sub} numberOfLines={1}>
-          {groupName ? `${groupName} · ` : ''}
+          {lead ? `${lead} · ` : ''}
           {paidByText(expense, userId, people)}
         </Text>
       </View>

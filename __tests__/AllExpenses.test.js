@@ -41,6 +41,24 @@ describe('Requirement: Expenses of all groups', () => {
     expect(headings[0].props.children).toBe('20 NOV');
   });
 
+  test('Scenario: Alone in a group', async () => {
+    const fuel = {
+      id: 'fuel',
+      title: 'Fuel',
+      category: 'transport',
+      amountCents: 6000,
+      paidBy: 'you',
+      spentAt: '2026-12-10',
+      shares: { you: 6000 },
+    };
+    groupService.__setGroups([{ ...figmaGroups[2], id: 'road-trip', name: 'Road Trip', members: ['you'] }]);
+    expenseService.fetchExpenses.mockImplementationOnce(async () => ({ 'road-trip': [fuel] }));
+    await openAllExpenses();
+    expect(screen.getByLabelText('Fuel')).toBeTruthy();
+    expect(screen.getByText('only you')).toBeTruthy();
+    expect(screen.queryByText('not involved')).toBeNull();
+  });
+
   test('Scenario: No expenses yet', async () => {
     groupService.__setGroups([{ ...figmaGroups[2], expenses: [] }]);
     await openAllExpenses();
@@ -138,5 +156,27 @@ describe('Requirement: Open an expense', () => {
     expect(tile('Expenses')).toBe('Expenses 6');
     expect(expenseService.deleteExpense).toHaveBeenCalledWith('mallorca-dinner-at-can-paco');
     alertSpy.mockRestore();
+  });
+});
+
+describe('Requirement: Expenses by group', () => {
+  test('Scenario: Open a group', async () => {
+    await openAllExpenses();
+    expect(screen.getByRole('tab', { name: 'By day' }).props.accessibilityState).toEqual({
+      selected: true,
+    });
+    await fireEvent.press(screen.getByRole('tab', { name: 'By group' }));
+    // alle zu: Köpfe sichtbar, keine Zeilen
+    expect(screen.getByLabelText('Mallorca Trip, 6 expenses')).toBeTruthy();
+    expect(screen.getByLabelText('WG Dornbirn, 1 expense')).toBeTruthy();
+    expect(screen.queryByLabelText('Dinner at Can Paco')).toBeNull();
+
+    await fireEvent.press(screen.getByLabelText('Mallorca Trip, 6 expenses'));
+    expect(screen.getByLabelText('Dinner at Can Paco')).toBeTruthy();
+    expect(screen.queryByLabelText('Cleaning supplies')).toBeNull();
+    expect(screen.getAllByText(/^\d{1,2} [A-Z][a-z]{2} · /).length).toBe(6);
+
+    await fireEvent.press(screen.getByLabelText('Mallorca Trip, 6 expenses'));
+    expect(screen.queryByLabelText('Dinner at Can Paco')).toBeNull();
   });
 });

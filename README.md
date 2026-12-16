@@ -12,9 +12,9 @@ Kursprojekt Mobile App Development, FHV WS2026/27.
 - Ausgaben erfassen mit Kategorie-Vorschlag, gleich, per Tortendiagramm (Pie) oder nach Posten (Items) aufteilen
 - Belegfoto mit Kamera oder aus der Galerie, privat in Supabase Storage
 - Salden pro Gruppe, „Settle up“ mit möglichst wenigen Zahlungen
-- Alle Ausgaben, Aktivitäts-Feed, Statistik-Tab, Profil mit CSV-Export
+- Alle Ausgaben und Aktivitäts-Feed (nach Tag oder nach Gruppe aufklappbar), Statistik-Tab
 
-Nicht umgesetzt (Konzept „Could“): mehrere Währungen pro Ausgabe, Erinnerungen, PDF-Export.
+Nicht umgesetzt (Konzept „Could“): mehrere Währungen pro Ausgabe, Erinnerungen.
 
 ## Voraussetzungen (einmal pro Laptop)
 
