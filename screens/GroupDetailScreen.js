@@ -11,7 +11,6 @@ import NotFoundState from '../components/NotFoundState';
 import SegmentedControl from '../components/SegmentedControl';
 import StatsTab from '../components/StatsTab';
 import {
-  myBalance,
   useCurrentUser,
   useExpenseActions,
   useGroup,
@@ -20,6 +19,7 @@ import {
 } from '../store/ExpenseStore';
 import { formatMoney } from '../logic/formatMoney';
 import { groupExpensesByDay } from '../logic/expenseList';
+import { myBalance } from '../logic/balanceView';
 import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
 import { aboveTabBar } from '../theme/layout';

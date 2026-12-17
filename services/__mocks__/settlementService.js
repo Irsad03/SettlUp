@@ -1,8 +1,6 @@
 // Test-Mock: Ausgleichszahlungen ohne Supabase
 import { groups as figmaGroups } from '../../store/mockData';
 
-export const NO_CONNECTION = 'No connection to the server. Check your internet.';
-
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
 let stored = null;

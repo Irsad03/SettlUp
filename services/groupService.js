@@ -1,16 +1,13 @@
 // Supabase: Gruppen laden, anlegen, ändern, verlassen, löschen
 import { requireSupabase } from './supabase';
+import { serviceError } from '../logic/errorMessages';
 import { groupFromRow, groupsFromRows } from '../logic/groupRows';
 
 const GROUP_FIELDS =
   'id, name, icon, currency, created_by, created_at, group_members(user_id, role, status, joined_at, profiles(id, name))';
 
 function fail(error, what) {
-  const message = String(error?.message ?? '');
-  if (message.toLowerCase().includes('fetch') || message.toLowerCase().includes('network')) {
-    throw new Error('No connection to the server. Check your internet.');
-  }
-  throw new Error(`Could not ${what}. ${message}`.trim());
+  throw serviceError(error, what);
 }
 
 // Gruppen und Personen laden

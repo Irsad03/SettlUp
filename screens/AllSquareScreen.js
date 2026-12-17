@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import MemberAvatar from '../components/MemberAvatar';
 import NotFoundState from '../components/NotFoundState';
+import UndoBar, { UNDO_MS } from '../components/UndoBar';
 import useStatusBarStyle from '../components/useStatusBarStyle';
 import { allSquareSummary } from '../logic/balanceView';
 import { formatMoney } from '../logic/formatMoney';
@@ -33,7 +34,7 @@ export default function AllSquareScreen({ navigation, route }) {
 
   useEffect(() => {
     if (!settlementId) return undefined;
-    const timer = setTimeout(() => setCanUndo(false), 5000);
+    const timer = setTimeout(() => setCanUndo(false), UNDO_MS);
     return () => clearTimeout(timer);
   }, [settlementId]);
 
@@ -124,13 +125,7 @@ export default function AllSquareScreen({ navigation, route }) {
       <View style={styles.footer}>
         {error && <Text style={styles.error}>{error}</Text>}
         {canUndo && (
-          <View style={styles.undoBar}>
-            <Feather name="check" size={18} color={colors.onDark} />
-            <Text style={styles.undoText}>Payment recorded</Text>
-            <Pressable onPress={undo} accessibilityRole="button" accessibilityLabel="Undo" hitSlop={8}>
-              <Text style={styles.undoButton}>Undo</Text>
-            </Pressable>
-          </View>
+          <UndoBar label="Payment recorded" onUndo={undo} style={styles.undoBar} />
         )}
         <Pressable onPress={share} accessibilityRole="button" accessibilityLabel="Share with the group">
           <Text style={styles.share}>Share with the group</Text>
@@ -258,23 +253,7 @@ const styles = StyleSheet.create({
   },
   undoBar: {
     alignSelf: 'stretch',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.s,
     backgroundColor: colors.glass,
-    borderRadius: radius.card,
-    paddingHorizontal: spacing.l,
-    paddingVertical: spacing.m,
-  },
-  undoText: {
-    ...typography.body,
-    flex: 1,
-    color: colors.onDark,
-  },
-  undoButton: {
-    ...typography.body,
-    fontWeight: '800',
-    color: '#A5B4FC',
   },
   share: {
     ...typography.body,

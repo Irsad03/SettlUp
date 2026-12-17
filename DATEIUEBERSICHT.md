@@ -150,7 +150,11 @@ Zerlegung in Bausteine nach Folie 02 S. 49 (Components) und Folie 04 S. 20–21,
 | `SegmentedControl.js` | Umschalter mit Reitern (Expenses/Balances/Stats und Equal/Pie/Items). |
 | `ViewToggle.js` | Kleiner Umschalter „By day | By group“ im dunklen Kopf von Activity und All expenses. |
 | `GroupSectionHeader.js` | Aufklappbarer Gruppenkopf (Icon, Name, Anzahl, Pfeil) in der Ansicht „By group“. |
-| `GroupCard.js` | Karte einer Gruppe in der Liste: Icon, Name, Mitglieder, eigener Saldo in Grün/Rot/Grau. |
+| `FilterChips.js` | Waagrecht scrollbare Filter-Chips im dunklen Kopf (Activity: All/Expenses/Payments …, All expenses: eine pro Gruppe). |
+| `IconPicker.js` | Auswahl der sechs Gruppen-Icons in New group und Group settings. |
+| `CurrencyPicker.js` | Währungsfeld zum Aufklappen (New group, Group settings; dort gesperrt, sobald es Ausgaben gibt). `CurrencyOptions` ist die Liste allein (Profil). |
+| `UndoBar.js` | Dunkle Leiste „Payment recorded · Undo“ nach „Mark as paid“ (Balances und „All square!“), 5 Sekunden sichtbar. |
+| `GroupCard.js` | Karte einer Gruppe in der Liste: Icon, Name, Mitglieder, eigener Saldo in Grün/Rot/Grau in der Währung der Gruppe. |
 | `GroupIcon.js` | Zeichnet eines der sechs Gruppen-Icons. |
 | `MemberAvatar.js` | Runder Avatar mit Anfangsbuchstaben, optional überlappend. |
 | `ActivityRow.js` | Eine Zeile im Tab Activity: Avatar, „Anna added Dinner at Can Paco“, „Mallorca Trip · 19:42“, rechts „−€24.00 you owe“. |
@@ -176,28 +180,31 @@ deshalb lassen sie sich mit Jest ohne Emulator testen. **Alle Beträge sind ganz
 | --- | --- |
 | `splitAmount.js` | Teilt einen Betrag auf: `splitEqual`, `splitByPercent`, `splitByItems`. Die Anteile ergeben immer genau den Gesamtbetrag, Rundungscent gehen an die Ersten (z. B. €10 durch 3 = 3,34 / 3,33 / 3,33). `shareRange` liefert kleinsten und größten Anteil für die Kopfzeile bei Equal („€3.33–€3.34“). |
 | `computeBalances.js` | Saldo pro Person: bezahlt − eigene Anteile + geleistete − erhaltene Ausgleichszahlungen. Summe aller Salden = 0. |
-| `settleUp.js` | Schlägt Ausgleichszahlungen vor (größter Schuldner zahlt größtem Gläubiger, höchstens n − 1 Zahlungen). `markAsPaid` verbucht eine Zahlung. |
+| `settleUp.js` | Schlägt Ausgleichszahlungen vor (größter Schuldner zahlt größtem Gläubiger, höchstens n − 1 Zahlungen). Bezahlte Vorschläge speichert `services/settlementService.js`. |
 | `formatMoney.js` | Cent → Text wie „€96.00“, „+€64.20“, „−€12.50“. |
 | `amountInput.js` | Logik des Ziffernfelds: Tastendruck verarbeiten, Text ↔ Cent umrechnen. |
 | `suggestCategory.js` | Schlägt aus dem Titel eine Kategorie vor („Dinner“ → Food). Vergleicht ganze Wörter. |
 | `expenseList.js` | Ausgabenliste nach Tag gruppieren, Datumstexte, „you owe / you lent“ für die angemeldete Person. |
-| `activityFeed.js` | Tab „Activity“: Einträge aus Ausgaben, Zahlungen und Beitritten (`buildActivity`), Filter, Tage, nach Gruppen (`groupActivityByGroup`), Sätze und Beträge (`activityText`). |
+| `activityFeed.js` | Tab „Activity“: Einträge aus Ausgaben, Zahlungen und Beitritten (`buildActivity`), Filter, Tage, nach Gruppen (`groupActivityByGroup` über `groupSections.js`), Sätze und Beträge (`activityText`). |
 | `profile.js` | Tab „Profile“: Gruppen und Freunde zählen, Namen prüfen. |
-| `allExpenses.js` | Tab „All expenses“: Ausgaben aller Gruppen sammeln (`collectExpenses`), Filter-Chips, Summen pro Währung (`expenseTotals`), nach Gruppen (`groupExpensesByGroup`). |
+| `names.js` | Ein Limit für alle Namen (40 Zeichen) und die gemeinsame Prüfung für Personen- und Gruppennamen. |
+| `errorMessages.js` | „No connection to the server …“ und „Could not …“ an einer Stelle; alle Services und `authForm.js` nutzen das. |
+| `allExpenses.js` | Tab „All expenses“: Ausgaben aller Gruppen sammeln (`collectExpenses`), Filter-Chips, Summen pro Währung (`expenseTotals`), nach Gruppen (`groupExpensesByGroup` über `groupSections.js`). |
+| `groupSections.js` | Gemeinsamer Helfer für die Ansicht „By group“: ein aufklappbarer Abschnitt pro Gruppe (Activity und All expenses). |
 | `groupStats.js` | Reiter „Stats“: Summe und ganze Prozent pro Kategorie (`spendingByCategory`, Summe immer 100 %), bezahlt pro Person (`paidPerPerson`), Kennzahlen (`groupKeyFigures`). Nur Ausgaben, keine Ausgleichszahlungen. |
-| `pieSplit.js` | Mathematik der Torte: Prozent ↔ Winkel, Griffe verschieben, Prozente ergeben immer 100. |
+| `pieSplit.js` | Mathematik der Torte: Prozent ↔ Winkel, Griffe verschieben, Prozente ergeben immer 100. `ringSlicePath` zeichnet ein Ringstück (Torte und Donut). |
 | `itemSplit.js` | Posten: Betrag einlesen („22,5“ → 2250), Personen zuordnen, prüfen ob alles zugeordnet ist. |
 | `splitSummary.js` | Zeilen für „Split done!“: wer schuldet dem Zahler wie viel. |
 | `authForm.js` | Prüft Sign-up/Sign-in-Eingaben und übersetzt Supabase-Fehler in verständliche Meldungen. |
-| `balanceView.js` | Reiter „Balances“ und „All square!“: Saldenzeilen mit Balkenlänge, Sätze wie „Max pays Anna“, wer „Mark as paid“ darf, ob alle quitt sind, Zahlen für „All square!“. |
+| `balanceView.js` | Salden einer Gruppe (`groupBalances`, `myBalance`, `groupSettlement`), Gesamtsaldo pro Währung für die Startseite (`balanceTotals`), Reiter „Balances“ und „All square!“: Saldenzeilen mit Balkenlänge, Sätze wie „Max pays Anna“, wer „Mark as paid“ darf, ob alle quitt sind, Zahlen für „All square!“. |
 | `expenseRows.js` | Wandelt Ausgaben in Supabase-Zeilen um und zurück, sortiert sie nach Gruppe. |
 | `settlementRows.js` | Wandelt Ausgleichszahlungen aus Supabase in das Format der App um, sortiert nach Gruppe. |
 | `inviteCode.js` | Join-Codes: 8 Zeichen ohne verwechselbare Zeichen (kein 0/O, 1/I), Eingabe säubern („7k4p-2mxq“ → „7K4P2MXQ“), Anzeige „7K4P – 2MXQ“, Text zum Teilen. |
 | `groupRows.js` | Wandelt Supabase-Zeilen (Gruppen, Mitglieder, Profile) in das Format der Screens um. |
-| `groupSettings.js` | Regeln für Group settings: Admin?, Währung änderbar?, darf ein Mitglied entfernt werden / darf ich gehen (Saldo 0), Gruppenname prüfen. |
+| `groupSettings.js` | Regeln für Group settings: Admin?, Währung änderbar?, darf ein Mitglied entfernt werden / darf ich gehen (Saldo 0), Gruppenname prüfen (über `names.js`). |
 | `memberColors.js` | Feste Avatar-Farbe pro Person (du = Primärfarbe, andere aus der Figma-Palette). |
 | `fixtures/mallorcaTrip.js` | Testdaten „Mallorca Trip“ aus Figma 06/08, damit die Salden exakt wie in Figma herauskommen. |
-| `__tests__/*.test.js` | 16 Logik-Tests: `splitAmount`, `settlement` (Salden + Settle-up), `formatMoney`, `expenses`, `expenseRows`, `unequalSplits`, `authAndGroups`, `colors` (Kontrast der Textfarben ≥ 4,5:1), `allExpenses`, `groupStats`, `activityFeed`, `profile`, `balanceView`, `inviteCode`, `groupSettings`, `emulatorFindings` (Fehler, die beim Testen im Emulator auffielen). |
+| `__tests__/*.test.js` | 17 Logik-Tests: `splitAmount`, `settlement` (Salden + Settle-up), `formatMoney`, `expenses`, `expenseRows`, `unequalSplits`, `authAndGroups`, `colors` (Kontrast der Textfarben ≥ 4,5:1), `allExpenses`, `groupStats`, `activityFeed`, `profile`, `balanceView`, `inviteCode`, `groupSettings`, `emulatorFindings` (Fehler, die beim Testen im Emulator auffielen), `sharedHelpers` (Fehlermeldungen, Namen, Abschnitte, Ringstück). |
 
 ### 4.5 `store/` – gemeinsamer Zustand
 
@@ -260,7 +267,7 @@ Diese Tests rendern `App.js` und klicken sich durch, wie ein Mensch es täte.
 | `Activity.test.js`, `AllExpenses.test.js`, `Statistics.test.js`, `Profile.test.js` | Die Tabs Activity, All expenses, Profile und der Reiter Stats. |
 | `ReviewFixes.test.js` | Fixes aus dem Review: keine Glocke und keine Scan-Karte, Einladen aus der Gruppe, Titel max. 60 Zeichen, „not found“-Screens, Error Boundary. |
 
-Ausführen mit `npm test` (31 Testdateien, 299 Tests).
+Ausführen mit `npm test` (32 Testdateien, 307 Tests).
 
 ### 4.9 `supabase/migrations/` – Datenbank
 

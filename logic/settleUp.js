@@ -1,4 +1,4 @@
-// Settle up: wenigste Zahlungen, Mark as paid
+// Settle up: wenigste Zahlungen
 
 // Saldo → Zahlungsvorschläge
 export function settleUp(balances) {
@@ -31,12 +31,4 @@ export function settleUp(balances) {
     if (debtor.cents === 0) debtors.shift();
   }
   return payments;
-}
-
-// Zahlung als Settlement verbuchen
-export function markAsPaid(settlements, payment, paidAt = new Date()) {
-  if (!Number.isInteger(payment.amountCents) || payment.amountCents <= 0) {
-    throw new Error('payment amount must be a positive integer');
-  }
-  return [...settlements, { ...payment, paidAt: paidAt.toISOString() }];
 }

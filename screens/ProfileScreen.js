@@ -12,21 +12,22 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import appConfig from '../app.json';
+import { CurrencyOptions } from '../components/CurrencyPicker';
 import MemberAvatar from '../components/MemberAvatar';
 import PrimaryButton from '../components/PrimaryButton';
 import useStatusBarStyle from '../components/useStatusBarStyle';
 import { OWN_COLOR } from '../logic/memberColors';
 import {
-  NAME_MAX,
   countLabel,
   memberSinceYear,
   profileStats,
   validateName,
 } from '../logic/profile';
+import { MAX_NAME } from '../logic/names';
 import { useAuth } from '../store/AuthStore';
-import { useGroups, usePeople } from '../store/ExpenseStore';
+import { useGroups } from '../store/ExpenseStore';
 import { colors } from '../theme/colors';
-import { CURRENCIES, getCurrency } from '../theme/groupIcons';
+import { getCurrency } from '../theme/groupIcons';
 import { aboveTabBar } from '../theme/layout';
 import { radius, spacing, typography } from '../theme/typography';
 
@@ -73,7 +74,6 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { user, signOut, updateProfile } = useAuth();
   const groups = useGroups();
-  const people = usePeople();
   const [busy, setBusy] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(user.name);
@@ -176,7 +176,7 @@ export default function ProfileScreen() {
                 onChangeText={setNameDraft}
                 style={styles.input}
                 autoFocus
-                maxLength={NAME_MAX + 10}
+                maxLength={MAX_NAME + 10}
                 returnKeyType="done"
                 onSubmitEditing={saveName}
                 accessibilityLabel="Your name"
@@ -211,23 +211,12 @@ export default function ProfileScreen() {
             accessibilityLabel={`Default currency ${getCurrency(currency).label}`}
           />
           {choosingCurrency && (
-            <View style={styles.options}>
-              {CURRENCIES.map((option) => (
-                <Pressable
-                  key={option.code}
-                  style={styles.option}
-                  onPress={() => chooseCurrency(option.code)}
-                  accessibilityRole="button"
-                  accessibilityLabel={option.label}
-                  accessibilityState={{ selected: option.code === currency }}
-                >
-                  <Text style={styles.optionText}>{option.label}</Text>
-                  {option.code === currency && (
-                    <Feather name="check" size={18} color={colors.primary} />
-                  )}
-                </Pressable>
-              ))}
-            </View>
+            <CurrencyOptions
+              value={currency}
+              onSelect={chooseCurrency}
+              style={styles.options}
+              rowStyle={styles.option}
+            />
           )}
           {currencyError && <Text style={[styles.error, styles.cardError]}>{currencyError}</Text>}
           <Row label="Language" value="English" last />
@@ -377,17 +366,15 @@ const styles = StyleSheet.create({
   },
   options: {
     backgroundColor: colors.background,
+    borderWidth: 0,
+    borderRadius: 0,
+    marginTop: 0,
+    paddingHorizontal: 0,
   },
   option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: spacing.xl,
+    paddingVertical: 0,
     minHeight: 46,
-  },
-  optionText: {
-    ...typography.label,
-    color: colors.text,
   },
   logout: {
     marginTop: spacing.xxl,

@@ -4,9 +4,19 @@ import { settleUp } from './settleUp';
 
 const DAY = 86400000;
 
+// Salden aller Mitglieder in Cent
+export function groupBalances(group) {
+  return computeBalances(group.expenses ?? [], group.settlements ?? [], group.members ?? []);
+}
+
+// eigener Saldo in Cent
+export function myBalance(group, userId) {
+  return groupBalances(group)[userId] ?? 0;
+}
+
 // Salden und Zahlungsvorschläge
 export function groupSettlement(group) {
-  const balances = computeBalances(group.expenses ?? [], group.settlements ?? [], group.members ?? []);
+  const balances = groupBalances(group);
   return { balances, payments: settleUp(balances) };
 }
 
@@ -43,6 +53,20 @@ export function canMarkAsPaid(payment, currentUserId) {
 // niemand schuldet etwas
 export function isAllSquare(balances) {
   return Object.values(balances).every((cents) => cents === 0);
+}
+
+// Startseite: bekommen, schulden, Saldo pro Währung
+export function balanceTotals(items, fallbackCurrency = 'EUR') {
+  const byCurrency = new Map();
+  for (const { currency, cents } of items) {
+    const total = byCurrency.get(currency) ?? { currency, getCents: 0, oweCents: 0 };
+    if (cents > 0) total.getCents += cents;
+    else total.oweCents -= cents;
+    byCurrency.set(currency, total);
+  }
+  const list = [...byCurrency.values()].map((t) => ({ ...t, netCents: t.getCents - t.oweCents }));
+  if (list.length > 0) return list;
+  return [{ currency: fallbackCurrency, getCents: 0, oweCents: 0, netCents: 0 }];
 }
 
 // Zahlen für „All square!“

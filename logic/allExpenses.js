@@ -1,5 +1,6 @@
 // All expenses: Ausgaben aller Gruppen, Filter, Kacheln
 import { sortNewestFirst } from './expenseList';
+import { sectionsByGroup } from './groupSections';
 
 export const LIST_VIEWS = [
   { value: 'day', label: 'By day' },
@@ -8,7 +9,7 @@ export const LIST_VIEWS = [
 
 // Chips: All und eine pro Gruppe
 export function filterChips(groups) {
-  return [{ id: null, label: 'All' }, ...groups.map((g) => ({ id: g.id, label: g.name }))];
+  return [{ value: null, label: 'All' }, ...groups.map((g) => ({ value: g.id, label: g.name }))];
 }
 
 // Ausgaben aller Gruppen (oder einer) mit Gruppenname
@@ -52,19 +53,5 @@ export function expenseTotals(expenses, userId) {
 
 // Ansicht „By group“: ein Abschnitt pro Gruppe
 export function groupExpensesByGroup(expenses, groups, open = {}) {
-  const sections = [];
-  for (const group of groups) {
-    const own = expenses.filter((e) => e.groupId === group.id);
-    if (own.length === 0) continue;
-    const isOpen = !!open[group.id];
-    sections.push({
-      groupId: group.id,
-      title: group.name,
-      icon: group.icon,
-      count: own.length,
-      open: isOpen,
-      data: isOpen ? sortNewestFirst(own) : [],
-    });
-  }
-  return sections;
+  return sectionsByGroup(expenses, groups, open, sortNewestFirst);
 }

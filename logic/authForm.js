@@ -1,7 +1,8 @@
 // Sign up / Sign in: Prüfungen und Fehlermeldungen
+import { NO_CONNECTION, isNetworkError } from './errorMessages';
+import { MAX_NAME } from './names';
 
 export const MIN_PASSWORD = 6;
-export const MAX_NAME = 40;
 
 export function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -38,8 +39,6 @@ export function authErrorMessage(error) {
   if (code.startsWith('over_') || message.includes('rate limit')) {
     return 'Too many tries. Please wait a minute.';
   }
-  if (message.includes('network') || message.includes('fetch')) {
-    return 'No connection to the server. Check your internet.';
-  }
+  if (isNetworkError(error)) return NO_CONNECTION;
   return 'Something went wrong. Please try again.';
 }

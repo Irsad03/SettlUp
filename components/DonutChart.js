@@ -1,28 +1,12 @@
 // Ringdiagramm für „Spending by category“
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { percentToPoint } from '../logic/pieSplit';
+import { ringSlicePath } from '../logic/pieSplit';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 
 const MIN_VISIBLE = 1;
 const GAP = 0.6; // Lücke zwischen den Stücken in Prozent
-
-function arcPath(startPct, endPct, size, outer, inner) {
-  const c = size / 2;
-  const large = endPct - startPct > 50 ? 1 : 0;
-  const o1 = percentToPoint(startPct, outer, c, c);
-  const o2 = percentToPoint(endPct, outer, c, c);
-  const i2 = percentToPoint(endPct, inner, c, c);
-  const i1 = percentToPoint(startPct, inner, c, c);
-  return [
-    `M ${o1.x} ${o1.y}`,
-    `A ${outer} ${outer} 0 ${large} 1 ${o2.x} ${o2.y}`,
-    `L ${i2.x} ${i2.y}`,
-    `A ${inner} ${inner} 0 ${large} 0 ${i1.x} ${i1.y}`,
-    'Z',
-  ].join(' ');
-}
 
 // Anteile für die Grafik, kleine Stücke sichtbar, Summe 100
 function visibleShares(values) {
@@ -60,7 +44,7 @@ export default function DonutChart({ segments, label, value, size = 150, thickne
             return (
               <Path
                 key={segment.key}
-                d={arcPath(from + gap / 2, start - gap / 2, size, outer, inner)}
+                d={ringSlicePath(from + gap / 2, start - gap / 2, outer, outer, inner)}
                 fill={segment.color}
               />
             );

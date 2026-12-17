@@ -18,7 +18,7 @@ export default function GroupCard({ group, balanceCents, people, onPress }) {
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${group.name}, ${balanceLabel(balanceCents)} ${formatMoney(Math.abs(balanceCents))}`}
+      accessibilityLabel={`${group.name}, ${balanceLabel(balanceCents)} ${formatMoney(Math.abs(balanceCents), { currency: group.currency })}`}
     >
       <View style={styles.icon}>
         <GroupIcon icon={group.icon} size={26} color={group.iconColor} />

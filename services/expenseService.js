@@ -1,13 +1,10 @@
 // Supabase: Ausgaben laden, speichern, löschen
 import { requireSupabase } from './supabase';
+import { serviceError } from '../logic/errorMessages';
 import { expenseFromRow, expenseToRow, expensesByGroup } from '../logic/expenseRows';
 
 function fail(error, what) {
-  const message = String(error?.message ?? '');
-  if (message.toLowerCase().includes('fetch') || message.toLowerCase().includes('network')) {
-    throw new Error('No connection to the server. Check your internet.');
-  }
-  throw new Error(`Could not ${what}. ${message}`.trim());
+  throw serviceError(error, what);
 }
 
 // Ausgaben pro Gruppe laden

@@ -1,14 +1,10 @@
 // Supabase: Ausgleichszahlungen laden, eintragen, löschen
 import { requireSupabase } from './supabase';
+import { serviceError } from '../logic/errorMessages';
 import { settlementFromRow, settlementsByGroup } from '../logic/settlementRows';
 
-export const NO_CONNECTION = 'No connection to the server. Check your internet.';
-
 function fail(error, what) {
-  const message = String(error?.message ?? '');
-  const lower = message.toLowerCase();
-  if (lower.includes('fetch') || lower.includes('network')) throw new Error(NO_CONNECTION);
-  throw new Error(`Could not ${what}. ${message}`.trim());
+  throw serviceError(error, what);
 }
 
 // Zahlungen pro Gruppe, älteste zuerst

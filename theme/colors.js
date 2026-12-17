@@ -11,7 +11,6 @@ export const colors = {
   card: '#FFFFFF',
   iconBackground: '#F1F3F7',
   border: '#E2E5F0', // Rahmen von Feldern und Listen
-  warning: '#C2410C', // „Invite pending“
   positive: '#10B981', // „you get back“, „you lent“
   negative: '#EF4444', // „you owe“
   positiveText: '#047857', // grüner Text (WCAG AA)

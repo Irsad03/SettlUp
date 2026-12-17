@@ -3,6 +3,7 @@ import * as mallorca from '../fixtures/mallorcaTrip';
 import {
   allSquareSummary,
   balanceRows,
+  balanceTotals,
   canMarkAsPaid,
   groupSettlement,
   isAllSquare,
@@ -98,5 +99,23 @@ describe('settlement rows', () => {
       g1: [settlementFromRow(row)],
       g2: [],
     });
+  });
+});
+
+describe('total balance on the home screen', () => {
+  test('one sum per currency, never mixed', () => {
+    const totals = balanceTotals([
+      { currency: 'EUR', cents: 6420 },
+      { currency: 'CHF', cents: -1500 },
+      { currency: 'EUR', cents: -2000 },
+    ]);
+    expect(totals).toEqual([
+      { currency: 'EUR', getCents: 6420, oweCents: 2000, netCents: 4420 },
+      { currency: 'CHF', getCents: 0, oweCents: 1500, netCents: -1500 },
+    ]);
+  });
+
+  test('no groups: zero in the default currency', () => {
+    expect(balanceTotals([], 'CHF')).toEqual([{ currency: 'CHF', getCents: 0, oweCents: 0, netCents: 0 }]);
   });
 });

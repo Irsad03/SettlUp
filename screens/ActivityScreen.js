@@ -3,9 +3,7 @@ import { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Pressable,
   RefreshControl,
-  ScrollView,
   SectionList,
   StyleSheet,
   Text,
@@ -14,6 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import ActivityRow from '../components/ActivityRow';
+import FilterChips from '../components/FilterChips';
 import GroupSectionHeader from '../components/GroupSectionHeader';
 import ViewToggle from '../components/ViewToggle';
 import PrimaryButton from '../components/PrimaryButton';
@@ -28,7 +27,6 @@ import {
   groupActivityByGroup,
 } from '../logic/activityFeed';
 import { LIST_VIEWS } from '../logic/allExpenses';
-
 import {
   useCurrentUser,
   useExpenseActions,
@@ -102,30 +100,7 @@ export default function ActivityScreen({ navigation }) {
         <Text style={styles.title}>Activity</Text>
         <Text style={styles.subtitle}>Everything that happened in your groups</Text>
         <ViewToggle options={LIST_VIEWS} value={view} onChange={setView} style={styles.toggle} />
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chips}
-          style={styles.chipScroll}
-        >
-          {ACTIVITY_FILTERS.map((chip) => {
-            const active = chip.value === filter;
-            return (
-              <Pressable
-                key={chip.value}
-                onPress={() => setFilter(chip.value)}
-                style={[styles.chip, active && styles.chipActive]}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                hitSlop={6}
-              >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                  {chip.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+        <FilterChips options={ACTIVITY_FILTERS} value={filter} onChange={setFilter} />
       </View>
 
       {error && (
@@ -226,32 +201,6 @@ const styles = StyleSheet.create({
   toggle: {
     marginTop: spacing.l,
     marginHorizontal: spacing.xl,
-  },
-  chipScroll: {
-    marginTop: spacing.m,
-  },
-  chips: {
-    gap: spacing.s,
-    paddingHorizontal: spacing.xl,
-  },
-  chip: {
-    backgroundColor: colors.glass,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.l,
-    paddingVertical: spacing.s,
-    minHeight: 36,
-    justifyContent: 'center',
-  },
-  chipActive: {
-    backgroundColor: colors.card,
-  },
-  chipText: {
-    ...typography.label,
-    color: colors.onDark,
-  },
-  chipTextActive: {
-    color: colors.header,
-    fontWeight: '700',
   },
   sectionTitle: {
     ...typography.caption,

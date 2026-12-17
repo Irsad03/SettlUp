@@ -57,6 +57,24 @@ export function percentToPoint(percent, radius, cx = 0, cy = 0) {
   return { x: cx + radius * Math.sin(angle), y: cy - radius * Math.cos(angle) };
 }
 
+// SVG-Pfad eines Ringstücks von startPct bis endPct
+export function ringSlicePath(startPct, endPct, center, outer, inner) {
+  // voller Kreis nicht als ein Bogen möglich
+  const end = endPct - startPct >= 100 ? startPct + 99.999 : endPct;
+  const large = end - startPct > 50 ? 1 : 0;
+  const o1 = percentToPoint(startPct, outer, center, center);
+  const o2 = percentToPoint(end, outer, center, center);
+  const i2 = percentToPoint(end, inner, center, center);
+  const i1 = percentToPoint(startPct, inner, center, center);
+  return [
+    `M ${o1.x} ${o1.y}`,
+    `A ${outer} ${outer} 0 ${large} 1 ${o2.x} ${o2.y}`,
+    `L ${i2.x} ${i2.y}`,
+    `A ${inner} ${inner} 0 ${large} 0 ${i1.x} ${i1.y}`,
+    'Z',
+  ].join(' ');
+}
+
 // nächste Grenze zu Prozentwert, sonst -1
 export function nearestBoundary(boundaries, percent, maxDistance = 8) {
   let best = -1;

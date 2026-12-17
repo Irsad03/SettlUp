@@ -1,6 +1,7 @@
 // Activity: Verlauf aller Gruppen, Filter, Tage, Gruppen
 import { formatMoney } from './formatMoney';
 import { dayHeading, myPart, toDateKey } from './expenseList';
+import { sectionsByGroup } from './groupSections';
 
 export const ACTIVITY_FILTERS = [
   { value: 'all', label: 'All' },
@@ -88,21 +89,7 @@ export function groupActivityByDay(entries, now = new Date()) {
 
 // Ansicht „By group“: ein Abschnitt pro Gruppe
 export function groupActivityByGroup(entries, groups, open = {}) {
-  const sections = [];
-  for (const group of groups) {
-    const own = entries.filter((e) => e.groupId === group.id);
-    if (own.length === 0) continue;
-    const isOpen = !!open[group.id];
-    sections.push({
-      groupId: group.id,
-      title: group.name,
-      icon: group.icon,
-      count: own.length,
-      open: isOpen,
-      data: isOpen ? own : [],
-    });
-  }
-  return sections;
+  return sectionsByGroup(entries, groups, open);
 }
 
 // "Today · 19:42", "12 Jun · 19:42"

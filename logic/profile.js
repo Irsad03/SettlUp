@@ -1,5 +1,5 @@
 // Profil: Pillen und Namensprüfung
-export const NAME_MAX = 40;
+import { nameProblem } from './names';
 
 // Anzahl Gruppen und Freunde
 export function profileStats(groups, userId) {
@@ -25,8 +25,5 @@ export function memberSinceYear(iso) {
 
 // Fehlertext für den Namen oder null
 export function validateName(text) {
-  const name = String(text ?? '').trim();
-  if (name.length === 0) return 'Please enter your name.';
-  if (name.length > NAME_MAX) return `Use at most ${NAME_MAX} characters.`;
-  return null;
+  return nameProblem(text, 'Please enter your name.');
 }

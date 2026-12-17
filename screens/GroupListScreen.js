@@ -14,7 +14,6 @@ import GroupCard from '../components/GroupCard';
 import MemberAvatar from '../components/MemberAvatar';
 import PrimaryButton from '../components/PrimaryButton';
 import {
-  myBalance,
   useCurrentUser,
   useExpenseActions,
   useGroups,
@@ -22,6 +21,7 @@ import {
   usePeople,
 } from '../store/ExpenseStore';
 import { formatMoney } from '../logic/formatMoney';
+import { balanceTotals, myBalance } from '../logic/balanceView';
 import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
 import { aboveTabBar } from '../theme/layout';
@@ -42,10 +42,15 @@ export default function GroupListScreen({ navigation }) {
   const currentUser = useCurrentUser();
   const { loading, error } = useGroupsStatus();
   const { reloadGroups } = useExpenseActions();
-  const balances = groups.map((group) => ({ group, cents: myBalance(group, currentUser.id) }));
-  const youGet = balances.filter((b) => b.cents > 0).reduce((sum, b) => sum + b.cents, 0);
-  const youOwe = balances.filter((b) => b.cents < 0).reduce((sum, b) => sum - b.cents, 0);
-  const total = youGet - youOwe;
+  const balances = groups.map((group) => ({
+    group,
+    currency: group.currency,
+    cents: myBalance(group, currentUser.id),
+  }));
+  // eine Summe pro Währung
+  const totals = balanceTotals(balances, currentUser.defaultCurrency);
+  const moneyList = (key, signed = false) =>
+    totals.map((t) => formatMoney(t[key], { currency: t.currency, signed })).join(' · ');
 
   return (
     <ScrollView
@@ -70,10 +75,14 @@ export default function GroupListScreen({ navigation }) {
 
         <View style={styles.totalCard}>
           <Text style={styles.totalLabel}>Total balance</Text>
-          <Text style={styles.totalAmount}>{formatMoney(total, { signed: true })}</Text>
+          {totals.map((t) => (
+            <Text key={t.currency} style={styles.totalAmount} numberOfLines={1} adjustsFontSizeToFit>
+              {formatMoney(t.netCents, { currency: t.currency, signed: true })}
+            </Text>
+          ))}
           <View style={styles.chips}>
-            <Text style={styles.chip}>You get {formatMoney(youGet)}</Text>
-            <Text style={styles.chip}>You owe {formatMoney(youOwe)}</Text>
+            <Text style={styles.chip}>You get {moneyList('getCents')}</Text>
+            <Text style={styles.chip}>You owe {moneyList('oweCents')}</Text>
           </View>
         </View>
       </View>
@@ -187,6 +196,7 @@ const styles = StyleSheet.create({
   },
   chips: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.s,
     marginTop: spacing.l,
   },
