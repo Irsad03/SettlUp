@@ -16,6 +16,16 @@ Kursprojekt Mobile App Development, FHV WS2026/27.
 
 Nicht umgesetzt (Konzept „Could“): mehrere Währungen pro Ausgabe, Erinnerungen.
 
+## Für die Bewertung (Abgabe-ZIP)
+
+- Die `.env` liegt im ZIP. Sie enthält die Supabase-URL und den Publishable (Anon) Key, damit die App
+  ohne eigenes Supabase-Projekt direkt mit unserem Backend läuft. Die Daten schützen die
+  Zugriffsregeln (Row Level Security). Im Git-Repo ist die `.env` nicht.
+- Nicht im ZIP: `node_modules` und die Build-Ordner. Deshalb zuerst `npm install`, dann wie unter
+  „Starten“ beschrieben bauen.
+- Ein neues Konto lässt sich in der App über „Get started“ anlegen.
+- App-Store-Icon und -Beschreibung: `STORE.md`. Ressourcen und Lizenzen: `RESOURCES.md`.
+
 ## Voraussetzungen (einmal pro Laptop)
 
 Quelle: docs.expo.dev/workflow/android-studio-emulator, Kursfolien 03_HandsOnPt1 S. 3.

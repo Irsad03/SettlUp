@@ -1,6 +1,6 @@
 # SettlUp – Dateiübersicht
 
-Stand: 16. Dezember 2026. Diese Datei erklärt jede Datei, die Claude im SettlUp-Projekt erstellt oder
+Stand: 17. Dezember 2026. Diese Datei erklärt jede Datei, die Claude im SettlUp-Projekt erstellt oder
 bearbeitet hat, und sagt, wo du was findest.
 
 Quellenangaben in Klammern beziehen sich auf die Kursfolien im Ordner `Slides`
@@ -35,20 +35,24 @@ Die Abschnitte 3 bis 5 beschreiben diesen Ordner.
 | **Detail einer Ausgabe, Bearbeiten, Löschen** | `screens/ExpenseDetailScreen.js` |
 | **Gruppe verwalten (Name, Icon, Währung, Mitglieder entfernen, verlassen, löschen)** | `screens/GroupSettingsScreen.js` (Zahnrad in der Gruppe), Regeln: `logic/groupSettings.js`, Supabase: `services/groupService.js`, SQL: `supabase/migrations/20261215120000_add_group_management.sql` |
 | **Belegfoto zu einer Ausgabe (ohne Texterkennung)** | Auswahl: `components/ReceiptPicker.js` (in Add/Edit expense), Anzeige: `components/ReceiptViewer.js` (im Detail), Supabase Storage: `services/receiptService.js`, SQL: `supabase/migrations/20261215130000_add_receipt_photos.sql` |
+| **Salden, Settle up, „Mark as paid“ (Reiter „Balances“)** | `components/BalancesTab.js`, Zeilen und Texte: `logic/balanceView.js`, „All square!“: `screens/AllSquareScreen.js`, Supabase: `services/settlementService.js`, Umwandeln: `logic/settlementRows.js`, SQL: `supabase/migrations/20261209140000_add_settlements.sql` |
+| **Leute einladen und per Code beitreten** | Einladen: `screens/InvitePeopleScreen.js` (QR-Code, Code kopieren, teilen), Beitreten: `screens/JoinGroupScreen.js`, Code-Regeln: `logic/inviteCode.js`, Supabase: `services/inviteService.js`, SQL: `supabase/migrations/20261209130000_add_group_invites.sql` |
+| **Ausgaben speichern (Supabase)** | `services/expenseService.js`, Umwandeln: `logic/expenseRows.js`, SQL: `supabase/migrations/20261209120000_add_expenses.sql` |
 | **Alle Ausgaben aller Gruppen (Tab „All expenses“)** | `screens/AllExpensesScreen.js`, Filter und Summen: `logic/allExpenses.js` |
 | **Verlauf aller Gruppen (Tab „Activity“)** | `screens/ActivityScreen.js`, Zeile: `components/ActivityRow.js`, Zusammenstellen: `logic/activityFeed.js` |
 | **Profil: Name, Standardwährung (Tab „Profile“)** | `screens/ProfileScreen.js`, Kennzahlen: `logic/profile.js`, Speichern: `services/authService.js` (`updateProfile`) |
 | **Statistik einer Gruppe (Reiter „Stats“)** | `components/StatsTab.js`, Donut: `components/DonutChart.js`, Rechnen: `logic/groupStats.js` |
 | **Rechenlogik: Anteile, Salden, Settle-up** | `logic/splitAmount.js`, `logic/computeBalances.js`, `logic/settleUp.js` |
 | **Beträge als „€96.00“ anzeigen** | `logic/formatMoney.js` |
-| **Gemeinsamer Zustand (Gruppen, Ausgaben)** | `store/ExpenseStore.js` (Context + useReducer, Folie 04 S. 38) |
+| **Gemeinsamer Zustand (Gruppen, Ausgaben, Zahlungen)** | `store/ExpenseStore.js` (Context + useReducer, Folie 04 S. 38) |
 | **Supabase-Verbindung** | `services/supabase.js`, Zugangsdaten in `.env` (Vorlage `.env.example`) |
-| **Datenbank-Tabellen (SQL)** | `supabase/migrations/20261129120000_add_auth.sql`, `supabase/migrations/20261129130000_add_groups.sql` |
+| **Datenbank-Tabellen (SQL)** | Alle Dateien in `supabase/migrations/` (Reihenfolge in Abschnitt 4.9) |
 | **Farben, Schriftgrößen, Abstände** | `theme/colors.js`, `theme/typography.js`, `theme/layout.js`, `theme/categories.js`, `theme/groupIcons.js` |
 | **Tests** | Screens/Abläufe: `__tests__/*.test.js` · Logik: `logic/__tests__/*.test.js` · Testdaten: `logic/fixtures/mallorcaTrip.js`, `store/mockData.js` · Ersatz für Supabase in Tests: `services/__mocks__/` |
 | **Anforderungen und Planung (OpenSpec)** | `openspec/config.yaml`, `openspec/changes/…`, `openspec/specs/…` |
 | **Installation, Starten, Handy, Supabase-Setup** | `README.md` |
 | **Liste aller Bibliotheken mit Lizenz** | `RESOURCES.md` (Pflicht laut Folie 01 S. 8) |
+| **App-Store-Icon und -Beschreibung** | `STORE.md`, Icon `design/icon-final/settlup-icon-1024.png` (1024×1024) |
 | **Android-Build-Einstellungen** | `android/gradle.properties` (CMake 3.31.6, Architekturen) |
 
 ---
@@ -65,6 +69,7 @@ SettlUp/
 ├── .env / .env.example     Supabase-URL und Key
 ├── README.md               Anleitung (Deutsch)
 ├── RESOURCES.md            Ressourcen + Lizenzen
+├── STORE.md                App-Store-Beschreibung und Icon
 ├── AGENTS.md               Hinweise für KI-Assistenten
 ├── screens/                17 Bildschirme (je einer pro Figma-Screen)
 ├── components/             23 wiederverwendbare Bausteine
@@ -77,6 +82,7 @@ SettlUp/
 ├── openspec/               Spezifikationen, Changes, Aufgabenlisten
 ├── .agents/skills/         OpenSpec-Befehle für den KI-Assistenten
 ├── assets/                 App-Icon und Splash-Bild (SettlUp-Logo)
+├── design/icon-final/      App-Icon in 1024×1024 (Quelle der Icons)
 └── android/                natives Android-Studio-Projekt
 ```
 
@@ -101,9 +107,10 @@ Dort steht auch, welcher Figma-Screen und welche Spec dazugehören.
 | `app.json` | App-Einstellungen (Folie 03 S. 11): Name „SettlUp“, Android-Paket `at.fhv.settlup`, Icons. |
 | `package.json` | Alle Abhängigkeiten (Folie 03 S. 16) und Befehle: `npm start`, `npm run android`, `npm test`, `npm run lint:spec` (prüft OpenSpec). |
 | `jest.setup.js` | Wird vor jedem Test geladen: simuliert Safe-Area und AsyncStorage, ersetzt Supabase durch die Mocks in `services/__mocks__/`, meldet vor jedem Test „Emanuel“ mit den Figma-Gruppen an. |
-| `.env` | Deine Supabase-URL und dein Key. **Wird nie committet** (steht in `.gitignore`). |
+| `.env` | Supabase-URL und Publishable (Anon) Key. **Wird nie committet** (steht in `.gitignore`), liegt aber im Abgabe-ZIP, damit die App ohne Einrichtung mit dem Backend läuft. |
 | `.env.example` | Leere Vorlage für `.env`, damit Teammitglieder wissen, was hinein muss. |
 | `README.md` | Anleitung auf Deutsch: Voraussetzungen (Node, JDK 17, Android Studio, Folie 03 S. 3), Starten, Supabase einrichten, auf dem Handy installieren, Windows-Fehler mit langen Pfaden (CMake 3.31.6). |
+| `STORE.md` | App-Store-Eintrag auf Englisch: Name, Kurz- und Langbeschreibung, Kategorie, Icon in 1024×1024. |
 | `RESOURCES.md` | Tabelle aller Bibliotheken, Icons und Dienste mit Herkunft und Lizenz (Pflicht laut Folie 01 S. 8). |
 | `AGENTS.md` | Hinweise für KI-Assistenten (Folie 03 S. 9): Projektregeln (JavaScript, Beträge in Cent, React Navigation statt Expo Router, Tests und `openspec validate` vor „fertig“). |
 
@@ -122,6 +129,9 @@ Dort steht auch, welcher Figma-Screen und welche Spec dazugehören.
 | `SplitDoneScreen.js` | 19 | „Split done!“: Beleg-Karte, Anteile, wer wem wie viel schuldet. „Done“ oder „Add another expense“. |
 | `ExpenseDetailScreen.js` | 07 | Detail einer Ausgabe: Betrag, Datum, Kategorie, „Paid by“, Anteile pro Person (bei Pie mit Prozent, bei Items mit Posten), Belegfoto falls vorhanden. Stift = bearbeiten, „Delete expense“ = löschen mit Rückfrage (Foto wird mitgelöscht). |
 | `GroupSettingsScreen.js` | – | „Group settings“ über das Zahnrad: Admins ändern Name, Icon und Währung (nur ohne Ausgaben), entfernen Mitglieder mit Saldo 0 und löschen die Gruppe. Alle laden ein und verlassen die Gruppe mit Saldo 0, sonst „Settle up first“. Mitglieder ohne Admin-Rolle sehen „Only the admin can change …“. |
+| `InvitePeopleScreen.js` | 04 | „Invite people“ aus Gruppe oder Group settings: QR-Code und 8-stelliger Join-Code („Valid for 7 days“), „Copy code“, „Share“. Admins können einen neuen Code erzeugen. |
+| `JoinGroupScreen.js` | 05 | „Join group“: Code eintippen, Vorschau der Gruppe (Name, Icon, Mitglieder), „Join“. Ungültiger oder abgelaufener Code zeigt eine Fehlermeldung. |
+| `AllSquareScreen.js` | 09 | „All square!“ mit Konfetti, sobald nach „Mark as paid“ niemand mehr etwas schuldet: Gesamtsumme, Anzahl Ausgaben und Tage. |
 | `ProfileScreen.js` | 22 | Tab „Profile“: Kopf mit Pillen (Gruppen, Freunde, Mitglied seit), Name ändern, Standardwährung (vorausgewählt in New group), Language, Version, „Log out“. Ohne Notifications (keine Push-Nachrichten). |
 | `ActivityScreen.js` | 20 | Tab „Activity“: was in allen Gruppen passiert ist (Ausgaben, Zahlungen, Beitritte), nach Tagen oder nach Gruppen (aufklappbar, Umschalter „By day | By group“), Chips All / Expenses / Payments / Members. Eine Ausgabe antippen öffnet das Detail im eigenen Stack des Tabs. |
 | `AllExpensesScreen.js` | 21 | Tab „All expenses“: Ausgaben aller Gruppen nach Tag oder nach Gruppen (aufklappbar), Chips „All“ / pro Gruppe, Kacheln Total, Your share, Expenses (bei mehreren Währungen eine Zeile pro Währung). Antippen öffnet das Detail im eigenen Stack des Tabs. |
@@ -147,6 +157,7 @@ Zerlegung in Bausteine nach Folie 02 S. 49 (Components) und Folie 04 S. 20–21,
 | `ExpenseRow.js` | Eine Zeile der Ausgabenliste: Kategorie-Icon, Titel, „Anna paid“, „you owe“/„you lent“/„only you“/„not involved“. Mit `groupName` (All expenses) „Mallorca Trip · Anna paid“. |
 | `CategoryIcon.js` | Quadratische Kachel mit Kategorie-Icon (Essen, Einkauf, Auto …). |
 | `PieSplit.js` | Tortendiagramm zum Aufteilen (Figma 17): ziehbare Griffe, Personen antippen zum Entfernen. Zeichnet mit `react-native-svg`, Ziehen mit `PanResponder`. |
+| `BalancesTab.js` | Reiter „Balances“ einer Gruppe (Figma 08): Saldo pro Person mit Balken, Zahlungsvorschläge aus Settle up, „Mark as paid“ (nur Zahler oder Empfänger). |
 | `StatsTab.js` | Reiter „Stats“ einer Gruppe (Figma 10): „Spending by category“ mit Donut und Legende, „Paid per person“ mit Balken, Kacheln „Per person“, „Expenses“, „Days“. Ohne Ausgaben „No expenses yet“. |
 | `DonutChart.js` | Ring-Diagramm mit `react-native-svg`, ein Bogen pro Kategorie, in der Mitte „Total“ und Betrag. |
 | `ItemsSplit.js` | Posten erfassen und Personen zuordnen (Figma 18), Anzeige „€62.00 of €96.00 assigned“. Antippen statt Drag-and-drop. Mülleimer in der Zeile des gewählten Postens, Hinweis „ADD AN ITEM FIRST“ / „TAP AN ITEM ABOVE“. |
@@ -178,11 +189,15 @@ deshalb lassen sie sich mit Jest ohne Emulator testen. **Alle Beträge sind ganz
 | `itemSplit.js` | Posten: Betrag einlesen („22,5“ → 2250), Personen zuordnen, prüfen ob alles zugeordnet ist. |
 | `splitSummary.js` | Zeilen für „Split done!“: wer schuldet dem Zahler wie viel. |
 | `authForm.js` | Prüft Sign-up/Sign-in-Eingaben und übersetzt Supabase-Fehler in verständliche Meldungen. |
+| `balanceView.js` | Reiter „Balances“ und „All square!“: Saldenzeilen mit Balkenlänge, Sätze wie „Max pays Anna“, wer „Mark as paid“ darf, ob alle quitt sind, Zahlen für „All square!“. |
+| `expenseRows.js` | Wandelt Ausgaben in Supabase-Zeilen um und zurück, sortiert sie nach Gruppe. |
+| `settlementRows.js` | Wandelt Ausgleichszahlungen aus Supabase in das Format der App um, sortiert nach Gruppe. |
+| `inviteCode.js` | Join-Codes: 8 Zeichen ohne verwechselbare Zeichen (kein 0/O, 1/I), Eingabe säubern („7k4p-2mxq“ → „7K4P2MXQ“), Anzeige „7K4P – 2MXQ“, Text zum Teilen. |
 | `groupRows.js` | Wandelt Supabase-Zeilen (Gruppen, Mitglieder, Profile) in das Format der Screens um. |
 | `groupSettings.js` | Regeln für Group settings: Admin?, Währung änderbar?, darf ein Mitglied entfernt werden / darf ich gehen (Saldo 0), Gruppenname prüfen. |
 | `memberColors.js` | Feste Avatar-Farbe pro Person (du = Primärfarbe, andere aus der Figma-Palette). |
 | `fixtures/mallorcaTrip.js` | Testdaten „Mallorca Trip“ aus Figma 06/08, damit die Salden exakt wie in Figma herauskommen. |
-| `__tests__/*.test.js` | Logik-Tests: `splitAmount`, `settlement` (Salden + Settle-up), `formatMoney`, `expenses`, `unequalSplits`, `authAndGroups`, `colors` (Kontrast der Textfarben ≥ 4,5:1), `allExpenses`, `groupStats`, `activityFeed`, `profile`. |
+| `__tests__/*.test.js` | 16 Logik-Tests: `splitAmount`, `settlement` (Salden + Settle-up), `formatMoney`, `expenses`, `expenseRows`, `unequalSplits`, `authAndGroups`, `colors` (Kontrast der Textfarben ≥ 4,5:1), `allExpenses`, `groupStats`, `activityFeed`, `profile`, `balanceView`, `inviteCode`, `groupSettings`, `emulatorFindings` (Fehler, die beim Testen im Emulator auffielen). |
 
 ### 4.5 `store/` – gemeinsamer Zustand
 
@@ -193,7 +208,7 @@ weitergegeben („Lifting State Up“, Folie 05 S. 28–33). Umgesetzt mit Conte
 | Datei | Zweck und Inhalt |
 | --- | --- |
 | `AuthStore.js` | Wer ist angemeldet? Lädt beim Start die gespeicherte Session. `useAuth()` liefert `user` (mit `defaultCurrency`, `memberSince`), `signIn`, `signUp`, `signOut`, `updateProfile`. |
-| `ExpenseStore.js` | Gruppen, Personen und Ausgaben für die ganze App. Gruppen kommen aus Supabase, **Ausgaben sind noch nur im Speicher** (gehen beim Neustart verloren). Hooks: `useGroups`, `useGroup`, `usePeople`, `useCurrentUser`. |
+| `ExpenseStore.js` | Gruppen, Personen, Ausgaben und Ausgleichszahlungen für die ganze App, alles aus Supabase. Nach unten ziehen lädt neu. Hooks: `useGroups`, `useGroup`, `usePeople`, `useCurrentUser`, `useGroupsStatus`, `useExpenseActions`. |
 | `mockData.js` | Beispielgruppen und -personen aus Figma 02. Nur noch für Tests. |
 
 ### 4.6 `services/` – Verbindung zu Supabase
@@ -206,9 +221,13 @@ Tests austauschen.
 | `supabase.js` | Erstellt den Supabase-Client mit URL/Key aus `.env`. Speichert die Session in AsyncStorage (Folie 04 S. 39–40) und reagiert auf `AppState` (Folie 05 S. 34). |
 | `authService.js` | `getCurrentUser`, `signUp`, `signIn`, `signOut` über Supabase Auth, `updateProfile` (Name, Standardwährung). |
 | `groupService.js` | `fetchGroups` (eigene Gruppen laden), `createGroup`, `updateGroup`, `removeMember`, `leaveGroup`, `deleteGroup`. |
+| `expenseService.js` | `fetchExpenses` (Ausgaben der eigenen Gruppen), `saveExpense` (anlegen oder ändern), `deleteExpense`. |
+| `settlementService.js` | `fetchSettlements`, `markAsPaid` (Vorschlag als bezahlt eintragen), `deleteSettlement` / `undoSettlement`. |
+| `inviteService.js` | `getInviteCode`, `resetInviteCode` (nur Admin), `previewGroup` (Vorschau zum Code), `joinGroup`. Verständliche Fehlermeldungen bei ungültigem Code oder ohne Internet. |
 | `receiptService.js` | Belegfotos im privaten Bucket `receipts`: `attachReceipt` (hochladen), `detachReceipt`, `removeReceiptFile`, `receiptUrl` (signierter Link, 1 Stunde). |
 | `__mocks__/authService.js` | Ersatz für Tests: „Emanuel“ ist angemeldet, ohne Internet. |
 | `__mocks__/groupService.js` | Ersatz für Tests: liefert die Figma-Gruppen. |
+| `__mocks__/expenseService.js`, `__mocks__/settlementService.js`, `__mocks__/inviteService.js` | Ersatz für Tests: speichern Ausgaben, Zahlungen und Join-Codes nur im Speicher, ohne Internet. |
 
 ### 4.7 `theme/` – Aussehen
 
@@ -233,9 +252,15 @@ Diese Tests rendern `App.js` und klicken sich durch, wie ein Mensch es täte.
 | `Groups.test.js` | Gruppen laden, leere Liste, neue Gruppe anlegen. |
 | `Expenses.test.js` | Ausgabe anlegen, gleich aufteilen, Detail, bearbeiten, löschen. |
 | `UnequalSplits.test.js` | Pie, Items (auch Posten anlegen/löschen und Hinweistext), „Split done!“. |
+| `ExpenseStorage.test.js` | Ausgaben werden gespeichert, neu geladen und gelöscht. |
+| `Balances.test.js` | Reiter Balances, Settle up, „Mark as paid“, „All square!“. |
+| `GroupInvites.test.js` | Invite people, Code kopieren und teilen, Join group mit gültigem und ungültigem Code. |
+| `GroupSettings.test.js` | Name, Icon, Währung ändern, Mitglied entfernen, Gruppe verlassen und löschen, Hinweis für Nicht-Admins. |
+| `ReceiptPhotos.test.js` | Belegfoto aufnehmen, auswählen, ersetzen, entfernen und anzeigen. |
+| `Activity.test.js`, `AllExpenses.test.js`, `Statistics.test.js`, `Profile.test.js` | Die Tabs Activity, All expenses, Profile und der Reiter Stats. |
 | `ReviewFixes.test.js` | Fixes aus dem Review: keine Glocke und keine Scan-Karte, Einladen aus der Gruppe, Titel max. 60 Zeichen, „not found“-Screens, Error Boundary. |
 
-Ausführen mit `npm test`.
+Ausführen mit `npm test` (31 Testdateien, 299 Tests).
 
 ### 4.9 `supabase/migrations/` – Datenbank
 
@@ -245,6 +270,9 @@ Einmal im Supabase-Dashboard unter **SQL Editor → New query → einfügen → 
 | --- | --- |
 | `20261129120000_add_auth.sql` | Tabelle `profiles` (Name, E-Mail, Währung, Sprache) zu jedem Konto, wird bei Registrierung automatisch angelegt; Zugriffsregeln (RLS). |
 | `20261129130000_add_groups.sql` | Tabellen `groups` und `group_members`, Funktion zum Anlegen einer Gruppe mit dir als Admin, Zugriffsregeln: man sieht nur eigene Gruppen. |
+| `20261209120000_add_expenses.sql` | Tabelle `expenses` mit Anteilen pro Person, Prüffunktion (Anteile = Betrag), Zugriffsregeln: nur Mitglieder der Gruppe. |
+| `20261209130000_add_group_invites.sql` | Join-Code pro Gruppe (7 Tage gültig), Funktionen `get_invite_code`, `reset_invite_code`, `preview_group_by_code`, `join_group_with_code`. |
+| `20261209140000_add_settlements.sql` | Funktionen `mark_as_paid` und `undo_settlement` für Ausgleichszahlungen. |
 | `20261215120000_add_group_management.sql` | Status `left`, Funktionen `update_group`, `remove_member`, `leave_group`, `delete_group`; prüft Admin-Rolle und Saldo 0 auf dem Server. |
 | `20261215130000_add_receipt_photos.sql` | Spalte `expenses.receipt_path`, privater Storage-Bucket `receipts`, nur Mitglieder der Gruppe dürfen Fotos sehen und ändern. |
 | `20261215140000_add_delete_settlement.sql` | Funktion `delete_settlement`: Zahler, Empfänger oder wer die Zahlung eingetragen hat, kann sie jederzeit löschen (Tab Activity). |
@@ -260,11 +288,10 @@ Jedes Feature wurde zuerst als „Change“ beschrieben und erst dann programmie
 | `changes/<name>/design.md` | Wie wird es technisch gebaut. |
 | `changes/<name>/specs/…/spec.md` | Anforderungen mit Szenarien (WHEN/THEN), die die Tests prüfen. |
 | `changes/<name>/tasks.md` | Aufgabenliste mit Häkchen. |
-| `changes/archive/` | Abgeschlossene Changes: `2026-11-28-add-app-shell`, `2026-11-29-add-expenses`. |
-| `specs/` | Gültige Anforderungen nach dem Archivieren: `app-shell`, `expenses`, `expense-splitting`. |
+| `changes/archive/` | Alle 21 abgeschlossenen Changes, von `2026-11-28-add-app-shell` bis `2026-12-16-remove-export-and-invite-card`. |
+| `specs/` | Gültige Anforderungen nach dem Archivieren (14): `activity`, `all-expenses`, `app-shell`, `auth`, `balances-settlement`, `expense-splitting`, `expenses`, `group-balances`, `group-invites`, `group-management`, `group-statistics`, `groups`, `profile`, `receipt-photos`. |
 
-Offene Changes: `setup-project` (Grundgerüst), `add-settle-up-engine` (Rechenlogik),
-`add-auth` (Login), `add-groups` (Gruppen), `add-unequal-splits` (Pie/Items).
+Offene Changes: keine. Prüfen mit `openspec validate --all --strict`.
 
 ### 4.11 Weitere Ordner
 
@@ -307,7 +334,10 @@ mit `GroupCard` an.
 
 ## 7. Hinweis zur Abgabe
 
-Für die Abgabe als ZIP: `node_modules` und `.env` weglassen (Folie 01 S. 9; `.env` enthält die Supabase-Zugangsdaten).
+Für die Abgabe als ZIP: `node_modules` und die Build-Ordner (`android/app/build`, `android/build`, `android/.gradle`, `.expo`) weglassen.
+`.env` kommt mit ins ZIP, weil das Backend laut Abgabe funktionieren muss. Sie enthält nur die
+Supabase-URL und den Publishable (Anon) Key. Die Daten schützen die Zugriffsregeln (RLS) in Supabase.
+App-Store-Icon und -Beschreibung stehen in `STORE.md`.
 
 ---
 

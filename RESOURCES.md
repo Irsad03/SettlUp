@@ -22,6 +22,8 @@ Kursfolie 01 S. 8: Alle verwendeten Ressourcen mit Herkunft und Lizenz auflisten
 | Testing Library (React Native) | Navigationstests | https://callstack.github.io/react-native-testing-library | MIT |
 | Jest, jest-expo | Tests | https://jestjs.io | MIT |
 | OpenSpec | Spec-Driven Development | https://openspec.dev | MIT |
-| App-Icon (`assets/icon.png`, `android-icon-*.png`, `favicon.png`; Quelle `design/icon-final/`) | Geteiltes „S“ in Weiß, Koralle, Mint | KI-generiert mit Recraft (recraft.ai, Modell recraftv4.1), Free-Plan | Nutzung laut Recraft-Bedingungen für den Free-Plan (vor Store-Veröffentlichung prüfen) |
+| App-Icon (`assets/icon.png`, `android-icon-*.png`, `favicon.png`; Quelle `design/icon-final/`) | Geteiltes „S“ in Weiß, Koralle, Mint | KI-generiert mit Recraft (recraft.ai, Modell recraftv4.1), Free-Plan | Recraft Free-Plan: Bild gehört Recraft, nur persönliche, nicht kommerzielle Nutzung, öffentlich in der Recraft-Galerie (recraft.ai/terms Abschnitt 7.1, recraft.ai/pricing FAQ, Stand 17.12.2026). Für das Studienprojekt erlaubt; vor einer echten Store-Veröffentlichung neu mit bezahltem Plan erzeugen (volle Rechte, Abschnitt 7.2) oder selbst zeichnen. |
 | Splash-Icon `assets/splash-icon.png` (Kopie von `design/icon-final/settlup-icon-1024.png`) | Splash-Screen beim App-Start, Hintergrund `#1F114D` | KI-generiert mit Recraft (wie App-Icon) | wie App-Icon |
 | expo-splash-screen | Splash-Screen konfigurieren (Config-Plugin in `app.json`) | https://docs.expo.dev/versions/v58.0.0/sdk/splash-screen/ | MIT |
+
+App-Store-Icon (1024×1024) und App-Store-Beschreibung: siehe `STORE.md`.
