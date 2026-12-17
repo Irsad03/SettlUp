@@ -1,8 +1,4 @@
-/**
- * TextField.js
- * Eingabefeld mit kleiner Beschriftung darüber, wie „Group name“ in Figma 03.
- * Zeigt optional einen Hinweis darunter (z. B. „At least 6 characters“).
- */
+// Eingabefeld mit Beschriftung und Hinweis
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';

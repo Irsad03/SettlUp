@@ -1,8 +1,4 @@
-/**
- * colors.test.js
- * Prüft, dass farbiger Text auf weißen Karten mindestens 4,5:1 Kontrast hat (WCAG AA).
- * Spec: openspec/changes/fix-review-findings/specs/app-shell/spec.md („Amount display“)
- */
+// Tests: Kontrast der Textfarben (WCAG AA)
 import { amountColor, colors } from '../../theme/colors';
 
 function luminance(hex) {

@@ -1,8 +1,4 @@
-/**
- * ViewToggle.js
- * Kleiner Umschalter im dunklen Kopf von „Activity“ und „All expenses“: „By day“ / „By group“
- * (improve-lists-and-invites).
- */
+// Umschalter „By day“ / „By group“
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';

@@ -1,3 +1,4 @@
+// Tests: Regeln der Gruppeneinstellungen
 import {
   SETTLE_FIRST,
   canChangeCurrency,

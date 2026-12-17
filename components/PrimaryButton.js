@@ -1,7 +1,4 @@
-/**
- * PrimaryButton.js
- * Breiter Hauptbutton unten im Modal (Figma 11 „Next: split €96.00“, Figma 16 „Save expense“).
- */
+// Breiter Hauptbutton
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { colors } from '../theme/colors';
 import { radius, typography } from '../theme/typography';

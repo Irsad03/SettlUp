@@ -1,7 +1,4 @@
-/**
- * GroupIcon.js
- * Zeichnet eines der Gruppen-Icons aus theme/groupIcons.js (Figma 02, 03).
- */
+// Gruppen-Icon zeichnen
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { getGroupIcon } from '../theme/groupIcons';
 

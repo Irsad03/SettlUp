@@ -1,12 +1,4 @@
-/**
- * groupRows.js
- * Wandelt die Zeilen aus Supabase (groups mit group_members und profiles) in das Format,
- * das die Screens seit add-app-shell nutzen: `members: [userId]` und eine Tabelle
- * `people[userId] = { name, color }` (Change add-groups).
- * add-activity: `joinedAt[userId]` (ISO-Text) für den Verlauf im Tab Activity.
- * fix-emulator-findings: Gleiche Namen verschiedener Personen bekommen eine Nummer („Emanuel 2“).
- * Spec: openspec/specs/groups/spec.md
- */
+// Supabase-Zeilen → Gruppen und Personen
 import { assignColors } from './memberColors';
 import { getGroupIcon } from '../theme/groupIcons';
 
@@ -32,14 +24,7 @@ export function groupFromRow(row) {
   };
 }
 
-/**
- * @param {object[]} rows Ergebnis von `from('groups').select(... group_members(... profiles(id, name)))`
- * @param {{ id: string, name: string }} currentUser
- */
-/**
- * Zweite, dritte … Person mit demselben Namen bekommt „ 2“, „ 3“ angehängt (Reihenfolge wie `order`).
- * Die angemeldete Person steht in `order` vorne und behält ihren Namen.
- */
+// gleiche Namen: „ 2“, „ 3“ anhängen
 export function numberSameNames(names, order, currentUserId) {
   const seen = {};
   const done = new Set();
@@ -53,6 +38,7 @@ export function numberSameNames(names, order, currentUserId) {
   return names;
 }
 
+// DB-Zeilen → groups, people
 export function groupsFromRows(rows, currentUser) {
   const names = { [currentUser.id]: currentUser.name };
   const order = [currentUser.id];

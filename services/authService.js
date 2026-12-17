@@ -1,12 +1,4 @@
-/**
- * authService.js
- * Anmelden, Registrieren und Abmelden über Supabase Auth (Change add-auth).
- * Screens rufen nur diese Funktionen auf, nie Supabase direkt. In Tests ersetzt
- * services/__mocks__/authService.js diese Datei.
- * add-profile: Profil mit Standardwährung und Registrierungsdatum, `updateProfile` (Figma 22).
- * Spec: openspec/specs/auth/spec.md,
- * openspec/specs/profile/spec.md
- */
+// Supabase Auth: Anmelden, Registrieren, Abmelden, Profil
 import { requireSupabase } from './supabase';
 import { authErrorMessage } from '../logic/authForm';
 
@@ -32,7 +24,7 @@ async function toUser(authUser) {
   };
 }
 
-/** Gespeicherte Session beim App-Start, oder null. */
+// gespeicherte Session oder null
 export async function getCurrentUser() {
   const supabase = requireSupabase();
   const { data } = await supabase.auth.getSession();
@@ -40,10 +32,7 @@ export async function getCurrentUser() {
   return toUser(data.session.user);
 }
 
-/**
- * @returns {{ user: object|null, needsConfirmation: boolean }}
- * needsConfirmation: Supabase verlangt eine Bestätigung per E-Mail, es gibt noch keine Session.
- */
+// Registrieren; needsConfirmation = Bestätigung per E-Mail
 export async function signUp({ name, email, password }) {
   const supabase = requireSupabase();
   const { data, error } = await supabase.auth.signUp({
@@ -69,11 +58,7 @@ export async function signOut() {
   if (error) fail(error);
 }
 
-/**
- * Ändert Name und/oder Standardwährung des eigenen Profils (RLS „Update own profile“).
- * @param {{ name?: string, defaultCurrency?: string }} changes
- * @returns {Promise<object>} der neue User
- */
+// Name und/oder Standardwährung ändern
 export async function updateProfile(changes) {
   const supabase = requireSupabase();
   const { data: auth } = await supabase.auth.getSession();
@@ -96,7 +81,7 @@ export async function updateProfile(changes) {
   return toUser(auth.session.user);
 }
 
-/** Meldet, wenn die Session von außen endet (z. B. abgelaufen). Gibt eine Abmelde-Funktion zurück. */
+// Ende der Session melden
 export function onSignedOut(callback) {
   const supabase = requireSupabase();
   const { data } = supabase.auth.onAuthStateChange((event) => {

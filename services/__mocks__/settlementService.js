@@ -1,10 +1,4 @@
-/**
- * Mock von services/settlementService.js für Jest (Change add-balances-screen).
- * Startet mit den Zahlungen der Beispielgruppen (store/mockData.js, Mallorca Trip ergibt die
- * Salden aus Figma 08) und merkt sich Änderungen bis zum nächsten __reset().
- * __failNext('...') lässt den nächsten Aufruf scheitern, __setSettlements(groupId, list) setzt
- * die Zahlungen einer Gruppe.
- */
+// Test-Mock: Ausgleichszahlungen ohne Supabase
 import { groups as figmaGroups } from '../../store/mockData';
 
 export const NO_CONNECTION = 'No connection to the server. Check your internet.';

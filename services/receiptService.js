@@ -1,12 +1,4 @@
-/**
- * receiptService.js
- * Belegfotos in Supabase Storage (Change add-receipt-photos): hochladen, anzeigen (signierter Link)
- * und löschen. Der Inhalt des Fotos wird nicht gelesen. Pfad im privaten Bucket `receipts`:
- * `<group_id>/<expense_id>.jpg`; die Spalte `expenses.receipt_path` zeigt darauf.
- * In Tests ersetzt services/__mocks__/receiptService.js diese Datei.
- * SQL: supabase/migrations/20261215130000_add_receipt_photos.sql
- * Spec: openspec/specs/receipt-photos/spec.md
- */
+// Supabase Storage: Belegfotos hochladen, anzeigen, löschen
 import { requireSupabase } from './supabase';
 
 const BUCKET = 'receipts';
@@ -16,10 +8,7 @@ export function receiptPath(groupId, expenseId) {
   return `${groupId}/${expenseId}.jpg`;
 }
 
-/**
- * Lädt das Foto von `uri` (lokale Datei vom Image Picker) hoch und hängt es an die Ausgabe.
- * @returns {Promise<string>} Pfad im Bucket
- */
+// Foto hochladen, gibt den Pfad zurück
 export async function attachReceipt(groupId, expenseId, uri) {
   const supabase = requireSupabase();
   const path = receiptPath(groupId, expenseId);
@@ -33,7 +22,7 @@ export async function attachReceipt(groupId, expenseId, uri) {
   return path;
 }
 
-/** Entfernt das Foto einer Ausgabe (Datei und Verweis). */
+// Foto entfernen (Datei und Verweis)
 export async function detachReceipt(expenseId, path) {
   const supabase = requireSupabase();
   const { error } = await supabase.from('expenses').update({ receipt_path: null }).eq('id', expenseId);
@@ -41,17 +30,17 @@ export async function detachReceipt(expenseId, path) {
   await supabase.storage.from(BUCKET).remove([path]);
 }
 
-/** Löscht nur die Datei, z. B. nachdem die Ausgabe gelöscht wurde. Fehler werden ignoriert. */
+// nur die Datei löschen, Fehler ignorieren
 export async function removeReceiptFile(path) {
   if (!path) return;
   try {
     await requireSupabase().storage.from(BUCKET).remove([path]);
   } catch {
-    // Die Ausgabe ist schon weg; eine übrig gebliebene Datei stört niemanden.
+    // Ausgabe schon weg, Datei egal
   }
 }
 
-/** Signierter Link (1 Stunde gültig) zum Anzeigen des Fotos. */
+// signierter Link (1 Stunde)
 export async function receiptUrl(path) {
   const { data, error } = await requireSupabase().storage.from(BUCKET).createSignedUrl(path, URL_SECONDS);
   if (error) throw new Error(error.message);

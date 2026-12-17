@@ -1,9 +1,4 @@
-/**
- * ExpenseStorage.test.js
- * Szenarien des Changes add-expense-storage ohne Emulator: Der Mock von expenseService spielt
- * Supabase und merkt sich alles bis zum Testende. „Neustart“ heißt: App abbauen und neu rendern.
- * Spec: openspec/specs/expenses/spec.md
- */
+// Tests: Ausgaben speichern, Neustart, Fehler beim Speichern
 import { Alert } from 'react-native';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import App from '../App';
@@ -42,7 +37,7 @@ describe('Requirement: Expenses are stored', () => {
     });
     await render(<App />);
     await fireEvent.press(await screen.findByText('Mallorca Trip'));
-    // Nach dem Neustart steht „Total spent“ schon mit Pizza night da.
+    // nach dem Neustart noch da
     expect(await screen.findByText('€1,290.60')).toBeTruthy();
     const pizza = within(screen.getByLabelText('Pizza night'));
     expect(pizza.getByText('you lent €31.50')).toBeTruthy();
@@ -88,7 +83,7 @@ describe('Requirement: Group members share expenses', () => {
     const before = screen.getByText('+€64.20');
     expect(before).toBeTruthy();
 
-    // Anna speichert auf ihrem Handy „Sunset boat tour“ über €240.00, gleich auf 4 Personen.
+    // Anna speichert auf ihrem Handy
     await expenseService.saveExpense('mallorca-trip', {
       title: 'Sunset boat tour',
       amountCents: 24000,
@@ -99,7 +94,7 @@ describe('Requirement: Group members share expenses', () => {
       shares: { you: 6000, anna: 6000, lisa: 6000, max: 6000 },
     });
 
-    // Nach unten ziehen in der Gruppe
+    // Pull to refresh
     const { refreshControl } = screen.getByTestId('groupExpenseList').props;
     await act(async () => {
       await refreshControl.props.onRefresh();
@@ -108,7 +103,7 @@ describe('Requirement: Group members share expenses', () => {
     const row = within(await screen.findByLabelText('Sunset boat tour'));
     expect(row.getByText('Anna paid')).toBeTruthy();
     expect(row.getByText('you owe €60.00')).toBeTruthy();
-    // Scenario: Balances follow shared expenses (€60.00 weniger)
+    // Salden aktualisiert
     expect(screen.getByText('+€4.20')).toBeTruthy();
   });
 });
@@ -126,7 +121,7 @@ describe('Requirement: Saving can fail safely', () => {
     expect(screen.getByText('Split it')).toBeTruthy();
     expect(screen.getAllByText('€24.00')).toHaveLength(5);
 
-    // Zweiter Versuch klappt, gespeichert wird genau einmal.
+    // zweiter Versuch klappt
     await fireEvent.press(screen.getByText('Save expense'));
     expect(await screen.findByText('Split done!')).toBeTruthy();
     expect(
@@ -145,7 +140,7 @@ describe('Requirement: Saving can fail safely', () => {
           finish = () => resolve({ ...expense, id: 'slow-1', createdAt: Date.now() });
         }),
     );
-    // Nicht awaiten: der Handler wartet auf den Server, der erst mit finish() antwortet.
+    // nicht awaiten, Server antwortet erst mit finish()
     const pressing = fireEvent.press(screen.getByText('Save expense'));
     const button = await screen.findByLabelText('Saving…');
     expect(button.props.accessibilityState.disabled).toBe(true);

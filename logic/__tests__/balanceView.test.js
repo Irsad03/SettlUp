@@ -1,8 +1,4 @@
-/**
- * balanceView.test.js
- * Reiter „Balances“ und „All square!“ (Change add-balances-screen) mit den Werten aus
- * Figma 08/09 (Mallorca Trip).
- */
+// Tests: Balances und All square
 import * as mallorca from '../fixtures/mallorcaTrip';
 import {
   allSquareSummary,

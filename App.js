@@ -1,24 +1,4 @@
-/**
- * App.js
- * App-Shell von SettlUp (Change add-app-shell, Figma 02 und 06):
- * - vier Tabs Groups, Activity, All expenses, Profile in einer schwebenden Tab-Leiste
- * - im Tab Groups ein Stack: Gruppenliste → Gruppendetail (Tab-Leiste bleibt sichtbar)
- * - „Add expense“ als Modal über allem, ohne Tab-Leiste
- * add-expenses: Detail einer Ausgabe im Groups-Stack (Figma 07), Schritt 2 „Split it“
- * im Modal (Figma 16–18), danach „Split done!“ (Figma 19, add-unequal-splits),
- * gemeinsamer Zustand im ExpenseStoreProvider.
- * add-auth: ohne Anmeldung Welcome → Sign up / Sign in (Figma 01), mit Anmeldung die Tabs.
- * Umschalten über den Zustand im AuthStore (Muster „Authentication flows“ von React Navigation).
- * add-groups: „New group“ als Modal (Figma 03).
- * add-group-invites: „Invite people“ (Figma 04) und „Join group“ (Figma 05) als Modals.
- * add-balances-screen: „All square!“ (Figma 09) als Modal nach der letzten Zahlung.
- * add-all-expenses: eigener Stack im Tab All expenses (Liste → Detail einer Ausgabe, Figma 21/07).
- * add-activity: ebenso ein Stack im Tab Activity (Verlauf → Detail einer Ausgabe, Figma 20/07).
- * add-group-management: „Group settings“ im Groups-Stack (Zahnrad in der Gruppe).
- * Navigation mit React Navigation wie in Folie 05 (Hands On Pt. 2).
- * fix-review-findings: Eine Error Boundary um die App zeigt bei Render-Fehlern
- * „Something went wrong“ mit „Try again“ statt die App zu schließen.
- */
+// App: Navigation – Anmeldung, 4 Tabs, Stacks, Modals, Stores
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';

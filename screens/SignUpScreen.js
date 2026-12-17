@@ -1,10 +1,4 @@
-/**
- * SignUpScreen.js
- * Konto anlegen (Change add-auth): Name, E-Mail, Passwort und „Create account“.
- * Der Button ist erst aktiv, wenn alles passt (logic/authForm.js). Verlangt Supabase eine
- * Bestätigung per E-Mail, sagt die App das und öffnet Sign in.
- * Spec: openspec/specs/auth/spec.md
- */
+// Konto anlegen: Name, E-Mail, Passwort
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text } from 'react-native';
 import AuthLayout from '../components/AuthLayout';
@@ -39,7 +33,7 @@ export default function SignUpScreen({ navigation }) {
         );
         navigation.replace('SignIn', { email: email.trim() });
       }
-      // Mit Session wechselt App.js von selbst zu den Tabs.
+      // mit Session wechselt App.js zu den Tabs
     } catch (e) {
       setError(e.message);
       setBusy(false);

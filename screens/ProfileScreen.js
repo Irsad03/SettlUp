@@ -1,16 +1,4 @@
-/**
- * ProfileScreen.js
- * Tab „Profile“ (Figma 22, Change add-profile; vorher SettingsScreen aus add-auth):
- * - dunkler Kopf mit Avatar, Name, E-Mail und den Pillen „3 groups“, „6 friends“, „Member since 2026“
- * - Account: Name ändern, Standardwährung wählen (gespeichert in Supabase), Language „English“
- * - Data: „About SettlUp“ mit der Version (der Export – erst CSV, dann PDF – ist seit
- *   remove-export-and-invite-card entfernt)
- * - „Log out“
- * Die Karte „Notifications“ aus Figma fehlt bewusst: die App verschickt keine Push-Nachrichten.
- * Rechnen in logic/profile.js.
- * Specs: openspec/specs/profile/spec.md,
- * openspec/specs/auth/spec.md
- */
+// Tab „Profile“: Name, Standardwährung, Version, Log out
 import { useState } from 'react';
 import {
   Alert,

@@ -1,8 +1,4 @@
-/**
- * Mock von services/groupService.js für Jest (Change add-groups).
- * Liefert die Beispielgruppen aus Figma 02 (store/mockData.js). __setGroups([]) simuliert
- * ein neues Konto ohne Gruppen.
- */
+// Test-Mock: Gruppen ohne Supabase
 import { groups as figmaGroups, people as figmaPeople } from '../../store/mockData';
 import { getGroupIcon } from '../../theme/groupIcons';
 
@@ -15,7 +11,7 @@ export function __setGroups(list) {
   groups = list;
 }
 
-/** Aktuelle Gruppen des Mocks, ohne Aufruf zu zählen (für den inviteService-Mock). */
+// aktuelle Gruppen (für den inviteService-Mock)
 export function __current() {
   return clone(groups ?? figmaGroups);
 }
@@ -50,7 +46,6 @@ export const createGroup = jest.fn(async ({ name, icon, currency }, currentUser)
   return clone(group);
 });
 
-// add-group-management
 function changeGroup(groupId, change) {
   groups = (groups ?? clone(figmaGroups)).map((g) => (g.id === groupId ? { ...g, ...change(g) } : g));
 }

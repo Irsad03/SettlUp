@@ -1,12 +1,7 @@
-/**
- * itemSplit.js
- * Logik für „Split it – Items“ (Figma 18): Posten von Hand erfassen, Personen zuordnen,
- * prüfen ob alles zugeordnet ist. Die Aufteilung selbst macht splitByItems (splitAmount.js).
- * Spec: openspec/specs/expense-splitting/spec.md
- */
+// Split „Items“: Posten erfassen, zuordnen, prüfen
 import { splitByItems } from './splitAmount';
 
-/** "22" → 2200, "22,5" → 2250, "22.50" → 2250; ungültig → 0 */
+// "22,5" → 2250, ungültig → 0
 export function parseAmount(text) {
   const clean = String(text ?? '')
     .trim()
@@ -17,7 +12,7 @@ export function parseAmount(text) {
   return Number(euros) * 100 + Number(decimals.padEnd(2, '0'));
 }
 
-/** Person einem Posten zuordnen oder wieder entfernen. Reihenfolge wie in der Gruppe. */
+// Person zuordnen/entfernen
 export function toggleAssignee(item, memberId, memberOrder) {
   const has = item.assignedTo.includes(memberId);
   const next = has
@@ -26,7 +21,7 @@ export function toggleAssignee(item, memberId, memberOrder) {
   return { ...item, assignedTo: next };
 }
 
-/** „All“: alle zuordnen, oder alle entfernen, wenn schon alle dabei sind. */
+// „All“: alle zuordnen/entfernen
 export function toggleAll(item, memberOrder) {
   const all = memberOrder.every((id) => item.assignedTo.includes(id));
   return { ...item, assignedTo: all ? [] : [...memberOrder] };
@@ -36,10 +31,7 @@ export function isAssignedToAll(item, memberOrder) {
   return memberOrder.length > 0 && memberOrder.every((id) => item.assignedTo.includes(id));
 }
 
-/**
- * Stand der Zuordnung für die Leiste unten („€62.00 of €96.00 assigned“, „€34.00 left“).
- * complete = alle Posten zugeordnet und Summe der Posten = Betrag der Ausgabe.
- */
+// Stand der Zuordnung (assigned, left, complete)
 export function itemsSummary(items, totalCents) {
   const itemsCents = items.reduce((sum, item) => sum + item.amountCents, 0);
   const assignedCents = items
@@ -55,7 +47,7 @@ export function itemsSummary(items, totalCents) {
   };
 }
 
-/** Summe pro Person aus den bereits zugeordneten Posten. */
+// Summe pro Person
 export function totalsByPerson(items) {
   return splitByItems(items.filter((item) => item.assignedTo.length > 0));
 }

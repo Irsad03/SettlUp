@@ -1,10 +1,4 @@
-/**
- * GroupInvites.test.js
- * Szenarien der Capability group-invites (Change add-group-invites) ohne Emulator.
- * services/__mocks__/inviteService.js spielt Supabase: „Mallorca Trip“ hat den Code 7K4P2MXQ.
- * Teilen-Menü und Zwischenablage sind ersetzt, damit man prüfen kann, was übergeben wird.
- * Spec: openspec/specs/group-invites/spec.md
- */
+// Tests: Invite people, Join group
 import { Alert, Share } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';

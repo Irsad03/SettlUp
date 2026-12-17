@@ -1,10 +1,4 @@
-/**
- * ReceiptViewer.js
- * Belegfoto im Detail einer Ausgabe (Change add-receipt-photos): kleine Vorschau, Tippen öffnet
- * das Foto im Vollbild mit „Close“. Das Foto liegt privat in Supabase Storage und wird über einen
- * signierten Link (1 Stunde gültig) geladen. `useReceiptUrl` nutzt auch Edit expense.
- * Spec: openspec/specs/receipt-photos/spec.md
- */
+// Belegfoto im Detail, Vollbild beim Antippen
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,10 +6,7 @@ import { receiptUrl } from '../services/receiptService';
 import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
 
-/**
- * Signierter Link zu `path`; null solange er lädt oder wenn es kein Foto gibt.
- * `version` ändert sich, wenn das Foto unter demselben Pfad ersetzt wurde: dann neu laden.
- */
+// Signierter Link, neu laden bei neuer Version
 export function useReceiptUrl(path, version) {
   const [url, setUrl] = useState(null);
   useEffect(() => {

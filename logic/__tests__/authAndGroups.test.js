@@ -1,8 +1,4 @@
-/**
- * authAndGroups.test.js
- * Logik der Changes add-auth und add-groups: Formularprüfung, Fehlermeldungen,
- * Avatar-Farben und das Umwandeln der Supabase-Zeilen.
- */
+// Tests: Formularprüfung, Fehlermeldungen, Gruppenzeilen
 import { authErrorMessage, canSignIn, isValidEmail, signUpProblems } from '../authForm';
 import { OWN_COLOR, PALETTE, assignColors } from '../memberColors';
 import { groupFromRow, groupsFromRows } from '../groupRows';

@@ -1,9 +1,4 @@
-/**
- * UnequalSplits.test.js
- * Prüft die Szenarien von add-unequal-splits (Pie, Items, Split done, Detail) ohne Emulator.
- * Die Griffe des Tortendiagramms werden über ihre Screenreader-Aktion bewegt (je 5 %).
- * Dazu die Items-Szenarien aus fix-review-findings (Posten anlegen, löschen, Hinweistext).
- */
+// Tests: Pie, Items, Split done, Detail
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import App from '../App';
 

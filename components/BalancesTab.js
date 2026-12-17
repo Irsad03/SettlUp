@@ -1,13 +1,4 @@
-/**
- * BalancesTab.js
- * Reiter „Balances“ einer Gruppe (Figma 08, Change add-balances-screen): Saldo jedes Mitglieds
- * mit Balken (grün nach rechts = bekommt Geld, rot nach links = schuldet), darunter „Settle up“
- * mit den vorgeschlagenen Zahlungen. „Mark as paid“ sehen nur Zahler und Empfänger; danach
- * erscheint 5 Sekunden lang „Payment recorded“ mit „Undo“. Ohne Schulden steht „All square!“
- * da. Ist nach einer Zahlung niemand mehr im Minus, ruft der Reiter `onAllSquare(settlement)` auf;
- * „Undo“ gibt es dann auf dem Screen „All square!“.
- * Spec: openspec/changes/add-balances-screen/specs/group-balances/spec.md
- */
+// Reiter „Balances“: Salden mit Balken, Settle up, Mark as paid
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';

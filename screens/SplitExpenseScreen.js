@@ -1,21 +1,4 @@
-/**
- * SplitExpenseScreen.js
- * Neue Ausgabe, Schritt 2 von 2 „Split it“ mit drei Reitern:
- * - Equal (Figma 16): Häkchen pro Person, der Rest teilt gleichmäßig
- * - Pie (Figma 17): Tortendiagramm mit ziehbaren Anteilen (components/PieSplit.js)
- * - Items (Figma 18): Posten den Personen zuordnen (components/ItemsSplit.js)
- * „Save expense“ speichert im ExpenseStore und zeigt „Split done!“ (Figma 19);
- * beim Bearbeiten geht es direkt zurück zum Detail.
- * add-expense-storage: Speichern geht an Supabase. Währenddessen ist der Button gesperrt
- * („Saving…“); schlägt es fehl, bleibt der Screen mit allen Werten offen und zeigt die Meldung.
- * fix-review-findings: Kopfzeile bei Equal aus den echten Anteilen („€33.33–€33.34“);
- * fehlt die Gruppe, „Group not found“ statt Absturz.
- * add-receipt-photos: Nach dem Speichern wird ein Belegfoto aus `draft.receipt` hochgeladen (oder
- * entfernt). Scheitert das, bleibt die Ausgabe gespeichert und eine Meldung erscheint.
- * Specs: openspec/specs/expense-splitting/spec.md,
- * openspec/specs/expense-splitting/spec.md,
- * openspec/specs/expenses/spec.md
- */
+// Neue Ausgabe Schritt 2 „Split it“: Equal, Pie, Items
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -50,7 +33,7 @@ export default function SplitExpenseScreen({ navigation, route }) {
   const currentUser = useCurrentUser();
   const people = usePeople();
   const existing = group?.expenses.find((e) => e.id === expenseId);
-  // Vor den Hooks absichern: fehlt die Gruppe, darf kein Startwert auf group.members zugreifen.
+  // ohne Gruppe nicht auf group.members zugreifen
   const members = group?.members ?? [];
 
   const [mode, setMode] = useState(existing?.splitMode ?? 'equal');
@@ -82,7 +65,7 @@ export default function SplitExpenseScreen({ navigation, route }) {
 
   const canSave = mode === 'items' ? summary.complete : included.length > 0;
 
-  // Kopfzeile aus denselben Anteilen wie die Liste: „€24.00“ oder bei Rest-Cents „€33.33–€33.34“.
+  // Kopfzeile: „€24.00“ oder „€33.33–€33.34“
   const range = shareRange(shares);
   const perPerson =
     range.min === range.max
@@ -97,7 +80,7 @@ export default function SplitExpenseScreen({ navigation, route }) {
     setPercents(equalPercents(next));
   };
 
-  // Das Foto kommt erst nach der Ausgabe, weil der Pfad ihre ID braucht.
+  // Foto erst nach der Ausgabe (Pfad braucht ihre ID)
   const saveReceipt = async (saved, receipt) => {
     if (!receipt) return;
     try {

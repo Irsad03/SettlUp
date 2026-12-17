@@ -1,25 +1,16 @@
-/**
- * balanceView.js
- * Daten für den Reiter „Balances“ (Figma 08) und „All square!“ (Figma 09), Change
- * add-balances-screen: Zeilen mit Balken, Texte der Zahlungen, wer „Mark as paid“ sieht und die
- * Zahlen für den Abschluss-Screen. Reine Funktionen, alles in ganzen Cent.
- * Spec: openspec/changes/add-balances-screen/specs/group-balances/spec.md
- */
+// Balances und All square: Zeilen, Texte, Zahlen
 import { computeBalances } from './computeBalances';
 import { settleUp } from './settleUp';
 
 const DAY = 86400000;
 
-/** Salden und Zahlungsvorschläge einer Gruppe. */
+// Salden und Zahlungsvorschläge
 export function groupSettlement(group) {
   const balances = computeBalances(group.expenses ?? [], group.settlements ?? [], group.members ?? []);
   return { balances, payments: settleUp(balances) };
 }
 
-/**
- * Zeilen für die Saldenliste, höchster Saldo zuerst. `barPercent` ist der Anteil am größten
- * Betrag (0–100); Mitglieder ohne Saldo haben keinen Balken.
- */
+// Saldenzeilen mit Balken, höchster zuerst
 export function balanceRows(balances, members, people, currentUserId) {
   const ids = members.filter((id) => id in balances);
   const largest = Math.max(0, ...ids.map((id) => Math.abs(balances[id])));
@@ -34,7 +25,7 @@ export function balanceRows(balances, members, people, currentUserId) {
     .sort((a, b) => b.cents - a.cents);
 }
 
-/** „Max pays Anna“, „Lisa pays you“, „You pay Anna“. */
+// „Max pays Anna“, „Lisa pays you“
 export function paymentLabel(payment, people, currentUserId) {
   const name = (id, subject) => {
     if (id === currentUserId) return subject ? 'You' : 'you';
@@ -44,20 +35,17 @@ export function paymentLabel(payment, people, currentUserId) {
   return `${name(payment.from, true)} ${verb} ${name(payment.to, false)}`;
 }
 
-/** Nur Zahler und Empfänger dürfen „Mark as paid“ tippen. */
+// nur Zahler und Empfänger dürfen „Mark as paid“
 export function canMarkAsPaid(payment, currentUserId) {
   return payment.from === currentUserId || payment.to === currentUserId;
 }
 
-/** Niemand schuldet etwas. */
+// niemand schuldet etwas
 export function isAllSquare(balances) {
   return Object.values(balances).every((cents) => cents === 0);
 }
 
-/**
- * Zahlen für „All square!“: Anzahl Zahlungen, Summe und Tage von der ersten Ausgabe bis heute,
- * beide Tage mitgezählt wie im Stats-Tab (fix-emulator-findings).
- */
+// Zahlen für „All square!“
 export function allSquareSummary(group, today = new Date()) {
   const settlements = group.settlements ?? [];
   const settledCents = settlements.reduce((sum, s) => sum + s.amountCents, 0);

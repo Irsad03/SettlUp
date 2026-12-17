@@ -1,8 +1,4 @@
-/**
- * profile.test.js
- * Pillen und Namensprüfung des Tabs „Profile“ (Figma 22).
- * Spec: openspec/specs/profile/spec.md
- */
+// Tests: Profil-Pillen, Namensprüfung
 import {
   countLabel,
   memberSinceYear,

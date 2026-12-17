@@ -1,9 +1,4 @@
-/**
- * AuthLayout.js
- * Gemeinsamer Rahmen für Sign up und Sign in (Change add-auth): Zurück-Button, Titel,
- * Untertitel, Inhalt scrollbar über der Tastatur, Link unten zum jeweils anderen Screen.
- * Farben, Felder und Buttons wie in Figma 01 und 03.
- */
+// Rahmen für Sign up und Sign in
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';

@@ -1,8 +1,4 @@
-/**
- * Groups.test.js
- * Szenarien der Capability groups (Change add-groups) ohne Emulator.
- * Supabase ist durch services/__mocks__/groupService.js ersetzt (Gruppen aus Figma 02).
- */
+// Tests: Gruppenliste, neue Gruppe
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import App from '../App';
 import * as groupService from '../services/groupService';

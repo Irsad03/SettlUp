@@ -1,15 +1,4 @@
-/**
- * AllSquareScreen.js
- * „All square!“ (Figma 09, Change add-balances-screen): öffnet sich, wenn eine Zahlung die
- * letzte offene Schuld der Gruppe begleicht. Großer Haken mit Konfetti (feste farbige Flächen,
- * keine Animation-Bibliothek), „<Gruppe> is settled.“, Avatare mit Haken, drei Kacheln
- * (Zahlungen, Summe, Tage), „Share with the group“ über das Teilen-Menü und „Back to group“.
- * Wie im Reiter Balances steht 5 Sekunden lang „Payment recorded“ mit „Undo“ da; Undo nimmt die
- * letzte Zahlung zurück und führt zurück zur Gruppe.
- * fix-review-findings: fehlt die Gruppe, „Group not found“ mit „Go back“.
- * Specs: openspec/changes/add-balances-screen/specs/group-balances/spec.md,
- * openspec/changes/fix-review-findings/specs/app-shell/spec.md
- */
+// „All square!“ nach der letzten Zahlung
 import { useEffect, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -23,7 +12,7 @@ import { useExpenseActions, useGroup, usePeople } from '../store/ExpenseStore';
 import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
 
-// Konfetti wie in Figma 09: Position in Prozent, Farbe, Größe, Drehung.
+// Konfetti: Position, Farbe, Größe, Drehung
 const CONFETTI = [
   [8, 8, '#6EE7B7', 12, 20], [30, 6, '#F4A261', 12, -10], [48, 9, '#A5B4FC', 10, 30],
   [64, 11, '#F4A261', 8, 0], [88, 12, '#F4A261', 10, 15], [12, 22, '#A5B4FC', 10, -20],

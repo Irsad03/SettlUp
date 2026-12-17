@@ -1,13 +1,4 @@
-/**
- * expenseService.js
- * Ausgaben laden, speichern und löschen über die Tabelle `expenses` in Supabase
- * (Change add-expense-storage). Eine Ausgabe ist eine Zeile, die Anteile stehen als JSON darin;
- * Speichern ist deshalb ein einziger insert/update. Wer lesen und schreiben darf, regelt RLS;
- * dass die Anteile genau den Betrag ergeben und nur Mitglieder vorkommen, prüft ein Trigger.
- * In Tests ersetzt services/__mocks__/expenseService.js diese Datei.
- * SQL: supabase/migrations/20261209120000_add_expenses.sql
- * Spec: openspec/specs/expenses/spec.md
- */
+// Supabase: Ausgaben laden, speichern, löschen
 import { requireSupabase } from './supabase';
 import { expenseFromRow, expenseToRow, expensesByGroup } from '../logic/expenseRows';
 
@@ -19,10 +10,7 @@ function fail(error, what) {
   throw new Error(`Could not ${what}. ${message}`.trim());
 }
 
-/**
- * @param {string[]} groupIds
- * @returns {Promise<Record<string, object[]>>} groupId -> Ausgaben im App-Format
- */
+// Ausgaben pro Gruppe laden
 export async function fetchExpenses(groupIds) {
   if (groupIds.length === 0) return {};
   const supabase = requireSupabase();
@@ -36,10 +24,7 @@ export async function fetchExpenses(groupIds) {
   return expensesByGroup(data ?? [], groupIds);
 }
 
-/**
- * Legt eine Ausgabe an (ohne `existingId`) oder ändert sie.
- * @returns {Promise<object>} gespeicherte Ausgabe im App-Format
- */
+// Ausgabe anlegen oder ändern
 export async function saveExpense(groupId, expense, existingId = null) {
   const supabase = requireSupabase();
   const row = expenseToRow(groupId, expense);

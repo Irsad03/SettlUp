@@ -1,16 +1,8 @@
-/**
- * formatMoney.js
- * Formatiert Cent-Beträge wie in Figma: „€96.00“, „€1,248.60“, mit Vorzeichen
- * „+€64.20“ und „−€12.50“ (typografisches Minus U+2212).
- */
+// Cent → "€96.00", "+€64.20", "−€12.50"
 
 const SYMBOLS = { EUR: '€', USD: '$', GBP: '£', CHF: 'CHF ' };
 const MINUS = '−';
 
-/**
- * @param {number} cents ganzzahliger Betrag in Cent
- * @param {{ currency?: string, signed?: boolean }} [options]
- */
 export function formatMoney(cents, { currency = 'EUR', signed = false } = {}) {
   if (!Number.isInteger(cents)) {
     throw new Error('cents must be an integer');

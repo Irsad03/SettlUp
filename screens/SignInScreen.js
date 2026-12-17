@@ -1,9 +1,4 @@
-/**
- * SignInScreen.js
- * Anmelden mit E-Mail und Passwort (Change add-auth). Falsche Daten zeigen
- * „Email or password is wrong“, die E-Mail bleibt stehen.
- * Spec: openspec/specs/auth/spec.md
- */
+// Anmelden mit E-Mail und Passwort
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import AuthLayout from '../components/AuthLayout';
@@ -26,7 +21,7 @@ export default function SignInScreen({ navigation, route }) {
     setError(null);
     try {
       await signIn({ email, password });
-      // App.js wechselt von selbst zu den Tabs.
+      // App.js wechselt zu den Tabs
     } catch (e) {
       setError(e.message);
       setPassword('');

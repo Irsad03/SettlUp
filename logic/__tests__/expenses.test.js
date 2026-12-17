@@ -1,7 +1,4 @@
-/**
- * expenses.test.js
- * Logik-Tests zu add-expenses: Ziffernfeld, Kategorie-Vorschlag, Liste nach Tag.
- */
+// Tests: Ziffernfeld, Kategorie-Vorschlag, Liste nach Tag
 import { centsToText, pressKey, textToCents } from '../amountInput';
 import { nextCategory, suggestCategory } from '../suggestCategory';
 import { dayHeading, formatDay, groupExpensesByDay, myPart, paidByText } from '../expenseList';

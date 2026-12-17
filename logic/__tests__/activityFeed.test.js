@@ -1,8 +1,4 @@
-/**
- * activityFeed.test.js
- * Verlauf im Tab „Activity“ (Figma 20): Sätze, Beträge, Filter und Tage.
- * Spec: openspec/specs/activity/spec.md
- */
+// Tests: Activity-Verlauf, Filter, Tage, Gruppen
 import {
   activityDayTime,
   activityText,

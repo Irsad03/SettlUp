@@ -1,11 +1,4 @@
-/**
- * groupService.js
- * Gruppen laden und anlegen über Supabase (Change add-groups). Liefert die Gruppen im
- * Format der Screens (logic/groupRows.js). In Tests ersetzt services/__mocks__/groupService.js diese Datei.
- * Tabellen und RLS: supabase/migrations/20261129130000_add_groups.sql
- * add-group-management: updateGroup, removeMember, leaveGroup, deleteGroup.
- * Spec: openspec/specs/groups/spec.md
- */
+// Supabase: Gruppen laden, anlegen, ändern, verlassen, löschen
 import { requireSupabase } from './supabase';
 import { groupFromRow, groupsFromRows } from '../logic/groupRows';
 
@@ -20,7 +13,7 @@ function fail(error, what) {
   throw new Error(`Could not ${what}. ${message}`.trim());
 }
 
-/** @returns {{ groups: object[], people: Record<string, {name, color}> }} */
+// Gruppen und Personen laden
 export async function fetchGroups(currentUser) {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -31,7 +24,7 @@ export async function fetchGroups(currentUser) {
   return groupsFromRows(data ?? [], currentUser);
 }
 
-/** Legt die Gruppe an; die angemeldete Person wird Admin. */
+// Gruppe anlegen, User wird Admin
 export async function createGroup({ name, icon, currency }, currentUser) {
   const supabase = requireSupabase();
   const { data, error } = await supabase.rpc('create_group', {
@@ -46,10 +39,9 @@ export async function createGroup({ name, icon, currency }, currentUser) {
   });
 }
 
-// add-group-management: Funktionen aus supabase/migrations/20261215120000_add_group_management.sql.
-// Die Datenbank prüft Admin-Rolle, Saldo 0 und die Währungssperre.
+// Admin-Rolle, Saldo 0 und Währungssperre prüft die Datenbank
 
-/** Name, Icon und Währung ändern (nur Admin). */
+// Name, Icon, Währung ändern (Admin)
 export async function updateGroup(groupId, { name, icon, currency }) {
   const supabase = requireSupabase();
   const { error } = await supabase.rpc('update_group', {
@@ -61,21 +53,21 @@ export async function updateGroup(groupId, { name, icon, currency }) {
   if (error) fail(error, 'save the group');
 }
 
-/** Ein anderes Mitglied entfernen (nur Admin, Saldo 0). */
+// Mitglied entfernen (Admin, Saldo 0)
 export async function removeMember(groupId, userId) {
   const supabase = requireSupabase();
   const { error } = await supabase.rpc('remove_member', { p_group_id: groupId, p_user_id: userId });
   if (error) fail(error, 'remove the member');
 }
 
-/** Die Gruppe verlassen (Saldo 0). */
+// Gruppe verlassen (Saldo 0)
 export async function leaveGroup(groupId) {
   const supabase = requireSupabase();
   const { error } = await supabase.rpc('leave_group', { p_group_id: groupId });
   if (error) fail(error, 'leave the group');
 }
 
-/** Die Gruppe für alle löschen (nur Admin). */
+// Gruppe löschen (Admin)
 export async function deleteGroup(groupId) {
   const supabase = requireSupabase();
   const { error } = await supabase.rpc('delete_group', { p_group_id: groupId });

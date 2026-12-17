@@ -1,15 +1,9 @@
-/**
- * inviteCode.js
- * Join-Codes von Gruppen (Change add-group-invites, Figma 04/05): 8 Zeichen aus Großbuchstaben
- * und Ziffern ohne 0, O, 1, I. Gespeichert ohne Bindestrich („7K4P2MXQ“), angezeigt als
- * „7K4P – 2MXQ“, geteilt und kopiert als „7K4P-2MXQ“. Reine Funktionen, ohne Supabase testbar.
- * Spec: openspec/specs/group-invites/spec.md
- */
+// Join-Codes: 8 Zeichen, formatieren, prüfen
 
 export const CODE_LENGTH = 8;
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-/** '7k4p-2mxq' → '7K4P2MXQ'. Leerzeichen und Striche fallen weg, höchstens 8 Zeichen. */
+// '7k4p-2mxq' → '7K4P2MXQ'
 export function normalizeCode(text) {
   return String(text ?? '')
     .toUpperCase()
@@ -17,30 +11,30 @@ export function normalizeCode(text) {
     .slice(0, CODE_LENGTH);
 }
 
-/** Alle 8 Stellen da und nur erlaubte Zeichen. */
+// Code vollständig und gültig?
 export function isCompleteCode(text) {
   const code = normalizeCode(text);
   return code.length === CODE_LENGTH && [...code].every((c) => CODE_ALPHABET.includes(c));
 }
 
-/** Anzeige auf Invite people: '7K4P – 2MXQ'. */
+// Anzeige: '7K4P – 2MXQ'
 export function formatCode(code) {
   const c = normalizeCode(code);
   return c.length > 4 ? `${c.slice(0, 4)} – ${c.slice(4)}` : c;
 }
 
-/** Zum Teilen und Kopieren: '7K4P-2MXQ'. */
+// Teilen/Kopieren: '7K4P-2MXQ'
 export function shareCode(code) {
   const c = normalizeCode(code);
   return c.length > 4 ? `${c.slice(0, 4)}-${c.slice(4)}` : c;
 }
 
-/** Text für das Teilen-Menü. */
+// Text fürs Teilen-Menü
 export function shareMessage(groupName, code) {
   return `Join "${groupName}" on SettlUp with the code ${shareCode(code)}`;
 }
 
-/** „Valid for 7 days“ – ganze Tage bis zum Ablauf, mindestens 1 solange der Code gilt. */
+// „Valid for 7 days“
 export function validForText(expiresAt, now = Date.now()) {
   const ms = Date.parse(expiresAt) - now;
   if (!(ms > 0)) return 'Expired';

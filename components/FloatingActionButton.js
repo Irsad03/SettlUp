@@ -1,7 +1,4 @@
-/**
- * FloatingActionButton.js
- * Schwebender Button „Add expense“ (Figma 06), rechts unten über der Tab-Leiste.
- */
+// Schwebender „Add expense“-Button
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { colors } from '../theme/colors';

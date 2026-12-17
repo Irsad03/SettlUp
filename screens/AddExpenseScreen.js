@@ -1,15 +1,4 @@
-/**
- * AddExpenseScreen.js
- * Neue Ausgabe, Schritt 1 von 2 (Figma 11): Gruppe, wer bezahlt hat, Betrag über das
- * Ziffernfeld und Titel (höchstens 60 Zeichen) mit vorgeschlagener Kategorie.
- * „Next: split …“ führt zu SplitExpenseScreen. Die Karte „Scan receipt“ ist entfernt,
- * weil der Belegscan gestrichen ist (fix-review-findings).
- * Mit `expenseId` in den Route-Params wird eine bestehende Ausgabe bearbeitet.
- * add-receipt-photos: optional ein Belegfoto (components/ReceiptPicker.js). Es reist im Entwurf
- * mit (`draft.receipt`) und wird erst nach dem Speichern in SplitExpenseScreen hochgeladen.
- * Specs: openspec/specs/expenses/spec.md,
- * openspec/changes/fix-review-findings/specs/expenses/spec.md
- */
+// Neue Ausgabe Schritt 1: Zahler, Betrag, Titel, Kategorie, Beleg; auch Bearbeiten
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -53,7 +42,7 @@ export default function AddExpenseScreen({ navigation, route }) {
   const [manualCategory, setManualCategory] = useState(existing?.category ?? null);
   const [paidBy, setPaidBy] = useState(existing?.paidBy ?? currentUser.id);
   const [choosingPayer, setChoosingPayer] = useState(false);
-  // Neues lokales Foto oder null; `receiptRemoved` merkt, dass das gespeicherte weg soll.
+  // neues Foto oder null; receiptRemoved = altes löschen
   const [receiptUri, setReceiptUri] = useState(null);
   const [receiptRemoved, setReceiptRemoved] = useState(false);
   const savedReceiptUrl = useReceiptUrl(receiptRemoved ? null : existing?.receiptPath);

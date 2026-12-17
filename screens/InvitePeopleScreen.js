@@ -1,12 +1,4 @@
-/**
- * InvitePeopleScreen.js
- * Invite people (Figma 04, Change add-group-invites): QR-Code und Join-Code der Gruppe
- * („7K4P – 2MXQ“, „Valid for 7 days“), „Share code“ über das Teilen-Menü, „Copy code“ in die
- * Zwischenablage. „Reset code“ sieht nur der Admin. Kein Bestätigen neuer Mitglieder (im Team
- * gestrichen): wer den Code hat, ist sofort Mitglied.
- * Geöffnet über „⋯“ in der Gruppe (GroupDetailScreen).
- * Spec: openspec/specs/group-invites/spec.md
- */
+// Invite people: QR-Code, Join-Code, Teilen, Kopieren
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,

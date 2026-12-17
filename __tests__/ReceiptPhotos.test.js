@@ -1,11 +1,4 @@
-/**
- * ReceiptPhotos.test.js
- * Szenarien der Capability receipt-photos (Change add-receipt-photos) ohne Emulator.
- * expo-image-picker ist in jest.setup.js gemockt; jeder Test legt fest, was Kamera und Galerie
- * liefern. Hochladen, Links und Löschen spielt services/__mocks__/receiptService.js.
- * „Not a member“ prüft die Datenbank (Storage-Regeln), siehe Migration und Emulator-Test.
- * Spec: openspec/specs/receipt-photos/spec.md
- */
+// Tests: Belegfoto aufnehmen, anzeigen, ersetzen, entfernen
 import { Alert } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -30,7 +23,7 @@ async function openMallorca() {
   await screen.findByText('€1,248.60');
 }
 
-/** „Dinner at Can Paco“ hat schon ein Foto (z. B. von Emanuel gespeichert). */
+// „Dinner at Can Paco“ hat schon ein Foto
 function dinnerHasReceipt() {
   const data = expenseService.__stored();
   data['mallorca-trip'].find((e) => e.title === 'Dinner at Can Paco').receiptPath = SAVED_PATH;
@@ -46,7 +39,7 @@ async function startPizza() {
   await fireEvent.changeText(screen.getByLabelText('What was it for?'), 'Pizza night');
 }
 
-/** Tippt die Zeile/den Button und wählt im Alert `choice`. */
+// Zeile antippen und im Alert wählen
 async function choose(alertSpy, label, choice) {
   await fireEvent.press(screen.getByLabelText(label));
   const buttons = alertSpy.mock.calls[alertSpy.mock.calls.length - 1][2];
@@ -184,7 +177,7 @@ describe('Requirement: Change or delete the receipt photo', () => {
     await fireEvent.press(screen.getByLabelText('Dinner at Can Paco'));
     await fireEvent.press(await screen.findByLabelText('Edit expense'));
     await screen.findByText('Edit expense');
-    await act(async () => {}); // Vorschau des gespeicherten Fotos laden
+    await act(async () => {}); // Vorschau laden
   }
 
   async function saveEdit() {
@@ -216,7 +209,7 @@ describe('Requirement: Change or delete the receipt photo', () => {
   });
 
   test('Replacing under the same path shows the new photo right away', async () => {
-    // In Supabase bleibt der Pfad beim Ersetzen gleich (upsert).
+    // Pfad bleibt gleich (upsert)
     receiptService.attachReceipt.mockResolvedValueOnce(SAVED_PATH);
     ImagePicker.launchImageLibraryAsync.mockResolvedValueOnce({
       canceled: false,

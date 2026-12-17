@@ -1,8 +1,4 @@
-/**
- * GroupCard.js
- * Karte einer Gruppe in der Gruppenliste (Figma 02): Icon, Name, Mitglieder und
- * der eigene Saldo in Grün (bekommt Geld), Rot (schuldet) oder Grau (ausgeglichen).
- */
+// Gruppenkarte: Icon, Name, Mitglieder, eigener Saldo
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import GroupIcon from './GroupIcon';
 import MemberAvatar from './MemberAvatar';

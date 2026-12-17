@@ -1,15 +1,4 @@
-/**
- * GroupListScreen.js
- * Startseite im Tab „Groups“ (Figma 02): Begrüßung, Gesamtsaldo mit
- * „You get“ / „You owe“ und die Liste der eigenen Gruppen. Tippen öffnet die Gruppe.
- * Daten aus dem ExpenseStore (Salden ändern sich sofort mit neuen Ausgaben).
- * add-groups: Gruppen aus Supabase, Hinweis ohne Gruppen, nach unten ziehen lädt neu,
- * „+ New group“ öffnet Figma 03.
- * add-group-invites: „Join with code“ öffnet Join group (Figma 05).
- * fix-review-findings: Die Glocke ohne Funktion ist entfernt.
- * Specs: openspec/specs/groups/spec.md,
- * openspec/changes/fix-review-findings/specs/app-shell/spec.md
- */
+// Startseite: Begrüßung, Gesamtsaldo, Gruppenliste
 import {
   ActivityIndicator,
   Pressable,

@@ -1,16 +1,4 @@
-/**
- * ActivityScreen.js
- * Tab „Activity“ (Figma 20, Change add-activity): was in allen eigenen Gruppen passiert ist,
- * neueste zuerst und nach Tagen gruppiert. Oben Chips „All“, „Expenses“, „Payments“, „Members“.
- * Eine Ausgabe antippen öffnet die Detailseite im eigenen Stack des Tabs, „Back“ kommt hierher
- * zurück. Daten aus dem ExpenseStore; nach unten ziehen lädt neu. Zusammenstellen und Texte in
- * logic/activityFeed.js.
- * fix-emulator-findings: Eine Zahlung, an der man beteiligt ist, lässt sich antippen und nach
- * „Delete payment?“ löschen (auch nach den 5 Sekunden „Undo“).
- * improve-lists-and-invites: Umschalter „By day“ / „By group“; in „By group“ klappt ein Tipp auf
- * den Gruppenkopf die Einträge dieser Gruppe auf oder zu (am Anfang alle zu).
- * Spec: openspec/specs/activity/spec.md
- */
+// Tab „Activity“: Verlauf nach Tag oder Gruppe, Filter
 import { useState } from 'react';
 import {
   ActivityIndicator,

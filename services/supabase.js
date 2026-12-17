@@ -1,10 +1,4 @@
-/**
- * supabase.js
- * Supabase-Client für die ganze App (Change add-auth). URL und Key kommen aus `.env`
- * (Vorlage `.env.example`); Expo liest nur Variablen mit dem Präfix EXPO_PUBLIC_.
- * Die Session wird in AsyncStorage gespeichert, damit man angemeldet bleibt.
- * Ergänzung aus externen Quellen: Aufbau nach supabase.com/docs/guides/auth/quickstarts/react-native.
- */
+// Supabase-Client: URL/Key aus .env, Session in AsyncStorage
 import 'react-native-url-polyfill/auto';
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -26,7 +20,7 @@ export const supabase = isConfigured
     })
   : null;
 
-// Token nur erneuern, solange die App im Vordergrund ist.
+// Token nur im Vordergrund erneuern
 if (supabase) {
   AppState.addEventListener('change', (state) => {
     if (state === 'active') supabase.auth.startAutoRefresh();

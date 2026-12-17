@@ -1,10 +1,4 @@
-/**
- * ReviewFixes.test.js
- * Szenarien aus fix-review-findings ohne Emulator: keine Knöpfe ohne Funktion, Titel-Länge,
- * „not found“ statt leerer Screens und die Error Boundary.
- * Die Items- und Equal-Szenarien stehen in UnequalSplits.test.js bzw. Expenses.test.js.
- * Specs: openspec/changes/fix-review-findings/specs/
- */
+// Tests: Knöpfe ohne Funktion, Titellänge, not found, Error Boundary
 import { useState } from 'react';
 import { Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -23,7 +17,7 @@ function Home() {
   return <Text>Home screen</Text>;
 }
 
-/** Öffnet `component` direkt über einem Home-Screen, damit „Go back“ ein Ziel hat. */
+// Screen über Home öffnen, damit „Go back“ ein Ziel hat
 async function renderScreen(name, component, params) {
   await render(
     <ExpenseStoreProvider currentUser={{ id: 'you', name: 'Emanuel' }}>

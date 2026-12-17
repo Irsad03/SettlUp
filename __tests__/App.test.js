@@ -1,7 +1,4 @@
-/**
- * App.test.js
- * Prüft die Szenarien der Capability app-shell (Change add-app-shell) ohne Emulator.
- */
+// Tests: Tabs, Navigation, Salden, Laden
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import App from '../App';
 

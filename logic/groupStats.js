@@ -1,16 +1,6 @@
-/**
- * groupStats.js
- * Reiter „Stats“ einer Gruppe (Figma 10): Ausgaben nach Kategorie mit Prozent, bezahlt pro
- * Person und die Kennzahlen „Per person“, „Expenses“, „Days“. Reine Funktionen, ohne UI.
- * Nur Ausgaben zählen, keine Ausgleichszahlungen. Alle Beträge in ganzen Cent.
- * Spec: openspec/specs/group-statistics/spec.md
- */
+// Reiter Stats: Kategorien, bezahlt pro Person, Kennzahlen
 
-/**
- * Ganze Prozent, die genau 100 ergeben (Methode der größten Reste).
- * @param {number[]} values nicht negative Beträge
- * @returns {number[]} Prozent in derselben Reihenfolge
- */
+// ganze Prozent, Summe 100 (größte Reste)
 export function wholePercents(values) {
   const total = values.reduce((sum, v) => sum + v, 0);
   if (total <= 0) return values.map(() => 0);
@@ -28,10 +18,7 @@ export function wholePercents(values) {
   return result;
 }
 
-/**
- * Summe pro Kategorie, größte zuerst, mit ganzen Prozent (Summe 100).
- * @returns {{ category: string, cents: number, percent: number }[]}
- */
+// Summe pro Kategorie, größte zuerst
 export function spendingByCategory(expenses) {
   const sums = new Map();
   for (const expense of expenses) {
@@ -46,11 +33,7 @@ export function spendingByCategory(expenses) {
   return list.map((entry, i) => ({ ...entry, percent: percents[i] }));
 }
 
-/**
- * Was jede Person in der Gruppe bezahlt hat: alle aktiven Mitglieder (auch mit 0) und
- * Zahler, die nicht mehr Mitglied sind. Größte zuerst, bei Gleichstand Mitglieder-Reihenfolge.
- * @returns {{ userId: string, cents: number }[]}
- */
+// bezahlt pro Person, größte zuerst
 export function paidPerPerson(group) {
   const order = [...(group.members ?? [])];
   const paid = new Map(order.map((id) => [id, 0]));
@@ -69,11 +52,7 @@ function dayNumber(dateKey) {
   return Date.UTC(y, m - 1, d) / 86400000;
 }
 
-/**
- * Kennzahlen der Kacheln. Per person = Summe ÷ aktive Mitglieder (gerundet),
- * Days = erster bis letzter Ausgabentag, beide mitgezählt.
- * @returns {{ totalCents: number, perPersonCents: number, count: number, days: number }}
- */
+// Kennzahlen: Per person, Expenses, Days
 export function groupKeyFigures(group) {
   const expenses = group.expenses ?? [];
   const totalCents = expenses.reduce((sum, e) => sum + e.amountCents, 0);

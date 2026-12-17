@@ -1,7 +1,4 @@
-/**
- * inviteCode.test.js
- * Join-Codes formatieren und prüfen (Change add-group-invites), Werte aus Figma 04/05.
- */
+// Tests: Join-Codes formatieren und prüfen
 import {
   formatCode,
   isCompleteCode,

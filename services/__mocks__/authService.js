@@ -1,7 +1,4 @@
-/**
- * Mock von services/authService.js für Jest (Change add-auth).
- * Standard: Emanuel ist angemeldet, wie in Figma 02. Tests ändern das mit __setUser(null).
- */
+// Test-Mock: Anmeldung ohne Supabase
 const EMANUEL = {
   id: 'you',
   name: 'Emanuel',
@@ -12,7 +9,7 @@ const EMANUEL = {
 
 let nextError = null;
 
-/** Nächster Aufruf von updateProfile scheitert mit dieser Meldung. */
+// nächstes updateProfile scheitert
 export function __failNext(message) {
   nextError = message;
 }

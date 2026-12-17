@@ -1,10 +1,4 @@
-/**
- * AllExpenses.test.js
- * Szenarien der Capability all-expenses (Change add-all-expenses) ohne Emulator.
- * Die Mocks liefern die Gruppen aus Figma 02: „Mallorca Trip“ (6 Ausgaben, Figma 06),
- * „WG Dornbirn“ (Cleaning supplies) und „Ski Weekend Lech“ (keine Ausgaben).
- * Spec: openspec/specs/all-expenses/spec.md
- */
+// Tests: Tab All expenses, Filter, Kacheln, Ansicht nach Gruppe
 import { Alert } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import App from '../App';
@@ -36,7 +30,7 @@ describe('Requirement: Expenses of all groups', () => {
     expect(screen.getByLabelText('Cleaning supplies')).toBeTruthy();
     expect(screen.getByText('you owe €24.00')).toBeTruthy();
 
-    // neuester Tag zuerst: Cleaning supplies (20 Nov) vor Dinner at Can Paco (14 Jun)
+    // neuester Tag zuerst
     const headings = screen.getAllByText(/^(\d{1,2} [A-Z][a-z]{2}|TODAY|YESTERDAY)$/i);
     expect(headings[0].props.children).toBe('20 NOV');
   });
@@ -121,7 +115,7 @@ describe('Requirement: Totals', () => {
     expect(tile('Total')).toBe('Total €1,248.60, CHF 37.50');
     expect(tile('Your share')).toBe('Your share €312.15, CHF 12.50');
     expect(tile('Expenses')).toBe('Expenses 7');
-    // Zeile der Ausgabe in CHF, nicht in €
+    // Betrag in CHF
     expect(screen.getAllByText('CHF 37.50').length).toBe(2);
   });
 });
@@ -166,7 +160,7 @@ describe('Requirement: Expenses by group', () => {
       selected: true,
     });
     await fireEvent.press(screen.getByRole('tab', { name: 'By group' }));
-    // alle zu: Köpfe sichtbar, keine Zeilen
+    // alle zu: nur Köpfe
     expect(screen.getByLabelText('Mallorca Trip, 6 expenses')).toBeTruthy();
     expect(screen.getByLabelText('WG Dornbirn, 1 expense')).toBeTruthy();
     expect(screen.queryByLabelText('Dinner at Can Paco')).toBeNull();

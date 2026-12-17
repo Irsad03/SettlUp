@@ -1,15 +1,6 @@
-/**
- * settleUp.js
- * Schlägt Ausgleichszahlungen vor (Figma 08 „Settle up“): Der größte Schuldner zahlt
- * dem größten Gläubiger, bis alle Salden 0 sind. Bei n Mitgliedern sind es höchstens
- * n − 1 Zahlungen. markAsPaid verbucht eine Zahlung als Settlement (Figma 08 „Mark as paid“).
- * Spec: openspec/changes/add-settle-up-engine/specs/balances-settlement/spec.md
- */
+// Settle up: wenigste Zahlungen, Mark as paid
 
-/**
- * @param {Record<string, number>} balances memberId -> Saldo in Cent
- * @returns {{ from: string, to: string, amountCents: number }[]}
- */
+// Saldo → Zahlungsvorschläge
 export function settleUp(balances) {
   const entries = Object.entries(balances);
   const total = entries.reduce((sum, [, cents]) => sum + cents, 0);
@@ -17,7 +8,7 @@ export function settleUp(balances) {
     throw new Error(`balances must add up to zero, got ${total}`);
   }
 
-  // Reihenfolge der Eingabe bleibt bei Gleichstand erhalten (stabile Sortierung).
+  // stabile Sortierung bei Gleichstand
   const creditors = entries
     .filter(([, cents]) => cents > 0)
     .map(([memberId, cents]) => ({ memberId, cents }));
@@ -42,12 +33,7 @@ export function settleUp(balances) {
   return payments;
 }
 
-/**
- * Gibt die Settlements nach „Mark as paid“ zurück (unveränderlich, neues Array).
- * @param {{ from: string, to: string, amountCents: number }[]} settlements
- * @param {{ from: string, to: string, amountCents: number }} payment
- * @param {Date} [paidAt]
- */
+// Zahlung als Settlement verbuchen
 export function markAsPaid(settlements, payment, paidAt = new Date()) {
   if (!Number.isInteger(payment.amountCents) || payment.amountCents <= 0) {
     throw new Error('payment amount must be a positive integer');

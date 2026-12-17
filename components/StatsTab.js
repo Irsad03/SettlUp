@@ -1,12 +1,4 @@
-/**
- * StatsTab.js
- * Reiter „Stats“ einer Gruppe (Figma 10, Change add-statistics):
- * - „Spending by category“: Donut mit „Total“ in der Mitte, Legende mit ganzen Prozent
- * - „Paid per person“: Balken pro Mitglied, größter Betrag = voller Balken
- * - Kacheln „Per person“, „Expenses“, „Days“
- * Ohne Ausgaben „No expenses yet“. Rechnen in logic/groupStats.js; nur Ausgaben, keine Zahlungen.
- * Spec: openspec/specs/group-statistics/spec.md
- */
+// Reiter „Stats“: Kategorien, bezahlt pro Person, Kennzahlen
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import DonutChart from './DonutChart';

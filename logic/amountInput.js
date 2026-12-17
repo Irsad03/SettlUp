@@ -1,18 +1,8 @@
-/**
- * amountInput.js
- * Logik des Ziffernfelds in „New expense“ (Figma 11). Der Betrag wird als Text getippt
- * („96“, „58.4“) und erst beim Speichern in ganze Cent umgerechnet.
- * Spec: openspec/changes/add-expenses/specs/expenses/spec.md
- */
+// Ziffernfeld: Betrag als Text, Umrechnung in Cent
 
 export const MAX_INTEGER_DIGITS = 7;
 
-/**
- * Wendet einen Tastendruck auf den bisherigen Text an.
- * @param {string} text bisheriger Text, z. B. "96"
- * @param {string} key "0"–"9", "." oder "⌫"
- * @returns {string} neuer Text
- */
+// Tastendruck auf Text anwenden
 export function pressKey(text, key) {
   if (key === '⌫') return text.slice(0, -1);
 
@@ -32,7 +22,7 @@ export function pressKey(text, key) {
   return text + key;
 }
 
-/** "96" → 9600, "58.4" → 5840, "" → 0 */
+// "96" → 9600, "58.4" → 5840, "" → 0
 export function textToCents(text) {
   if (!text) return 0;
   const [integerPart, decimals = ''] = text.split('.');
@@ -41,7 +31,7 @@ export function textToCents(text) {
   return euros * 100 + cents;
 }
 
-/** 9600 → "96", 5840 → "58.40", 0 → "" (zum Vorbefüllen beim Bearbeiten) */
+// 9600 → "96" (zum Bearbeiten)
 export function centsToText(cents) {
   if (!cents) return '';
   const euros = Math.floor(cents / 100);

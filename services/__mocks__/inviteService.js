@@ -1,10 +1,4 @@
-/**
- * Mock von services/inviteService.js für Jest (Change add-group-invites).
- * „Mallorca Trip“ hat den Code 7K4P2MXQ (Figma 04), Emanuel ist dort Admin. Beitreten trägt die
- * Gruppe über den groupService-Mock wieder in „Your groups“ ein.
- * __failNext(message) lässt den nächsten Aufruf scheitern, __setAdmin(false) zeigt die Sicht
- * eines normalen Mitglieds.
- */
+// Test-Mock: Join-Codes ohne Supabase
 import { groups as figmaGroups } from '../../store/mockData';
 
 export const INVALID_CODE = 'This code is not valid or has expired.';

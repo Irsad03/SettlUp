@@ -1,14 +1,8 @@
-/**
- * pieSplit.js
- * Logik des Tortendiagramms in „Split it – Pie“ (Figma 17). Die Anteile sind ganze Prozent
- * und ergeben immer 100. Intern werden sie als Grenzen zwischen den Stücken gespeichert:
- * Die Grenze oben (0 %) ist fest, die anderen lassen sich ziehen.
- * Spec: openspec/specs/expense-splitting/spec.md
- */
+// Split „Pie“: ganze Prozente, Summe 100, Grenzen zwischen Stücken
 
 export const MIN_PERCENT = 1;
 
-/** Gleiche ganze Prozente, Rest an die ersten: 3 Personen → 34, 33, 33 */
+// gleiche Prozente, Rest an die ersten
 export function equalPercents(memberIds) {
   const result = {};
   if (memberIds.length === 0) return result;
@@ -21,7 +15,7 @@ export function equalPercents(memberIds) {
   return result;
 }
 
-/** {you: 30, anna: 30, lisa: 20, max: 20} → [30, 60, 80] (Grenzen zwischen den Stücken) */
+// Prozente → Grenzen
 export function boundariesFromPercents(memberIds, percents) {
   const boundaries = [];
   let sum = 0;
@@ -32,7 +26,7 @@ export function boundariesFromPercents(memberIds, percents) {
   return boundaries;
 }
 
-/** Umkehrung von boundariesFromPercents */
+// Grenzen → Prozente
 export function percentsFromBoundaries(memberIds, boundaries) {
   const edges = [0, ...boundaries, 100];
   const result = {};
@@ -42,10 +36,7 @@ export function percentsFromBoundaries(memberIds, boundaries) {
   return result;
 }
 
-/**
- * Verschiebt eine Grenze auf `value` Prozent. Jedes Stück behält mindestens MIN_PERCENT.
- * @returns {number[]} neue Grenzen
- */
+// Grenze verschieben (Mindestanteil MIN_PERCENT)
 export function moveBoundary(boundaries, index, value) {
   const lower = (index === 0 ? 0 : boundaries[index - 1]) + MIN_PERCENT;
   const upper = (index === boundaries.length - 1 ? 100 : boundaries[index + 1]) - MIN_PERCENT;
@@ -53,24 +44,20 @@ export function moveBoundary(boundaries, index, value) {
   return boundaries.map((b, i) => (i === index ? clamped : b));
 }
 
-/**
- * Wandelt eine Fingerposition relativ zur Mitte in Prozent um: oben 0, im Uhrzeigersinn.
- * @param {number} dx Abstand nach rechts
- * @param {number} dy Abstand nach unten
- */
+// Fingerposition → Prozent (oben 0, im Uhrzeigersinn)
 export function angleToPercent(dx, dy) {
   let angle = Math.atan2(dx, -dy);
   if (angle < 0) angle += 2 * Math.PI;
   return (angle / (2 * Math.PI)) * 100;
 }
 
-/** Punkt auf dem Kreis für einen Prozentwert (für Griffe, Beschriftung, Avatare). */
+// Punkt auf dem Kreis für Prozentwert
 export function percentToPoint(percent, radius, cx = 0, cy = 0) {
   const angle = (percent / 100) * 2 * Math.PI;
   return { x: cx + radius * Math.sin(angle), y: cy - radius * Math.cos(angle) };
 }
 
-/** Index der Grenze, die einem Prozentwert am nächsten liegt, oder -1 wenn weiter als `maxDistance`. */
+// nächste Grenze zu Prozentwert, sonst -1
 export function nearestBoundary(boundaries, percent, maxDistance = 8) {
   let best = -1;
   let bestDistance = Infinity;

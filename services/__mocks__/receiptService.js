@@ -1,8 +1,4 @@
-/**
- * Mock von services/receiptService.js für Jest (Change add-receipt-photos).
- * Merkt sich nichts Eigenes; der Pfad landet über den ExpenseStore in der Ausgabe.
- * __failNext() lässt das nächste Hochladen scheitern.
- */
+// Test-Mock: Belegfotos ohne Supabase
 let failNext = false;
 
 export function __reset() {

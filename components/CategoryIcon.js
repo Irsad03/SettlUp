@@ -1,7 +1,4 @@
-/**
- * CategoryIcon.js
- * Quadratische Kachel mit dem Icon einer Kategorie (Figma 06 Liste, Figma 07 Kopf).
- */
+// Kategorie-Icon als Kachel
 import { StyleSheet, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { getCategory } from '../theme/categories';
