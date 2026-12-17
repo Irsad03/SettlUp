@@ -15,6 +15,7 @@ Kursfolie 01 S. 8: Alle verwendeten Ressourcen mit Herkunft und Lizenz auflisten
 | @react-native-async-storage/async-storage 2 | Angemeldet bleiben (Session auf dem Gerät) | https://github.com/react-native-async-storage/async-storage | MIT |
 | react-native-url-polyfill 4 | URL-Unterstützung für supabase-js | https://github.com/charpeni/react-native-url-polyfill | MIT |
 | react-native-qrcode-svg 6 | QR-Code mit dem Join-Code auf Invite people (Figma 04) | https://github.com/Expensify/react-native-qrcode-svg | MIT |
+| expo-camera | Kamera zum Scannen des QR-Codes in Join group (scan-qr-and-polish) | https://docs.expo.dev/versions/v58.0.0/sdk/camera/ | MIT |
 | expo-image-picker | Belegfoto mit Kamera oder aus der Galerie (add-receipt-photos) | https://docs.expo.dev/versions/latest/sdk/imagepicker/ | MIT |
 | expo-clipboard | „Copy code“ auf Invite people (Figma 04) | https://docs.expo.dev/versions/latest/sdk/clipboard/ | MIT |
 | Supabase | Backend (Auth, Postgres) | https://supabase.com | Dienst, Free Plan |

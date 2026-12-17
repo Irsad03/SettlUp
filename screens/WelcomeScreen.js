@@ -1,7 +1,6 @@
 // Welcome: Logo, Slogan, Get started, Sign in
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import GroupIcon from '../components/GroupIcon';
 import MemberAvatar from '../components/MemberAvatar';
 import PrimaryButton from '../components/PrimaryButton';
@@ -25,7 +24,11 @@ export default function WelcomeScreen({ navigation }) {
     <View style={styles.screen}>
       <View style={[styles.hero, { paddingTop: insets.top + 64 }]}>
         <View style={styles.logo}>
-          <MaterialCommunityIcons name="receipt" size={40} color={colors.primary} />
+          <Image
+            source={require('../assets/icon.png')}
+            style={styles.logoImage}
+            accessibilityLabel="SettlUp logo"
+          />
         </View>
         <Text style={styles.appName}>SettlUp</Text>
         <Text style={styles.tagline}>Split group expenses.{'\n'}Fair, simple and transparent.</Text>
@@ -85,13 +88,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: spacing.xl,
   },
+  // App-Icon, auf das S vergrößert
   logo: {
-    width: 76,
-    height: 76,
+    width: 84,
+    height: 84,
     borderRadius: 22,
-    backgroundColor: colors.card,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.glass,
+  },
+  logoImage: {
+    width: 150,
+    height: 150,
   },
   appName: {
     fontSize: 34,

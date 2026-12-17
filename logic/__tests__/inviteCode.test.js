@@ -1,5 +1,6 @@
 // Tests: Join-Codes formatieren und prüfen
 import {
+  codeFromQr,
   formatCode,
   isCompleteCode,
   normalizeCode,
@@ -7,6 +8,20 @@ import {
   shareMessage,
   validForText,
 } from '../inviteCode';
+
+describe('codeFromQr', () => {
+  test('the QR text 7K4P-2MXQ becomes the code', () => {
+    expect(codeFromQr('7K4P-2MXQ')).toBe('7K4P2MXQ');
+    expect(codeFromQr(' 7k4p 2mxq ')).toBe('7K4P2MXQ');
+  });
+
+  test('other QR codes are rejected', () => {
+    expect(codeFromQr('https://example.com')).toBeNull();
+    expect(codeFromQr('7K4P-2MXQ-EXTRA')).toBeNull();
+    expect(codeFromQr('O0O0-I1I1')).toBeNull();
+    expect(codeFromQr(null)).toBeNull();
+  });
+});
 
 describe('normalizeCode', () => {
   test('dash and small letters are read as 7K4P2MXQ', () => {

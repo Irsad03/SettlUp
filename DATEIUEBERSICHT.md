@@ -36,7 +36,7 @@ Die Abschnitte 3 bis 5 beschreiben diesen Ordner.
 | **Gruppe verwalten (Name, Icon, Währung, Mitglieder entfernen, verlassen, löschen)** | `screens/GroupSettingsScreen.js` (Zahnrad in der Gruppe), Regeln: `logic/groupSettings.js`, Supabase: `services/groupService.js`, SQL: `supabase/migrations/20261215120000_add_group_management.sql` |
 | **Belegfoto zu einer Ausgabe (ohne Texterkennung)** | Auswahl: `components/ReceiptPicker.js` (in Add/Edit expense), Anzeige: `components/ReceiptViewer.js` (im Detail), Supabase Storage: `services/receiptService.js`, SQL: `supabase/migrations/20261215130000_add_receipt_photos.sql` |
 | **Salden, Settle up, „Mark as paid“ (Reiter „Balances“)** | `components/BalancesTab.js`, Zeilen und Texte: `logic/balanceView.js`, „All square!“: `screens/AllSquareScreen.js`, Supabase: `services/settlementService.js`, Umwandeln: `logic/settlementRows.js`, SQL: `supabase/migrations/20261209140000_add_settlements.sql` |
-| **Leute einladen und per Code beitreten** | Einladen: `screens/InvitePeopleScreen.js` (QR-Code, Code kopieren, teilen), Beitreten: `screens/JoinGroupScreen.js`, Code-Regeln: `logic/inviteCode.js`, Supabase: `services/inviteService.js`, SQL: `supabase/migrations/20261209130000_add_group_invites.sql` |
+| **Leute einladen und per Code beitreten** | Einladen: `screens/InvitePeopleScreen.js` (QR-Code, Code kopieren, teilen), Beitreten: `screens/JoinGroupScreen.js` (Code tippen oder QR-Code scannen mit `components/QrScanner.js`), Code-Regeln: `logic/inviteCode.js`, Supabase: `services/inviteService.js`, SQL: `supabase/migrations/20261209130000_add_group_invites.sql` |
 | **Ausgaben speichern (Supabase)** | `services/expenseService.js`, Umwandeln: `logic/expenseRows.js`, SQL: `supabase/migrations/20261209120000_add_expenses.sql` |
 | **Alle Ausgaben aller Gruppen (Tab „All expenses“)** | `screens/AllExpensesScreen.js`, Filter und Summen: `logic/allExpenses.js` |
 | **Verlauf aller Gruppen (Tab „Activity“)** | `screens/ActivityScreen.js`, Zeile: `components/ActivityRow.js`, Zusammenstellen: `logic/activityFeed.js` |
@@ -118,7 +118,7 @@ Dort steht auch, welcher Figma-Screen und welche Spec dazugehören.
 
 | Datei | Figma | Zweck und Inhalt |
 | --- | --- | --- |
-| `WelcomeScreen.js` | 01 | Erster Screen ohne Anmeldung: Logo, Slogan, Beispielkarte „Mallorca Trip“, Buttons „Get started“ (→ Sign up) und „I already have an account“ (→ Sign in). |
+| `WelcomeScreen.js` | 01 | Erster Screen ohne Anmeldung: App-Icon als Logo, Slogan, Beispielkarte „Mallorca Trip“, Buttons „Get started“ (→ Sign up) und „I already have an account“ (→ Sign in). |
 | `SignUpScreen.js` | 01/03-Stil | Konto anlegen: Name, E-Mail, Passwort (min. 6 Zeichen). Button erst aktiv, wenn alles passt. |
 | `SignInScreen.js` | 01/03-Stil | Anmelden mit E-Mail und Passwort, Fehlermeldung „Email or password is wrong“. |
 | `GroupListScreen.js` | 02 | Startseite im Tab Groups: Begrüßung, Gesamtsaldo („You get“ / „You owe“), Gruppenkarten. Lädt Gruppen aus Supabase, nach unten ziehen lädt neu, „+ New group“. |
@@ -130,7 +130,7 @@ Dort steht auch, welcher Figma-Screen und welche Spec dazugehören.
 | `ExpenseDetailScreen.js` | 07 | Detail einer Ausgabe: Betrag, Datum, Kategorie, „Paid by“, Anteile pro Person (bei Pie mit Prozent, bei Items mit Posten), Belegfoto falls vorhanden. Stift = bearbeiten, „Delete expense“ = löschen mit Rückfrage (Foto wird mitgelöscht). |
 | `GroupSettingsScreen.js` | – | „Group settings“ über das Zahnrad: Admins ändern Name, Icon und Währung (nur ohne Ausgaben), entfernen Mitglieder mit Saldo 0 und löschen die Gruppe. Alle laden ein und verlassen die Gruppe mit Saldo 0, sonst „Settle up first“. Mitglieder ohne Admin-Rolle sehen „Only the admin can change …“. |
 | `InvitePeopleScreen.js` | 04 | „Invite people“ aus Gruppe oder Group settings: QR-Code und 8-stelliger Join-Code („Valid for 7 days“), „Copy code“, „Share“. Admins können einen neuen Code erzeugen. |
-| `JoinGroupScreen.js` | 05 | „Join group“: Code eintippen, Vorschau der Gruppe (Name, Icon, Mitglieder), „Join“. Ungültiger oder abgelaufener Code zeigt eine Fehlermeldung. |
+| `JoinGroupScreen.js` | 05 | „Join group“: Code eintippen oder „Scan QR code“, Vorschau der Gruppe (Name, Icon, Mitglieder), „Join“. Ungültiger oder abgelaufener Code zeigt eine Fehlermeldung. |
 | `AllSquareScreen.js` | 09 | „All square!“ mit Konfetti, sobald nach „Mark as paid“ niemand mehr etwas schuldet: Gesamtsumme, Anzahl Ausgaben und Tage. |
 | `ProfileScreen.js` | 22 | Tab „Profile“: Kopf mit Pillen (Gruppen, Freunde, Mitglied seit), Name ändern, Standardwährung (vorausgewählt in New group), Language, Version, „Log out“. Ohne Notifications (keine Push-Nachrichten). |
 | `ActivityScreen.js` | 20 | Tab „Activity“: was in allen Gruppen passiert ist (Ausgaben, Zahlungen, Beitritte), nach Tagen oder nach Gruppen (aufklappbar, Umschalter „By day | By group“), Chips All / Expenses / Payments / Members. Eine Ausgabe antippen öffnet das Detail im eigenen Stack des Tabs. |
@@ -153,8 +153,9 @@ Zerlegung in Bausteine nach Folie 02 S. 49 (Components) und Folie 04 S. 20–21,
 | `FilterChips.js` | Waagrecht scrollbare Filter-Chips im dunklen Kopf (Activity: All/Expenses/Payments …, All expenses: eine pro Gruppe). |
 | `IconPicker.js` | Auswahl der sechs Gruppen-Icons in New group und Group settings. |
 | `CurrencyPicker.js` | Währungsfeld zum Aufklappen (New group, Group settings; dort gesperrt, sobald es Ausgaben gibt). `CurrencyOptions` ist die Liste allein (Profil). |
+| `QrScanner.js` | Kamera im Vollbild (`expo-camera`) für „Scan QR code“ in Join group: fragt nach der Kamera-Erlaubnis und liefert den ersten gelesenen QR-Code. |
 | `UndoBar.js` | Dunkle Leiste „Payment recorded · Undo“ nach „Mark as paid“ (Balances und „All square!“), 5 Sekunden sichtbar. |
-| `GroupCard.js` | Karte einer Gruppe in der Liste: Icon, Name, Mitglieder, eigener Saldo in Grün/Rot/Grau in der Währung der Gruppe. |
+| `GroupCard.js` | Karte einer Gruppe in der Liste: Icon, Name, Mitglieder, eigener Saldo in Grün/Rot/Grau in der Währung der Gruppe. Höchstens 4 Avatare, damit „6 people“ nicht in den Saldo läuft. |
 | `GroupIcon.js` | Zeichnet eines der sechs Gruppen-Icons. |
 | `MemberAvatar.js` | Runder Avatar mit Anfangsbuchstaben, optional überlappend. |
 | `ActivityRow.js` | Eine Zeile im Tab Activity: Avatar, „Anna added Dinner at Can Paco“, „Mallorca Trip · 19:42“, rechts „−€24.00 you owe“. |
@@ -199,7 +200,7 @@ deshalb lassen sie sich mit Jest ohne Emulator testen. **Alle Beträge sind ganz
 | `balanceView.js` | Salden einer Gruppe (`groupBalances`, `myBalance`, `groupSettlement`), Gesamtsaldo pro Währung für die Startseite (`balanceTotals`), Reiter „Balances“ und „All square!“: Saldenzeilen mit Balkenlänge, Sätze wie „Max pays Anna“, wer „Mark as paid“ darf, ob alle quitt sind, Zahlen für „All square!“. |
 | `expenseRows.js` | Wandelt Ausgaben in Supabase-Zeilen um und zurück, sortiert sie nach Gruppe. |
 | `settlementRows.js` | Wandelt Ausgleichszahlungen aus Supabase in das Format der App um, sortiert nach Gruppe. |
-| `inviteCode.js` | Join-Codes: 8 Zeichen ohne verwechselbare Zeichen (kein 0/O, 1/I), Eingabe säubern („7k4p-2mxq“ → „7K4P2MXQ“), Anzeige „7K4P – 2MXQ“, Text zum Teilen. |
+| `inviteCode.js` | Join-Codes: 8 Zeichen ohne verwechselbare Zeichen (kein 0/O, 1/I), Eingabe säubern („7k4p-2mxq“ → „7K4P2MXQ“), Anzeige „7K4P – 2MXQ“, Text zum Teilen, Code aus einem gescannten QR-Code (`codeFromQr`). |
 | `groupRows.js` | Wandelt Supabase-Zeilen (Gruppen, Mitglieder, Profile) in das Format der Screens um. |
 | `groupSettings.js` | Regeln für Group settings: Admin?, Währung änderbar?, darf ein Mitglied entfernt werden / darf ich gehen (Saldo 0), Gruppenname prüfen (über `names.js`). |
 | `memberColors.js` | Feste Avatar-Farbe pro Person (du = Primärfarbe, andere aus der Figma-Palette). |
@@ -261,13 +262,14 @@ Diese Tests rendern `App.js` und klicken sich durch, wie ein Mensch es täte.
 | `UnequalSplits.test.js` | Pie, Items (auch Posten anlegen/löschen und Hinweistext), „Split done!“. |
 | `ExpenseStorage.test.js` | Ausgaben werden gespeichert, neu geladen und gelöscht. |
 | `Balances.test.js` | Reiter Balances, Settle up, „Mark as paid“, „All square!“. |
-| `GroupInvites.test.js` | Invite people, Code kopieren und teilen, Join group mit gültigem und ungültigem Code. |
+| `GroupInvites.test.js` | Invite people, Code kopieren und teilen, Join group mit gültigem und ungültigem Code, QR-Code scannen. |
+| `GroupCard.test.js` | Gruppenkarte mit 6 Personen: 4 Avatare, Saldo bleibt lesbar. |
 | `GroupSettings.test.js` | Name, Icon, Währung ändern, Mitglied entfernen, Gruppe verlassen und löschen, Hinweis für Nicht-Admins. |
 | `ReceiptPhotos.test.js` | Belegfoto aufnehmen, auswählen, ersetzen, entfernen und anzeigen. |
 | `Activity.test.js`, `AllExpenses.test.js`, `Statistics.test.js`, `Profile.test.js` | Die Tabs Activity, All expenses, Profile und der Reiter Stats. |
 | `ReviewFixes.test.js` | Fixes aus dem Review: keine Glocke und keine Scan-Karte, Einladen aus der Gruppe, Titel max. 60 Zeichen, „not found“-Screens, Error Boundary. |
 
-Ausführen mit `npm test` (32 Testdateien, 307 Tests).
+Ausführen mit `npm test` (33 Testdateien, 312 Tests).
 
 ### 4.9 `supabase/migrations/` – Datenbank
 
@@ -295,7 +297,7 @@ Jedes Feature wurde zuerst als „Change“ beschrieben und erst dann programmie
 | `changes/<name>/design.md` | Wie wird es technisch gebaut. |
 | `changes/<name>/specs/…/spec.md` | Anforderungen mit Szenarien (WHEN/THEN), die die Tests prüfen. |
 | `changes/<name>/tasks.md` | Aufgabenliste mit Häkchen. |
-| `changes/archive/` | Alle 21 abgeschlossenen Changes, von `2026-11-28-add-app-shell` bis `2026-12-16-remove-export-and-invite-card`. |
+| `changes/archive/` | Alle 22 abgeschlossenen Changes, von `2026-11-28-add-app-shell` bis `2026-12-17-scan-qr-and-polish`. |
 | `specs/` | Gültige Anforderungen nach dem Archivieren (14): `activity`, `all-expenses`, `app-shell`, `auth`, `balances-settlement`, `expense-splitting`, `expenses`, `group-balances`, `group-invites`, `group-management`, `group-statistics`, `groups`, `profile`, `receipt-photos`. |
 
 Offene Changes: keine. Prüfen mit `openspec validate --all --strict`.

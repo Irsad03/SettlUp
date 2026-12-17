@@ -17,6 +17,14 @@ jest.mock('expo-image-picker', () => ({
   requestCameraPermissionsAsync: jest.fn(async () => ({ granted: true })),
 }));
 
+jest.mock('expo-camera', () => {
+  const { View } = require('react-native');
+  return {
+    CameraView: (props) => require('react').createElement(View, { ...props, testID: 'camera' }),
+    useCameraPermissions: () => [{ granted: true, canAskAgain: true }, jest.fn()],
+  };
+});
+
 beforeEach(() => {
   require('./services/authService').__reset();
   require('./services/groupService').__reset();

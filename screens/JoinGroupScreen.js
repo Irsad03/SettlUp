@@ -1,13 +1,14 @@
-// Join group: Code eingeben, Vorschau, Beitreten
+// Join group: Code eingeben oder QR scannen, Vorschau, Beitreten
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import GroupIcon from '../components/GroupIcon';
 import MemberAvatar from '../components/MemberAvatar';
 import PrimaryButton from '../components/PrimaryButton';
+import QrScanner from '../components/QrScanner';
 import useStatusBarStyle from '../components/useStatusBarStyle';
-import { CODE_LENGTH, isCompleteCode, normalizeCode } from '../logic/inviteCode';
+import { CODE_LENGTH, codeFromQr, isCompleteCode, normalizeCode } from '../logic/inviteCode';
 import { PALETTE } from '../logic/memberColors';
 import { INVALID_CODE, joinGroup, previewGroup } from '../services/inviteService';
 import { useExpenseActions } from '../store/ExpenseStore';
@@ -23,6 +24,8 @@ export default function JoinGroupScreen({ navigation }) {
   const [checking, setChecking] = useState(false);
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState(null);
+  const [scanning, setScanning] = useState(false);
+  const [scanError, setScanError] = useState(null);
 
   // Vorschau laden, ältere Antworten verwerfen
   useEffect(() => {
@@ -47,6 +50,18 @@ export default function JoinGroupScreen({ navigation }) {
       current = false;
     };
   }, [code]);
+
+  // gescannter Text → Code ins Feld
+  const onScanned = (data) => {
+    setScanning(false);
+    const scanned = codeFromQr(data);
+    if (scanned) {
+      setScanError(null);
+      setCode(scanned);
+    } else {
+      setScanError('This QR code is not a SettlUp join code.');
+    }
+  };
 
   const join = async () => {
     setJoining(true);
@@ -110,6 +125,20 @@ export default function JoinGroupScreen({ navigation }) {
           />
         </Pressable>
 
+        <Pressable
+          style={styles.scanButton}
+          onPress={() => {
+            inputRef.current?.blur();
+            setScanning(true);
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Scan QR code"
+        >
+          <MaterialCommunityIcons name="qrcode-scan" size={20} color={colors.primary} />
+          <Text style={styles.scanText}>Scan QR code</Text>
+        </Pressable>
+        {scanError && <Text style={styles.error}>{scanError}</Text>}
+
         {checking && <ActivityIndicator style={styles.checking} color={colors.primary} />}
 
         {preview && (
@@ -148,6 +177,8 @@ export default function JoinGroupScreen({ navigation }) {
 
         {error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
+
+      <QrScanner visible={scanning} onScanned={onScanned} onClose={() => setScanning(false)} />
 
       <View style={styles.footer}>
         <PrimaryButton
@@ -252,6 +283,25 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     opacity: 0,
+  },
+  scanButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.s,
+    alignSelf: 'center',
+    marginTop: spacing.l,
+    paddingHorizontal: spacing.l,
+    paddingVertical: spacing.m,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  scanText: {
+    ...typography.label,
+    fontWeight: '700',
+    color: colors.primary,
   },
   checking: {
     marginTop: spacing.xl,
