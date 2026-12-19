@@ -3,10 +3,6 @@ import { requireSupabase } from './supabase';
 import { serviceError } from '../logic/errorMessages';
 import { settlementFromRow, settlementsByGroup } from '../logic/settlementRows';
 
-function fail(error, what) {
-  throw serviceError(error, what);
-}
-
 // Zahlungen pro Gruppe, älteste zuerst
 export async function fetchSettlements(groupIds) {
   if (groupIds.length === 0) return {};
@@ -15,7 +11,7 @@ export async function fetchSettlements(groupIds) {
     .select('*')
     .in('group_id', groupIds)
     .order('created_at', { ascending: true });
-  if (error) fail(error, 'load the payments');
+  if (error) throw serviceError(error, 'load the payments');
   return settlementsByGroup(data ?? [], groupIds);
 }
 
@@ -27,17 +23,17 @@ export async function markAsPaid(groupId, payment) {
     p_to: payment.to,
     p_amount_cents: payment.amountCents,
   });
-  if (error) fail(error, 'record the payment');
+  if (error) throw serviceError(error, 'record the payment');
   return settlementFromRow(data);
 }
 
 // Zahlung löschen
 export async function deleteSettlement(id) {
   const { error } = await requireSupabase().rpc('delete_settlement', { p_id: id });
-  if (error) fail(error, 'delete the payment');
+  if (error) throw serviceError(error, 'delete the payment');
 }
 
 export async function undoSettlement(id) {
   const { error } = await requireSupabase().rpc('undo_settlement', { p_id: id });
-  if (error) fail(error, 'undo the payment');
+  if (error) throw serviceError(error, 'undo the payment');
 }

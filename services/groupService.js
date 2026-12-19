@@ -6,10 +6,6 @@ import { groupFromRow, groupsFromRows } from '../logic/groupRows';
 const GROUP_FIELDS =
   'id, name, icon, currency, created_by, created_at, group_members(user_id, role, status, joined_at, profiles(id, name))';
 
-function fail(error, what) {
-  throw serviceError(error, what);
-}
-
 // Gruppen und Personen laden
 export async function fetchGroups(currentUser) {
   const supabase = requireSupabase();
@@ -17,7 +13,7 @@ export async function fetchGroups(currentUser) {
     .from('groups')
     .select(GROUP_FIELDS)
     .order('created_at', { ascending: true });
-  if (error) fail(error, 'load your groups');
+  if (error) throw serviceError(error, 'load your groups');
   return groupsFromRows(data ?? [], currentUser);
 }
 
@@ -29,7 +25,7 @@ export async function createGroup({ name, icon, currency }, currentUser) {
     p_icon: icon,
     p_currency: currency,
   });
-  if (error) fail(error, 'create the group');
+  if (error) throw serviceError(error, 'create the group');
   return groupFromRow({
     ...data,
     group_members: [{ user_id: currentUser.id, role: 'admin', status: 'active', joined_at: data.created_at }],
@@ -47,26 +43,26 @@ export async function updateGroup(groupId, { name, icon, currency }) {
     p_icon: icon,
     p_currency: currency,
   });
-  if (error) fail(error, 'save the group');
+  if (error) throw serviceError(error, 'save the group');
 }
 
 // Mitglied entfernen (Admin, Saldo 0)
 export async function removeMember(groupId, userId) {
   const supabase = requireSupabase();
   const { error } = await supabase.rpc('remove_member', { p_group_id: groupId, p_user_id: userId });
-  if (error) fail(error, 'remove the member');
+  if (error) throw serviceError(error, 'remove the member');
 }
 
 // Gruppe verlassen (Saldo 0)
 export async function leaveGroup(groupId) {
   const supabase = requireSupabase();
   const { error } = await supabase.rpc('leave_group', { p_group_id: groupId });
-  if (error) fail(error, 'leave the group');
+  if (error) throw serviceError(error, 'leave the group');
 }
 
 // Gruppe löschen (Admin)
 export async function deleteGroup(groupId) {
   const supabase = requireSupabase();
   const { error } = await supabase.rpc('delete_group', { p_group_id: groupId });
-  if (error) fail(error, 'delete the group');
+  if (error) throw serviceError(error, 'delete the group');
 }

@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xxl,
     paddingVertical: spacing.m,
     borderRadius: radius.pill,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
   },
   closeText: {
     ...typography.label,

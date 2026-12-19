@@ -27,4 +27,4 @@ Kursfolie 01 S. 8: Alle verwendeten Ressourcen mit Herkunft und Lizenz auflisten
 | Splash-Icon `assets/splash-icon.png` (Kopie von `design/icon-final/settlup-icon-1024.png`) | Splash-Screen beim App-Start, Hintergrund `#1F114D` | KI-generiert mit Recraft (wie App-Icon) | wie App-Icon |
 | expo-splash-screen | Splash-Screen konfigurieren (Config-Plugin in `app.json`) | https://docs.expo.dev/versions/v58.0.0/sdk/splash-screen/ | MIT |
 
-App-Store-Icon (1024×1024) und App-Store-Beschreibung: siehe `STORE.md`.
+App-Store-Icon (1024×1024) und App-Store-Beschreibung: siehe `APP_STORE_DESCRIPTION_AND_ICON.md`.

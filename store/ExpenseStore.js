@@ -166,11 +166,14 @@ export function ExpenseStoreProvider({ children, currentUser }) {
         await groupService.removeMember(groupId, userId);
         await reloadGroups();
       },
-      async leaveGroup(groupId) {
+      // letzte Person: die Datenbank löscht die Gruppe
+      async leaveGroup(groupId, isLast = false) {
+        if (isLast) await receiptService.removeGroupReceipts(groupId);
         await groupService.leaveGroup(groupId);
         await reloadGroups();
       },
       async deleteGroup(groupId) {
+        await receiptService.removeGroupReceipts(groupId);
         await groupService.deleteGroup(groupId);
         await reloadGroups();
       },

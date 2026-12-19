@@ -103,6 +103,11 @@ export function activityTime(at) {
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
+// Zahler und Empfänger, die nicht mehr in der Gruppe sind
+export function formerPayers(payment, members) {
+  return [payment.from, payment.to].filter((id) => !members.includes(id));
+}
+
 // Satz, Detail, Betrag und Farbe einer Zeile
 export function activityText(entry, userId, people) {
   const name = (id, subject = true) => {

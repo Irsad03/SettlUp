@@ -101,7 +101,7 @@ export default function GroupSettingsScreen({ navigation, route }) {
   const leaveGroup = () => {
     confirm(`Leave ${group.name}?`, 'You can join again with the group code.', 'Leave', () =>
       run('Could not leave the group', async () => {
-        await actions.leaveGroup(group.id);
+        await actions.leaveGroup(group.id, group.members.length === 1);
         setLeft(true);
         navigation.popToTop();
       }),

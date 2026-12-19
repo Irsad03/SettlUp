@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   },
   error: {
     ...typography.caption,
-    color: '#FCA5A5',
+    color: colors.errorOnDark,
     textAlign: 'center',
   },
   undoBar: {

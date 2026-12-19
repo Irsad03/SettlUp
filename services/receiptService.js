@@ -40,6 +40,18 @@ export async function removeReceiptFile(path) {
   }
 }
 
+// alle Fotos einer Gruppe löschen, Fehler ignorieren
+// vor dem Löschen der Gruppe aufrufen: danach erlaubt die Policy es nicht mehr
+export async function removeGroupReceipts(groupId) {
+  try {
+    const bucket = requireSupabase().storage.from(BUCKET);
+    const { data } = await bucket.list(groupId, { limit: 1000 });
+    if (data?.length > 0) await bucket.remove(data.map((file) => `${groupId}/${file.name}`));
+  } catch {
+    // Gruppe trotzdem löschen
+  }
+}
+
 // signierter Link (1 Stunde)
 export async function receiptUrl(path) {
   const { data, error } = await requireSupabase().storage.from(BUCKET).createSignedUrl(path, URL_SECONDS);

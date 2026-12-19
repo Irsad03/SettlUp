@@ -4,16 +4,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import GroupIcon from '../components/GroupIcon';
 import MemberAvatar from '../components/MemberAvatar';
 import PrimaryButton from '../components/PrimaryButton';
+import { OWN_COLOR, PALETTE } from '../logic/memberColors';
 import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
 import useStatusBarStyle from '../components/useStatusBarStyle';
 
 // Beispielkarte, nur Anzeige
 const SAMPLE_MEMBERS = [
-  { name: 'Emanuel', color: '#4F46E5' },
-  { name: 'Anna', color: '#BE4B6E' },
-  { name: 'Lisa', color: '#C27A2C' },
-  { name: 'Max', color: '#3B6FB6' },
+  { name: 'Emanuel', color: OWN_COLOR },
+  { name: 'Anna', color: PALETTE[0] },
+  { name: 'Lisa', color: PALETTE[1] },
+  { name: 'Max', color: PALETTE[2] },
 ];
 
 export default function WelcomeScreen({ navigation }) {

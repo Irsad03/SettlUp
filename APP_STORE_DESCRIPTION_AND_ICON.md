@@ -1,30 +1,13 @@
-# SettlUp – App store listing
+# SettlUp – App Store Description and Icon
 
-Store text for Google Play and the Apple App Store, in English like the app.
+## App Definition Statement
 
-## Icon
+Good times shouldn't come with complicated bills. Whether you're traveling with friends, sharing a
+flat, or enjoying a night out, SettlUp makes managing shared expenses effortless. It tracks who paid
+what, calculates who owes whom, and keeps everything fair and simple - so you can focus on making
+memories, not doing the math.
 
-| File | Size | Use |
-| --- | --- | --- |
-| `design/icon-final/settlup-icon-1024.png` | 1024 × 1024 px, PNG | App store icon (Apple App Store; Google Play scales it to 512 × 512) |
-| `assets/icon.png` | 1024 × 1024 px, PNG | App icon in `app.json` |
-
-Source and license of the icon: see `RESOURCES.md`.
-
-## Basic data
-
-| Field | Value |
-| --- | --- |
-| App name | SettlUp |
-| Subtitle (App Store, max. 30 characters) | Split group expenses fairly |
-| Short description (Google Play, max. 80 characters) | Split costs with friends, see who owes whom and settle up in a few payments. |
-| Category | Finance |
-| Secondary category | Travel |
-| Age rating | 4+ / Everyone (no user-generated public content, no ads) |
-| Price | Free, no in-app purchases |
-| Keywords (App Store) | split,expenses,bills,group,friends,travel,trip,roommates,share,costs,settle,debts |
-
-## Full description
+## App Store Description
 
 Trips, shared flats, dinners out: someone always pays first, and afterwards nobody knows who owes
 whom. SettlUp keeps track for you and shows how to settle up with as few payments as possible.
@@ -64,3 +47,20 @@ members of the group can open them.
 
 First release: groups with QR and code invites, equal, pie and item splits, receipt photos,
 balances with settle up, activity, all expenses and statistics.
+
+## Store details
+
+| Field | Value |
+| --- | --- |
+| App name | SettlUp |
+| Subtitle (App Store, max. 30 characters) | Split group expenses fairly |
+| Short description (Google Play, max. 80 characters) | Split costs with friends, see who owes whom and settle up in a few payments. |
+| Category | Finance |
+| Secondary category | Travel |
+| Age rating | 4+ / Everyone (no user-generated public content, no ads) |
+| Price | Free, no in-app purchases |
+| Keywords (App Store) | split,expenses,bills,group,friends,travel,trip,roommates,share,costs,settle,debts |
+
+## App store icon
+
+`design/icon-final/settlup-icon-1024.png` (1024 × 1024 px, PNG). Source and license: see `RESOURCES.md`.

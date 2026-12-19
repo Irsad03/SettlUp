@@ -83,3 +83,12 @@ it again SHALL close it. The filter chips SHALL keep working in both views.
 #### Scenario: Filter in the group view
 - **WHEN** "By group" is selected, "WG Dornbirn" is open and Emanuel taps "Payments"
 - **THEN** only the payments of "WG Dornbirn" are listed under its header
+
+### Requirement: Payments with former members stay
+A payment whose payer or receiver is no longer in the group SHALL NOT be deletable from the
+activity. Tapping it SHALL show "Payment can't be deleted" and who left, so that settled balances
+stay settled.
+
+#### Scenario: Payment with a former member
+- **WHEN** Lisa left "Mallorca Trip" and Emanuel taps "Lisa paid you €64.20"
+- **THEN** "Payment can't be deleted" is shown with "Lisa left Mallorca Trip." and the payment stays

@@ -10,6 +10,7 @@ import ReceiptViewer from '../components/ReceiptViewer';
 import { useCurrentUser, useExpenseActions, useGroup, usePeople } from '../store/ExpenseStore';
 import { formatMoney } from '../logic/formatMoney';
 import { formatDay } from '../logic/expenseList';
+import { formerParticipants } from '../logic/splitSummary';
 import { getCategory } from '../theme/categories';
 import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
@@ -60,7 +61,11 @@ export default function ExpenseDetailScreen({ navigation, route }) {
 
   const currency = group.currency;
   const payer = people[expense.paidBy];
-  const shareRows = group.members
+  // Ehemalige: Anteile zeigen, aber sperren, sonst bekämen sie wieder einen Saldo
+  const former = formerParticipants(expense, group.members);
+  const locked = former.length > 0;
+  const everyone = [...group.members, ...former];
+  const shareRows = everyone
     .filter((id) => expense.shares[id] !== undefined)
     .map((id) => ({ id, cents: expense.shares[id] }));
 
@@ -96,14 +101,18 @@ export default function ExpenseDetailScreen({ navigation, route }) {
             <Feather name="chevron-left" size={22} color={colors.onDark} />
           </Pressable>
           <Text style={styles.headerTitle}>Expense</Text>
-          <Pressable
-            style={styles.iconButton}
-            onPress={() => navigation.navigate('AddExpense', { groupId, expenseId })}
-            accessibilityRole="button"
-            accessibilityLabel="Edit expense"
-          >
-            <Feather name="edit-2" size={18} color={colors.onDark} />
-          </Pressable>
+          {locked ? (
+            <View style={styles.iconPlaceholder} />
+          ) : (
+            <Pressable
+              style={styles.iconButton}
+              onPress={() => navigation.navigate('AddExpense', { groupId, expenseId })}
+              accessibilityRole="button"
+              accessibilityLabel="Edit expense"
+            >
+              <Feather name="edit-2" size={18} color={colors.onDark} />
+            </Pressable>
+          )}
         </View>
 
         <View style={styles.hero}>
@@ -148,7 +157,7 @@ export default function ExpenseDetailScreen({ navigation, route }) {
                 <View style={styles.itemText}>
                   <Text style={styles.itemName}>{item.name}</Text>
                   <Text style={styles.itemPeople}>
-                    {item.assignedTo.length === group.members.length
+                    {item.assignedTo.length === everyone.length
                       ? 'All'
                       : item.assignedTo.map(personName).join(', ')}
                   </Text>
@@ -173,17 +182,24 @@ export default function ExpenseDetailScreen({ navigation, route }) {
           {deleteError}
         </Text>
       )}
-      <Pressable
-        style={[styles.delete, deleting && styles.deleteBusy]}
-        onPress={confirmDelete}
-        disabled={deleting}
-        accessibilityRole="button"
-        accessibilityLabel="Delete expense"
-        accessibilityState={{ disabled: deleting }}
-      >
-        <Feather name="trash-2" size={18} color={colors.negative} />
-        <Text style={styles.deleteText}>{deleting ? 'Deleting…' : 'Delete expense'}</Text>
-      </Pressable>
+      {locked ? (
+        <Text style={styles.locked}>
+          {former.map(personName).join(', ')} left the group. This expense can&apos;t be changed or
+          deleted anymore, so the balances stay settled.
+        </Text>
+      ) : (
+        <Pressable
+          style={[styles.delete, deleting && styles.deleteBusy]}
+          onPress={confirmDelete}
+          disabled={deleting}
+          accessibilityRole="button"
+          accessibilityLabel="Delete expense"
+          accessibilityState={{ disabled: deleting }}
+        >
+          <Feather name="trash-2" size={18} color={colors.negative} />
+          <Text style={styles.deleteText}>{deleting ? 'Deleting…' : 'Delete expense'}</Text>
+        </Pressable>
+      )}
     </ScrollView>
   );
 }
@@ -212,6 +228,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.glass,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  iconPlaceholder: {
+    width: 44,
   },
   headerTitle: {
     ...typography.body,
@@ -267,8 +286,8 @@ const styles = StyleSheet.create({
   splitChip: {
     ...typography.caption,
     fontWeight: '700',
-    color: '#047857',
-    backgroundColor: '#D1FAE5',
+    color: colors.positiveText,
+    backgroundColor: colors.positiveSoft,
     borderRadius: radius.pill,
     paddingHorizontal: spacing.m,
     paddingVertical: 6,
@@ -336,6 +355,13 @@ const styles = StyleSheet.create({
   deleteText: {
     ...typography.label,
     color: colors.negativeText,
+  },
+  locked: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginHorizontal: spacing.xl,
+    marginTop: spacing.xxl,
   },
   deleteBusy: {
     opacity: 0.6,

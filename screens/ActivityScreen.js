@@ -23,6 +23,7 @@ import {
   activityText,
   buildActivity,
   filterActivity,
+  formerPayers,
   groupActivityByDay,
   groupActivityByGroup,
 } from '../logic/activityFeed';
@@ -57,6 +58,17 @@ export default function ActivityScreen({ navigation }) {
   }
 
   function askDeletePayment(entry) {
+    // gesperrt, sonst hätte eine ehemalige Person wieder einen Saldo
+    const group = groups.find((g) => g.id === entry.groupId);
+    const former = formerPayers(entry.payment, group.members);
+    if (former.length > 0) {
+      const names = former.map((id) => people[id]?.name ?? 'Someone').join(', ');
+      Alert.alert(
+        "Payment can't be deleted",
+        `${names} left ${entry.groupName}. The payment stays, so the balances stay settled.`,
+      );
+      return;
+    }
     const { sentence } = activityText(entry, currentUser.id, people);
     Alert.alert(
       'Delete payment?',

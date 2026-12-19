@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import App from '../App';
 import * as groupService from '../services/groupService';
+import * as receiptService from '../services/receiptService';
 import { groups as mockGroups } from '../store/mockData';
 
 async function openSettings(groupName) {
@@ -122,6 +123,38 @@ describe('Requirement: Remove a member', () => {
   });
 });
 
+describe('Requirement: Expenses with former members', () => {
+  async function openDinner(formerId) {
+    const list = JSON.parse(JSON.stringify(mockGroups));
+    const mallorca = list.find((g) => g.id === 'mallorca-trip');
+    mallorca.members = mallorca.members.filter((id) => id !== formerId);
+    groupService.__setGroups(list);
+    await render(<App />);
+    await fireEvent.press(await screen.findByText('Mallorca Trip'));
+    await fireEvent.press(await screen.findByLabelText('Dinner at Can Paco'));
+    await screen.findByText('Paid by');
+  }
+
+  test('Scenario: Former member keeps the share', async () => {
+    await openDinner('max');
+    expect(screen.getByText('Max')).toBeTruthy();
+    expect(screen.getAllByText('€24.00')).toHaveLength(4);
+  });
+
+  test('Scenario: Expense is locked', async () => {
+    await openDinner('max');
+    expect(screen.getByText(/^Max left the group\./)).toBeTruthy();
+    expect(screen.queryByLabelText('Edit expense')).toBeNull();
+    expect(screen.queryByLabelText('Delete expense')).toBeNull();
+  });
+
+  test('Former payer locks the expense too', async () => {
+    await openDinner('anna');
+    expect(screen.getByText(/^Anna left the group\./)).toBeTruthy();
+    expect(screen.queryByLabelText('Edit expense')).toBeNull();
+  });
+});
+
 describe('Requirement: Leave a group', () => {
   test('Scenario: Leave with zero balance', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert');
@@ -131,8 +164,20 @@ describe('Requirement: Leave a group', () => {
     await confirmAlert(alertSpy);
 
     expect(groupService.leaveGroup).toHaveBeenCalledWith('ski-weekend-lech');
+    expect(receiptService.removeGroupReceipts).not.toHaveBeenCalled();
     expect(await screen.findByText('Your groups')).toBeTruthy();
     expect(screen.queryByText('Ski Weekend Lech')).toBeNull();
+  });
+
+  test('Last person leaves: receipt photos are deleted', async () => {
+    const list = JSON.parse(JSON.stringify(mockGroups));
+    list.find((g) => g.id === 'ski-weekend-lech').members = ['you'];
+    groupService.__setGroups(list);
+    const alertSpy = jest.spyOn(Alert, 'alert');
+    await openSettings('Ski Weekend Lech');
+    await fireEvent.press(screen.getByLabelText('Leave group'));
+    await confirmAlert(alertSpy);
+    expect(receiptService.removeGroupReceipts).toHaveBeenCalledWith('ski-weekend-lech');
   });
 
   test('Scenario: Leave with open balance', async () => {
@@ -155,6 +200,11 @@ describe('Requirement: Delete a group', () => {
     await confirmAlert(alertSpy);
 
     expect(groupService.deleteGroup).toHaveBeenCalledWith('ski-weekend-lech');
+    // Fotos vor der Gruppe, danach fehlt die Berechtigung
+    expect(receiptService.removeGroupReceipts).toHaveBeenCalledWith('ski-weekend-lech');
+    expect(receiptService.removeGroupReceipts.mock.invocationCallOrder[0]).toBeLessThan(
+      groupService.deleteGroup.mock.invocationCallOrder[0],
+    );
     expect(await screen.findByText('Your groups')).toBeTruthy();
     expect(screen.queryByText('Ski Weekend Lech')).toBeNull();
   });

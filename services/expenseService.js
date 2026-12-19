@@ -3,10 +3,6 @@ import { requireSupabase } from './supabase';
 import { serviceError } from '../logic/errorMessages';
 import { expenseFromRow, expenseToRow, expensesByGroup } from '../logic/expenseRows';
 
-function fail(error, what) {
-  throw serviceError(error, what);
-}
-
 // Ausgaben pro Gruppe laden
 export async function fetchExpenses(groupIds) {
   if (groupIds.length === 0) return {};
@@ -17,7 +13,7 @@ export async function fetchExpenses(groupIds) {
     .in('group_id', groupIds)
     .order('spent_at', { ascending: true })
     .order('created_at', { ascending: true });
-  if (error) fail(error, 'load the expenses');
+  if (error) throw serviceError(error, 'load the expenses');
   return expensesByGroup(data ?? [], groupIds);
 }
 
@@ -29,12 +25,12 @@ export async function saveExpense(groupId, expense, existingId = null) {
     ? supabase.from('expenses').update(row).eq('id', existingId)
     : supabase.from('expenses').insert(row);
   const { data, error } = await query.select('*').single();
-  if (error) fail(error, 'save the expense');
+  if (error) throw serviceError(error, 'save the expense');
   return expenseFromRow(data);
 }
 
 export async function deleteExpense(expenseId) {
   const supabase = requireSupabase();
   const { error } = await supabase.from('expenses').delete().eq('id', expenseId);
-  if (error) fail(error, 'delete the expense');
+  if (error) throw serviceError(error, 'delete the expense');
 }

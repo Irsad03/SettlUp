@@ -11,3 +11,9 @@ export function debtsFromExpense(expense, memberOrder) {
 export function participantCount(expense) {
   return Object.values(expense.shares).filter((cents) => cents > 0).length;
 }
+
+// Zahler und Personen mit Anteil, die nicht mehr in der Gruppe sind
+export function formerParticipants(expense, members) {
+  const ids = new Set([expense.paidBy, ...Object.keys(expense.shares)]);
+  return [...ids].filter((id) => !members.includes(id));
+}
