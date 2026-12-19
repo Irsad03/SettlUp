@@ -26,5 +26,7 @@ Kursfolie 01 S. 8: Alle verwendeten Ressourcen mit Herkunft und Lizenz auflisten
 | App-Icon (`assets/icon.png`, `android-icon-*.png`, `favicon.png`; Quelle `design/icon-final/`) | Geteiltes „S“ in Weiß, Koralle, Mint | KI-generiert mit Recraft (recraft.ai, Modell recraftv4.1), Free-Plan | Recraft Free-Plan: Bild gehört Recraft, nur persönliche, nicht kommerzielle Nutzung, öffentlich in der Recraft-Galerie (recraft.ai/terms Abschnitt 7.1, recraft.ai/pricing FAQ, Stand 17.12.2026). Für das Studienprojekt erlaubt; vor einer echten Store-Veröffentlichung neu mit bezahltem Plan erzeugen (volle Rechte, Abschnitt 7.2) oder selbst zeichnen. |
 | Splash-Icon `assets/splash-icon.png` (Kopie von `design/icon-final/settlup-icon-1024.png`) | Splash-Screen beim App-Start, Hintergrund `#1F114D` | KI-generiert mit Recraft (wie App-Icon) | wie App-Icon |
 | expo-splash-screen | Splash-Screen konfigurieren (Config-Plugin in `app.json`) | https://docs.expo.dev/versions/v58.0.0/sdk/splash-screen/ | MIT |
+| expo-font | Lädt die Icon-Schriften von @expo/vector-icons | https://docs.expo.dev/versions/v58.0.0/sdk/font/ | MIT |
+| expo-asset | Lädt die Bilder und Schriften der App | https://docs.expo.dev/versions/v58.0.0/sdk/asset/ | MIT |
 
 App-Store-Icon (1024×1024) und App-Store-Beschreibung: siehe `APP_STORE_DESCRIPTION_AND_ICON.md`.
