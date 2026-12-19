@@ -12,6 +12,7 @@ describe('Requirement: Welcome screen', () => {
     await render(<App />);
     expect(await screen.findByText('SettlUp')).toBeTruthy();
     expect(screen.getByText(/Split group expenses\./)).toBeTruthy();
+    expect(screen.getByLabelText('SettlUp logo')).toBeTruthy();
     expect(screen.getByText('Welcome')).toBeTruthy();
     expect(screen.getByText('Get started')).toBeTruthy();
     expect(screen.getByText('I already have an account')).toBeTruthy();

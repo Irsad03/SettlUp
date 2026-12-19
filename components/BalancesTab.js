@@ -3,11 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import MemberAvatar from './MemberAvatar';
-import { computeBalances } from '../logic/computeBalances';
+import UndoBar, { UNDO_MS } from './UndoBar';
 import { formatMoney } from '../logic/formatMoney';
 import {
   balanceRows,
   canMarkAsPaid,
+  groupBalances,
   groupSettlement,
   isAllSquare,
   paymentLabel,
@@ -15,8 +16,6 @@ import {
 import { useExpenseActions } from '../store/ExpenseStore';
 import { amountColor, colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
-
-const UNDO_MS = 5000;
 
 export default function BalancesTab({
   group,
@@ -52,7 +51,7 @@ export default function BalancesTab({
     setError(null);
     try {
       const settlement = await markAsPaid(group.id, payment);
-      const after = computeBalances(group.expenses, [...group.settlements, settlement], group.members);
+      const after = groupBalances({ ...group, settlements: [...group.settlements, settlement] });
       setBusy(null);
       if (isAllSquare(after) && onAllSquare) onAllSquare(settlement);
       else showUndo(settlement);
@@ -177,13 +176,11 @@ export default function BalancesTab({
       </ScrollView>
 
       {recorded && (
-        <View style={[styles.undoBar, { bottom: bottomSpace - 70 }]}>
-          <Feather name="check" size={18} color={colors.onDark} />
-          <Text style={styles.undoText}>Payment recorded</Text>
-          <Pressable onPress={undo} accessibilityRole="button" accessibilityLabel="Undo" hitSlop={8}>
-            <Text style={styles.undoButton}>Undo</Text>
-          </Pressable>
-        </View>
+        <UndoBar
+          label="Payment recorded"
+          onUndo={undo}
+          style={[styles.undoBar, { bottom: bottomSpace - 70 }]}
+        />
       )}
     </View>
   );
@@ -356,22 +353,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: spacing.xl,
     right: spacing.xl,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.s,
-    backgroundColor: colors.text,
-    borderRadius: radius.card,
-    paddingHorizontal: spacing.l,
-    paddingVertical: spacing.m,
-  },
-  undoText: {
-    ...typography.body,
-    flex: 1,
-    color: colors.onDark,
-  },
-  undoButton: {
-    ...typography.body,
-    fontWeight: '800',
-    color: '#A5B4FC',
   },
 });

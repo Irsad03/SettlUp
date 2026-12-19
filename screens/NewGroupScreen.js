@@ -1,19 +1,28 @@
 // Neue Gruppe: Name, Icon, Währung
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import GroupIcon from '../components/GroupIcon';
+import IconPicker from '../components/IconPicker';
+import CurrencyPicker from '../components/CurrencyPicker';
 import MemberAvatar from '../components/MemberAvatar';
 import PrimaryButton from '../components/PrimaryButton';
 import { useCurrentUser, useExpenseActions } from '../store/ExpenseStore';
-import { CURRENCIES, GROUP_ICONS, getCurrency } from '../theme/groupIcons';
 import { OWN_COLOR } from '../logic/memberColors';
+import { MAX_NAME } from '../logic/names';
 import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
 import useStatusBarStyle from '../components/useStatusBarStyle';
-
-const MAX_NAME = 40;
 
 export default function NewGroupScreen({ navigation }) {
   useStatusBarStyle('dark');
@@ -22,7 +31,6 @@ export default function NewGroupScreen({ navigation }) {
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('sun');
   const [currency, setCurrency] = useState(currentUser.defaultCurrency ?? 'EUR');
-  const [choosingCurrency, setChoosingCurrency] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const canCreate = name.trim().length > 0 && !busy;
@@ -60,109 +68,56 @@ export default function NewGroupScreen({ navigation }) {
         <View style={styles.closePlaceholder} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.nameRow}>
-          <View style={styles.preview} accessibilityLabel={`Icon ${icon}`}>
-            <GroupIcon icon={icon} size={28} />
-          </View>
-          <View style={styles.nameBox}>
-            <Text style={styles.fieldLabel}>Group name</Text>
-            <TextInput
-              style={styles.nameInput}
-              value={name}
-              onChangeText={setName}
-              placeholder="e.g. Mallorca Trip"
-              placeholderTextColor={colors.textMuted}
-              maxLength={MAX_NAME}
-              accessibilityLabel="Group name"
-              autoFocus
-            />
-          </View>
-        </View>
-
-        <Text style={styles.section}>ICON</Text>
-        <View style={styles.icons}>
-          {GROUP_ICONS.map((option) => {
-            const selected = option.id === icon;
-            return (
-              <Pressable
-                key={option.id}
-                onPress={() => setIcon(option.id)}
-                style={[styles.iconOption, selected && styles.iconSelected]}
-                accessibilityRole="button"
-                accessibilityLabel={`${option.label} icon`}
-                accessibilityState={{ selected }}
-              >
-                <GroupIcon
-                  icon={option.id}
-                  size={22}
-                  color={selected ? colors.primary : colors.textSecondary}
-                />
-              </Pressable>
-            );
-          })}
-        </View>
-
-        <Text style={styles.section}>CURRENCY</Text>
-        <Pressable
-          style={styles.field}
-          onPress={() => setChoosingCurrency((open) => !open)}
-          accessibilityRole="button"
-          accessibilityLabel={`Default currency ${getCurrency(currency).label}`}
-        >
-          <View style={styles.flex}>
-            <Text style={styles.fieldLabel}>Default currency</Text>
-            <Text style={styles.fieldValue}>{getCurrency(currency).label}</Text>
-          </View>
-          <Feather
-            name={choosingCurrency ? 'chevron-up' : 'chevron-down'}
-            size={20}
-            color={colors.textSecondary}
-          />
-        </Pressable>
-        {choosingCurrency && (
-          <View style={styles.list}>
-            {CURRENCIES.map((option) => (
-              <Pressable
-                key={option.code}
-                style={styles.listRow}
-                onPress={() => {
-                  setCurrency(option.code);
-                  setChoosingCurrency(false);
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={option.label}
-              >
-                <Text style={styles.listText}>{option.label}</Text>
-                {option.code === currency && <Feather name="check" size={18} color={colors.primary} />}
-              </Pressable>
-            ))}
-          </View>
-        )}
-
-        <View style={styles.sectionRow}>
-          <Text style={styles.section}>MEMBERS</Text>
-          <Text style={styles.count}>1 person</Text>
-        </View>
-        <View style={styles.list}>
-          <View style={styles.memberRow}>
-            <MemberAvatar name={currentUser.name} color={OWN_COLOR} size={32} />
-            <View style={styles.memberText}>
-              <Text style={styles.memberName}>You</Text>
-              <Text style={styles.memberRole}>Admin</Text>
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <View style={styles.nameRow}>
+            <View style={styles.preview} accessibilityLabel={`Icon ${icon}`}>
+              <GroupIcon icon={icon} size={28} />
+            </View>
+            <View style={styles.nameBox}>
+              <Text style={styles.fieldLabel}>Group name</Text>
+              <TextInput
+                style={styles.nameInput}
+                value={name}
+                onChangeText={setName}
+                placeholder="e.g. Mallorca Trip"
+                placeholderTextColor={colors.textMuted}
+                maxLength={MAX_NAME}
+                accessibilityLabel="Group name"
+                autoFocus
+              />
             </View>
           </View>
+
+          <Text style={styles.section}>ICON</Text>
+          <IconPicker value={icon} onChange={setIcon} />
+
+          <Text style={styles.section}>CURRENCY</Text>
+          <CurrencyPicker label="Default currency" value={currency} onChange={setCurrency} />
+
+          <View style={styles.sectionRow}>
+            <Text style={styles.section}>MEMBERS</Text>
+            <Text style={styles.count}>1 person</Text>
+          </View>
+          <View style={styles.list}>
+            <View style={styles.memberRow}>
+              <MemberAvatar name={currentUser.name} color={OWN_COLOR} size={32} />
+              <View style={styles.memberText}>
+                <Text style={styles.memberName}>You</Text>
+                <Text style={styles.memberRole}>Admin</Text>
+              </View>
+            </View>
+          </View>
+        </ScrollView>
+
+        <View style={styles.footer}>
+          <PrimaryButton
+            label={busy ? 'Creating…' : 'Create group'}
+            onPress={create}
+            disabled={!canCreate}
+          />
         </View>
-
-      </ScrollView>
-
-      <View style={styles.footer}>
-        <PrimaryButton
-          label={busy ? 'Creating…' : 'Create group'}
-          onPress={create}
-          disabled={!canCreate}
-        />
-      </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -261,40 +216,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.xl,
     marginBottom: spacing.s,
   },
-  icons: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  iconOption: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.tile,
-    backgroundColor: colors.iconBackground,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: 'transparent',
-  },
-  iconSelected: {
-    backgroundColor: colors.primarySoft,
-    borderColor: colors.primary,
-  },
-  field: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.card,
-    borderRadius: radius.tile + 2,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.l,
-    paddingVertical: spacing.m,
-  },
-  fieldValue: {
-    ...typography.body,
-    fontSize: 17,
-    color: colors.text,
-    marginTop: 2,
-  },
   list: {
     backgroundColor: colors.card,
     borderRadius: radius.card,
@@ -302,16 +223,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     marginTop: spacing.s,
     paddingHorizontal: spacing.l,
-  },
-  listRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: spacing.m,
-  },
-  listText: {
-    ...typography.label,
-    color: colors.text,
   },
   memberRow: {
     flexDirection: 'row',

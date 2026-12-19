@@ -1,6 +1,7 @@
 // Supabase Auth: Anmelden, Registrieren, Abmelden, Profil
 import { requireSupabase } from './supabase';
 import { authErrorMessage } from '../logic/authForm';
+import { NO_CONNECTION, isNetworkError } from '../logic/errorMessages';
 
 function fail(error) {
   const wrapped = new Error(authErrorMessage(error));
@@ -72,10 +73,7 @@ export async function updateProfile(changes) {
     .eq('id', auth.session.user.id)
     .select('id');
   if (error || !data?.length) {
-    const message = String(error?.message ?? '').toLowerCase();
-    if (message.includes('fetch') || message.includes('network')) {
-      throw new Error('No connection to the server. Check your internet.');
-    }
+    if (isNetworkError(error)) throw new Error(NO_CONNECTION);
     throw new Error('Could not save your profile. Try again.');
   }
   return toUser(auth.session.user);

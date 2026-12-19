@@ -1,9 +1,11 @@
 // Tests: Salden und Settle up
 import { computeBalances } from '../computeBalances';
-import { settleUp, markAsPaid } from '../settleUp';
+import { settleUp } from '../settleUp';
 import { expenses, members, settlements } from '../fixtures/mallorcaTrip';
 
 const sum = (balances) => Object.values(balances).reduce((a, b) => a + b, 0);
+// bezahlt eintragen wie die Datenbank
+const markAsPaid = (list, payment) => [...list, payment];
 
 describe('Requirement: Member balance', () => {
   test('Scenario: Balances of Mallorca Trip', () => {

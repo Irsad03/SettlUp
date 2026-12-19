@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
   card: {
     marginTop: spacing.m,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.outline,
     borderRadius: radius.card,
     padding: spacing.m,
   },
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   itemSelected: {
-    borderColor: '#A5B4FC',
+    borderColor: colors.primaryLight,
     borderStyle: 'dashed',
     backgroundColor: colors.primarySoft,
   },
@@ -312,10 +312,10 @@ const styles = StyleSheet.create({
   notAssigned: {
     ...typography.caption,
     fontWeight: '600',
-    color: '#C2410C',
+    color: colors.warningText,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: '#FB923C',
+    borderColor: colors.warningBorder,
     borderRadius: radius.pill,
     paddingHorizontal: spacing.s,
     paddingVertical: 2,
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
     ...typography.label,
     color: colors.text,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.outline,
     borderRadius: radius.tile,
     paddingHorizontal: spacing.m,
     minHeight: 44,
@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#A5B4FC',
+    borderColor: colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
   },
   leftText: {
     ...typography.label,
-    color: '#C2410C',
+    color: colors.warningText,
   },
   leftDone: {
     color: colors.positiveText,

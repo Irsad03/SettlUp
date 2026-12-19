@@ -1,6 +1,5 @@
 // Tests: Tab Profile, Name, Standardwährung
-import { Alert } from 'react-native';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import App from '../App';
 import * as authService from '../services/authService';
 import * as groupService from '../services/groupService';

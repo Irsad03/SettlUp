@@ -12,6 +12,7 @@ import {
   nearestBoundary,
   percentToPoint,
   percentsFromBoundaries,
+  ringSlicePath,
 } from '../logic/pieSplit';
 import { colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
@@ -23,23 +24,6 @@ const INNER = 62;
 const RING = (OUTER + INNER) / 2;
 const AVATAR_RING = OUTER + 24;
 const HANDLE = 22;
-
-function arcPath(startPct, endPct) {
-  // voller Kreis nicht als ein Bogen möglich
-  const end = endPct - startPct >= 100 ? startPct + 99.999 : endPct;
-  const large = end - startPct > 50 ? 1 : 0;
-  const o1 = percentToPoint(startPct, OUTER, CENTER, CENTER);
-  const o2 = percentToPoint(end, OUTER, CENTER, CENTER);
-  const i2 = percentToPoint(end, INNER, CENTER, CENTER);
-  const i1 = percentToPoint(startPct, INNER, CENTER, CENTER);
-  return [
-    `M ${o1.x} ${o1.y}`,
-    `A ${OUTER} ${OUTER} 0 ${large} 1 ${o2.x} ${o2.y}`,
-    `L ${i2.x} ${i2.y}`,
-    `A ${INNER} ${INNER} 0 ${large} 0 ${i1.x} ${i1.y}`,
-    'Z',
-  ].join(' ');
-}
 
 export default function PieSplit({
   amountCents,
@@ -114,7 +98,7 @@ export default function PieSplit({
         <View pointerEvents="none">
           <Svg width={SIZE} height={SIZE}>
             {included.map((id, i) => (
-              <Path key={id} d={arcPath(edges[i], edges[i + 1])} fill={people[id].color} />
+              <Path key={id} d={ringSlicePath(edges[i], edges[i + 1], CENTER, OUTER, INNER)} fill={people[id].color} />
             ))}
           </Svg>
         </View>
@@ -238,7 +222,7 @@ const styles = StyleSheet.create({
     borderRadius: HANDLE / 2,
     backgroundColor: colors.card,
     borderWidth: 2,
-    borderColor: '#CBD5E1',
+    borderColor: colors.handle,
     elevation: 3,
     shadowColor: colors.text,
     shadowOpacity: 0.2,
@@ -289,7 +273,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.s,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.outline,
     borderRadius: radius.tile,
     paddingVertical: spacing.m,
     paddingRight: spacing.s,

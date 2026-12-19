@@ -32,6 +32,15 @@
         }
       ],
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow SettlUp to use the camera to scan a group QR code.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",

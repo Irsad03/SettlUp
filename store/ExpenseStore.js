@@ -4,7 +4,7 @@ import * as groupService from '../services/groupService';
 import * as expenseService from '../services/expenseService';
 import * as settlementService from '../services/settlementService';
 import * as receiptService from '../services/receiptService';
-import { computeBalances } from '../logic/computeBalances';
+import { OWN_COLOR } from '../logic/memberColors';
 
 const StoreContext = createContext(null);
 
@@ -75,11 +75,6 @@ export function expenseReducer(state, action) {
   }
 }
 
-// eigener Saldo in Cent
-export function myBalance(group, userId) {
-  return computeBalances(group.expenses, group.settlements, group.members)[userId] ?? 0;
-}
-
 export function ExpenseStoreProvider({ children, currentUser }) {
   const [state, dispatch] = useReducer(expenseReducer, emptyState);
 
@@ -110,7 +105,7 @@ export function ExpenseStoreProvider({ children, currentUser }) {
         dispatch({
           type: 'addGroup',
           group,
-          people: { [currentUser.id]: { name: currentUser.name, color: '#4F46E5' } },
+          people: { [currentUser.id]: { name: currentUser.name, color: OWN_COLOR } },
         });
         return group;
       },
@@ -171,11 +166,14 @@ export function ExpenseStoreProvider({ children, currentUser }) {
         await groupService.removeMember(groupId, userId);
         await reloadGroups();
       },
-      async leaveGroup(groupId) {
+      // letzte Person: die Datenbank löscht die Gruppe
+      async leaveGroup(groupId, isLast = false) {
+        if (isLast) await receiptService.removeGroupReceipts(groupId);
         await groupService.leaveGroup(groupId);
         await reloadGroups();
       },
       async deleteGroup(groupId) {
+        await receiptService.removeGroupReceipts(groupId);
         await groupService.deleteGroup(groupId);
         await reloadGroups();
       },

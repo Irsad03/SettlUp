@@ -134,6 +134,33 @@ describe('Requirement: Join a group with a code', () => {
   });
 });
 
+describe('Requirement: Scan the QR code to join', () => {
+  async function scan(data) {
+    await fireEvent.press(screen.getByLabelText('Scan QR code'));
+    const camera = await screen.findByTestId('camera');
+    await act(async () => {
+      camera.props.onBarcodeScanned({ data, type: 'qr' });
+      camera.props.onBarcodeScanned({ data, type: 'qr' });
+    });
+  }
+
+  test('Scenario: Scan the code of Mallorca Trip', async () => {
+    await openJoinGroup();
+    await scan('7K4P-2MXQ');
+    expect(screen.getByLabelText('Join code').props.value).toBe('7K4P2MXQ');
+    expect(await screen.findByText('YOU ARE JOINING')).toBeTruthy();
+    expect(screen.getByText('Mallorca Trip')).toBeTruthy();
+    expect(screen.queryByTestId('camera')).toBeNull();
+  });
+
+  test('Scenario: QR code that is not a join code', async () => {
+    await openJoinGroup();
+    await scan('https://example.com');
+    expect(await screen.findByText('This QR code is not a SettlUp join code.')).toBeTruthy();
+    expect(screen.getByLabelText('Join code').props.value).toBe('');
+  });
+});
+
 afterEach(async () => {
   await act(async () => {});
 });

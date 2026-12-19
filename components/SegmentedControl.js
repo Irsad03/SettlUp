@@ -1,7 +1,7 @@
 // Umschalter mit Reitern
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
-import { radius, spacing, typography } from '../theme/typography';
+import { radius, typography } from '../theme/typography';
 
 export default function SegmentedControl({ options, value, onChange, filled = false, style }) {
   return (

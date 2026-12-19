@@ -148,7 +148,9 @@ export default function SplitExpenseScreen({ navigation, route }) {
 
         {mode === 'equal' && (
           <>
-            <Text style={styles.perPerson}>{perPerson}</Text>
+            <Text style={styles.perPerson} adjustsFontSizeToFit numberOfLines={1}>
+              {perPerson}
+            </Text>
             <Text style={styles.perPersonSub}>
               per person · {included.length} {included.length === 1 ? 'person' : 'people'} ·{' '}
               {formatMoney(draft.amountCents, { currency })} total
@@ -291,7 +293,7 @@ const styles = StyleSheet.create({
   card: {
     marginTop: spacing.xxl,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.outline,
     borderRadius: radius.card,
     paddingHorizontal: spacing.l,
     paddingVertical: spacing.s,

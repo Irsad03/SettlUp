@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.outline,
     borderRadius: radius.tile + 2,
     paddingHorizontal: spacing.l,
     paddingVertical: spacing.s,
@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   keyPressed: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: colors.outline,
   },
   keyText: {
     fontSize: 22,

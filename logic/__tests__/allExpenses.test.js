@@ -79,9 +79,9 @@ describe('expenseTotals', () => {
 
 test('filterChips: All first, then the groups in order', () => {
   expect(filterChips([mallorca, wg])).toEqual([
-    { id: null, label: 'All' },
-    { id: 'mallorca', label: 'Mallorca Trip' },
-    { id: 'wg', label: 'WG Dornbirn' },
+    { value: null, label: 'All' },
+    { value: 'mallorca', label: 'Mallorca Trip' },
+    { value: 'wg', label: 'WG Dornbirn' },
   ]);
 });
 

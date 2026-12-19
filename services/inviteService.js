@@ -1,16 +1,13 @@
 // Supabase: Join-Codes, Vorschau, Beitreten
 import { requireSupabase } from './supabase';
 import { normalizeCode } from '../logic/inviteCode';
+import { serviceError } from '../logic/errorMessages';
 
 export const INVALID_CODE = 'This code is not valid or has expired.';
-export const NO_CONNECTION = 'No connection to the server. Check your internet.';
-
 function fail(error, what) {
-  const message = String(error?.message ?? '');
-  const lower = message.toLowerCase();
-  if (lower.includes('fetch') || lower.includes('network')) throw new Error(NO_CONNECTION);
-  if (lower.includes('invalid or expired code')) throw new Error(INVALID_CODE);
-  throw new Error(`Could not ${what}. ${message}`.trim());
+  const message = String(error?.message ?? '').toLowerCase();
+  if (message.includes('invalid or expired code')) throw new Error(INVALID_CODE);
+  throw serviceError(error, what);
 }
 
 function toInvite(data) {

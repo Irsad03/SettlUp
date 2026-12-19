@@ -153,6 +153,7 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: spacing.xl,
+    paddingTop: spacing.m,
     paddingBottom: spacing.l,
     alignItems: 'center',
   },
@@ -177,7 +178,7 @@ const styles = StyleSheet.create({
   receiptLine: {
     height: 5,
     borderRadius: 3,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: colors.outline,
   },
   receiptLineShort: {
     width: '60%',
@@ -214,7 +215,7 @@ const styles = StyleSheet.create({
     height: 22,
     borderLeftWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#C7D2FE',
+    borderColor: colors.primaryBorder,
   },
   sharerName: {
     ...typography.label,
@@ -238,7 +239,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     marginTop: spacing.xl,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.outline,
     borderRadius: radius.card,
     paddingHorizontal: spacing.l,
   },

@@ -6,6 +6,7 @@ export function __reset() {
   attachReceipt.mockClear();
   detachReceipt.mockClear();
   removeReceiptFile.mockClear();
+  removeGroupReceipts.mockClear();
   receiptUrl.mockClear();
 }
 
@@ -28,5 +29,7 @@ export const attachReceipt = jest.fn(async (groupId, expenseId) => {
 export const detachReceipt = jest.fn(async () => {});
 
 export const removeReceiptFile = jest.fn(async () => {});
+
+export const removeGroupReceipts = jest.fn(async () => {});
 
 export const receiptUrl = jest.fn(async (path) => `https://storage.test/${path}?token=t`);

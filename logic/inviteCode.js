@@ -17,6 +17,12 @@ export function isCompleteCode(text) {
   return code.length === CODE_LENGTH && [...code].every((c) => CODE_ALPHABET.includes(c));
 }
 
+// QR-Inhalt → Code oder null
+export function codeFromQr(data) {
+  const code = String(data ?? '').trim().toUpperCase().replace(/[\s\-–—]/g, '');
+  return isCompleteCode(code) && code.length === CODE_LENGTH ? code : null;
+}
+
 // Anzeige: '7K4P – 2MXQ'
 export function formatCode(code) {
   const c = normalizeCode(code);

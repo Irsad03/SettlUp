@@ -5,7 +5,8 @@ import AuthLayout from '../components/AuthLayout';
 import PrimaryButton from '../components/PrimaryButton';
 import TextField from '../components/TextField';
 import { useAuth } from '../store/AuthStore';
-import { MAX_NAME, MIN_PASSWORD, signUpProblems } from '../logic/authForm';
+import { MIN_PASSWORD, signUpProblems } from '../logic/authForm';
+import { MAX_NAME } from '../logic/names';
 import { colors } from '../theme/colors';
 import { spacing, typography } from '../theme/typography';
 

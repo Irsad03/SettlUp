@@ -11,11 +11,18 @@ export const colors = {
   card: '#FFFFFF',
   iconBackground: '#F1F3F7',
   border: '#E2E5F0', // Rahmen von Feldern und Listen
-  warning: '#C2410C', // „Invite pending“
+  outline: '#E2E8F0', // Rahmen von Karten, Trennlinien
+  handle: '#CBD5E1', // Rand der Griffe im Pie
+  primaryLight: '#A5B4FC', // gestrichelte Rahmen, Links auf dunkel
+  primaryBorder: '#C7D2FE', // Rahmen um primäre Flächen
   positive: '#10B981', // „you get back“, „you lent“
   negative: '#EF4444', // „you owe“
   positiveText: '#047857', // grüner Text (WCAG AA)
   negativeText: '#B91C1C', // roter Text (WCAG AA)
+  positiveSoft: '#D1FAE5', // Hintergrund für grüne Chips
+  warningText: '#C2410C', // noch nicht zugeteilt
+  warningBorder: '#FB923C',
+  errorOnDark: '#FCA5A5', // Fehlertext auf dunkel
   onDark: '#FFFFFF',
   onDarkMuted: 'rgba(255, 255, 255, 0.72)',
   glass: 'rgba(255, 255, 255, 0.14)', // Kacheln im dunklen Kopfbereich

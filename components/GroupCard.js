@@ -6,6 +6,9 @@ import { amountColor, colors } from '../theme/colors';
 import { radius, spacing, typography } from '../theme/typography';
 import { formatMoney } from '../logic/formatMoney';
 
+// mehr Avatare passen nicht neben den Saldo
+const MAX_AVATARS = 4;
+
 function balanceLabel(cents) {
   if (cents > 0) return 'you get back';
   if (cents < 0) return 'you owe';
@@ -18,7 +21,7 @@ export default function GroupCard({ group, balanceCents, people, onPress }) {
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${group.name}, ${balanceLabel(balanceCents)} ${formatMoney(Math.abs(balanceCents))}`}
+      accessibilityLabel={`${group.name}, ${balanceLabel(balanceCents)} ${formatMoney(Math.abs(balanceCents), { currency: group.currency })}`}
     >
       <View style={styles.icon}>
         <GroupIcon icon={group.icon} size={26} color={group.iconColor} />
@@ -29,7 +32,7 @@ export default function GroupCard({ group, balanceCents, people, onPress }) {
           {group.name}
         </Text>
         <View style={styles.members}>
-          {group.members.map((memberId, index) => (
+          {group.members.slice(0, MAX_AVATARS).map((memberId, index) => (
             <MemberAvatar
               key={memberId}
               name={people[memberId].name}
@@ -37,7 +40,7 @@ export default function GroupCard({ group, balanceCents, people, onPress }) {
               overlap={index > 0}
             />
           ))}
-          <Text style={styles.memberCount}>
+          <Text style={styles.memberCount} numberOfLines={1}>
             {group.members.length} {group.members.length === 1 ? 'person' : 'people'}
           </Text>
         </View>
@@ -76,6 +79,7 @@ const styles = StyleSheet.create({
   },
   middle: {
     flex: 1,
+    minWidth: 0,
   },
   name: {
     ...typography.body,
@@ -91,10 +95,12 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.textSecondary,
     marginLeft: spacing.s,
+    flexShrink: 1,
   },
   right: {
     alignItems: 'flex-end',
     marginLeft: spacing.s,
+    flexShrink: 0,
   },
   amount: {
     ...typography.body,

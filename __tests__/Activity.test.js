@@ -5,6 +5,7 @@ import App from '../App';
 import * as groupService from '../services/groupService';
 import * as expenseService from '../services/expenseService';
 import * as settlementService from '../services/settlementService';
+import { groups as mockGroups } from '../store/mockData';
 
 async function openActivity() {
   await render(<App />);
@@ -161,6 +162,22 @@ describe('Requirement: Delete a payment from the activity', () => {
     expect(buttons.find((b) => b.text === 'Cancel').style).toBe('cancel');
     expect(settlementService.deleteSettlement).not.toHaveBeenCalled();
     expect(screen.getByText('Lisa paid you €64.20')).toBeTruthy();
+    alertSpy.mockRestore();
+  });
+
+  test('Scenario: Payment with a former member', async () => {
+    paymentToMe();
+    const list = JSON.parse(JSON.stringify(mockGroups));
+    const mallorca = list.find((g) => g.id === 'mallorca-trip');
+    mallorca.members = mallorca.members.filter((id) => id !== 'lisa');
+    groupService.__setGroups(list);
+    const alertSpy = jest.spyOn(Alert, 'alert');
+    await openActivity();
+    await fireEvent.press(screen.getByText('Lisa paid you €64.20'));
+    const [title, text, buttons] = alertSpy.mock.calls.at(-1);
+    expect(title).toBe("Payment can't be deleted");
+    expect(text).toMatch(/^Lisa left Mallorca Trip\./);
+    expect(buttons).toBeUndefined();
     alertSpy.mockRestore();
   });
 

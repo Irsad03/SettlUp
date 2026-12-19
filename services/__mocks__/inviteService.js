@@ -2,7 +2,6 @@
 import { groups as figmaGroups } from '../../store/mockData';
 
 export const INVALID_CODE = 'This code is not valid or has expired.';
-export const NO_CONNECTION = 'No connection to the server. Check your internet.';
 
 const IN_SEVEN_DAYS = () => new Date(Date.now() + 7 * 86400000).toISOString();
 const normalize = (code) => String(code ?? '').toUpperCase().replace(/[\s\-–—]/g, '');

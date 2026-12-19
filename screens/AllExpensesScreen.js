@@ -2,9 +2,7 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   RefreshControl,
-  ScrollView,
   SectionList,
   StyleSheet,
   Text,
@@ -13,6 +11,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import ExpenseRow from '../components/ExpenseRow';
+import FilterChips from '../components/FilterChips';
 import GroupSectionHeader from '../components/GroupSectionHeader';
 import ViewToggle from '../components/ViewToggle';
 import PrimaryButton from '../components/PrimaryButton';
@@ -26,7 +25,6 @@ import {
 } from '../logic/allExpenses';
 import { formatDay, groupExpensesByDay } from '../logic/expenseList';
 import { countLabel } from '../logic/profile';
-
 import { formatMoney } from '../logic/formatMoney';
 import {
   useCurrentUser,
@@ -40,8 +38,8 @@ import { aboveTabBar } from '../theme/layout';
 import { radius, spacing, typography } from '../theme/typography';
 
 // Beträge einer Kachel, eine Zeile pro Währung
-function moneyLines(sums) {
-  if (sums.length === 0) return [formatMoney(0)];
+function moneyLines(sums, currency) {
+  if (sums.length === 0) return [formatMoney(0, { currency })];
   return sums.map((s) => formatMoney(s.cents, { currency: s.currency }));
 }
 
@@ -86,35 +84,12 @@ export default function AllExpensesScreen({ navigation }) {
         <Text style={styles.title}>All expenses</Text>
         <Text style={styles.subtitle}>All expenses from all your groups</Text>
         <ViewToggle options={LIST_VIEWS} value={view} onChange={setView} style={styles.toggle} />
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chips}
-          style={styles.chipScroll}
-        >
-          {filterChips(groups).map((chip) => {
-            const active = chip.id === groupId;
-            return (
-              <Pressable
-                key={chip.id ?? 'all'}
-                onPress={() => setSelected(chip.id)}
-                style={[styles.chip, active && styles.chipActive]}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                hitSlop={6}
-              >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                  {chip.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+        <FilterChips options={filterChips(groups)} value={groupId} onChange={setSelected} />
       </View>
 
       <View style={styles.tiles}>
-        <Tile label="Total" lines={moneyLines(totals.total)} />
-        <Tile label="Your share" lines={moneyLines(totals.myShare)} />
+        <Tile label="Total" lines={moneyLines(totals.total, currentUser.defaultCurrency)} />
+        <Tile label="Your share" lines={moneyLines(totals.myShare, currentUser.defaultCurrency)} />
         <Tile label="Expenses" lines={[String(totals.count)]} />
       </View>
 
@@ -218,32 +193,6 @@ const styles = StyleSheet.create({
   toggle: {
     marginTop: spacing.l,
     marginHorizontal: spacing.xl,
-  },
-  chipScroll: {
-    marginTop: spacing.m,
-  },
-  chips: {
-    gap: spacing.s,
-    paddingHorizontal: spacing.xl,
-  },
-  chip: {
-    backgroundColor: colors.glass,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.l,
-    paddingVertical: spacing.s,
-    minHeight: 36,
-    justifyContent: 'center',
-  },
-  chipActive: {
-    backgroundColor: colors.card,
-  },
-  chipText: {
-    ...typography.label,
-    color: colors.onDark,
-  },
-  chipTextActive: {
-    color: colors.header,
-    fontWeight: '700',
   },
   tiles: {
     flexDirection: 'row',
